@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent } from "maplibre-gl";
+import type {
+  FilterSpecification,
+  GeoJSONSource,
+  Map as MapLibreMap,
+  MapLayerMouseEvent,
+} from "maplibre-gl";
 import { LAYER_IDS, SOURCE_IDS } from "../../gis/constants/layerIds";
 import { buildRoadLayerSpecs } from "../../gis/layers/roadStyles";
 import type { LayerVisibility, MapTheme } from "../../gis/types/map.types";
@@ -134,7 +139,7 @@ export function RoadLayer({
       }
       map.setFilter(
         LAYER_IDS.roadsBase,
-        filters as maplibregl.FilterSpecification,
+        filters as FilterSpecification,
       );
     }
 
@@ -148,7 +153,7 @@ export function RoadLayer({
       }
       map.setFilter(
         LAYER_IDS.roadsAgricultural,
-        agFilters as maplibregl.FilterSpecification,
+        agFilters as FilterSpecification,
       );
     }
   }, [map, styleRevision, visibility]);
