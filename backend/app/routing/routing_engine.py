@@ -25,9 +25,14 @@ from .interfaces import (
     NoSupportedRouteResponse,
     RoadNode,
     RoadSegment,
+    RouteCalculationRequest,
     RouteCalculationResponse,
+    VehicleSuitabilityAssessment,
 )
+from .route_comparison import compare_routes as _compare_routes
+from .route_comparison import compare_vehicles as _compare_vehicles
 from .route_serialization import to_frontend_route_overlay
+from .routing_policy import CostWeightsConfig, RoutingPolicy
 from .shortest_path import calculate_shortest_path
 from .spatial_matching import (
     DEFAULT_MAX_SNAP_DISTANCE_M,
@@ -35,6 +40,8 @@ from .spatial_matching import (
     find_nearest_segment,
     snap_location_to_network,
 )
+from .vehicle_profiles import VehicleProfile
+from .vehicle_routing import calculate_vehicle_route
 
 
 class RoutingEngine:
@@ -245,5 +252,221 @@ class RoutingEngine:
         *,
         route_id: str | None = None,
         label: str | None = None,
+        role: str | None = None,
     ) -> dict[str, Any] | None:
-        return to_frontend_route_overlay(route_result, route_id=route_id, label=label)
+        return to_frontend_route_overlay(
+            route_result, route_id=route_id, label=label, role=role
+        )
+
+    def vehicle_route(
+        self,
+        origin_node_id: str,
+        destination_node_id: str,
+        *,
+        vehicle: VehicleCategory | str = VehicleCategory.AMBULANCE,
+        policy: RoutingPolicy | str = RoutingPolicy.VEHICLE_AWARE,
+        assessments: Sequence[VehicleSuitabilityAssessment | dict[str, Any]] | None = None,
+        excluded_segment_ids: Collection[str] | None = None,
+        scenario_overrides: dict[str, Any] | Sequence[dict[str, Any]] | None = None,
+        reference_time: datetime | None = None,
+        algorithm: str = "dijkstra",
+        vehicle_profile: VehicleProfile | None = None,
+        cost_weights: CostWeightsConfig | None = None,
+    ) -> dict[str, Any]:
+        """Compute an explainable vehicle-aware route by node IDs."""
+        return calculate_vehicle_route(
+            self._road_graph,
+            origin_node_id,
+            destination_node_id,
+            vehicle=vehicle,
+            policy=policy,
+            assessments=assessments,
+            excluded_segment_ids=excluded_segment_ids,
+            scenario_overrides=scenario_overrides,
+            reference_time=reference_time,
+            algorithm=algorithm,
+            vehicle_profile=vehicle_profile,
+            cost_weights=cost_weights,
+        )
+
+    def vehicle_route_by_coordinates(
+        self,
+        origin_coordinates: Sequence[float],
+        destination_coordinates: Sequence[float],
+        *,
+        vehicle: VehicleCategory | str = VehicleCategory.AMBULANCE,
+        policy: RoutingPolicy | str = RoutingPolicy.VEHICLE_AWARE,
+        assessments: Sequence[VehicleSuitabilityAssessment | dict[str, Any]] | None = None,
+        excluded_segment_ids: Collection[str] | None = None,
+        scenario_overrides: dict[str, Any] | Sequence[dict[str, Any]] | None = None,
+        reference_time: datetime | None = None,
+        algorithm: str = "dijkstra",
+        max_snap_distance_m: float = DEFAULT_MAX_SNAP_DISTANCE_M,
+    ) -> dict[str, Any]:
+        """Snap WGS84 coordinates and compute a vehicle-aware route."""
+        origin_snap = self.snap_location(
+            origin_coordinates, max_distance_m=max_snap_distance_m
+        )
+        dest_snap = self.snap_location(
+            destination_coordinates, max_distance_m=max_snap_distance_m
+        )
+        res = self.vehicle_route(
+            origin_snap["nearest_node_id"],
+            dest_snap["nearest_node_id"],
+            vehicle=vehicle,
+            policy=policy,
+            assessments=assessments,
+            excluded_segment_ids=excluded_segment_ids,
+            scenario_overrides=scenario_overrides,
+            reference_time=reference_time,
+            algorithm=algorithm,
+        )
+        res["origin_snap"] = origin_snap
+        res["destination_snap"] = dest_snap
+        return res
+
+    def calculate_vehicle_route(
+        self,
+        request: RouteCalculationRequest,
+        suitability: Sequence[VehicleSuitabilityAssessment] = (),
+        *,
+        policy: RoutingPolicy | str = RoutingPolicy.VEHICLE_AWARE,
+    ) -> RouteCalculationResponse | NoSupportedRouteResponse:
+        """Phase 0 protocol-compatible vehicle-aware routing returning Pydantic models."""
+        now = datetime.now(timezone.utc)
+        try:
+            origin_snap = self.snap_location(request.origin.coordinates)
+            dest_snap = self.snap_location(request.destination.coordinates)
+        except InvalidCoordinateError as exc:
+            return NoSupportedRouteResponse(
+                vehicle=request.vehicle,
+                scenario=request.scenario,
+                is_simulated=request.scenario != SimulationScenario.NORMAL,
+                reason_code="snap_failed",
+                message=exc.message,
+                computed_at=now,
+            )
+
+        res = self.vehicle_route(
+            origin_snap["nearest_node_id"],
+            dest_snap["nearest_node_id"],
+            vehicle=request.vehicle,
+            policy=policy,
+            assessments=suitability,
+            excluded_segment_ids=request.avoid_segment_ids,
+            reference_time=request.requested_at,
+        )
+        if res["status"] != "route_found" or not res.get("geometry"):
+            reason_map = {
+                "disconnected_network": "disconnected_network",
+                "confirmed_closures": "confirmed_closures",
+                "scenario_disconnection": "confirmed_closures",
+                "insufficient_evidence": "insufficient_evidence",
+                "vehicle_unsuitable": "vehicle_unsuitable",
+            }
+            return NoSupportedRouteResponse(
+                vehicle=request.vehicle,
+                scenario=request.scenario,
+                is_simulated=request.scenario != SimulationScenario.NORMAL,
+                reason_code=reason_map.get(
+                    res.get("no_route_reason", ""), "vehicle_unsuitable"
+                ),  # type: ignore[arg-type]
+                message=res["explanation"],
+                blocking_segment_ids=[
+                    item["segment_id"] for item in res.get("excluded_segments", [])
+                ],
+                computed_at=now,
+            )
+
+        metrics = res["metrics"]
+        return RouteCalculationResponse(
+            status="route_found",
+            vehicle=request.vehicle,
+            scenario=request.scenario,
+            is_simulated=request.scenario != SimulationScenario.NORMAL,
+            origin_snap=NearestSegmentMatch(
+                segment_id=origin_snap["nearest_segment_id"],
+                snapped_point=GeoJSONPoint(
+                    coordinates=tuple(origin_snap["snapped_coordinates"])
+                ),
+                distance_m=origin_snap["snap_distance_m"],
+                fraction_along_segment=origin_snap["fraction_along_segment"],
+            ),
+            destination_snap=NearestSegmentMatch(
+                segment_id=dest_snap["nearest_segment_id"],
+                snapped_point=GeoJSONPoint(
+                    coordinates=tuple(dest_snap["snapped_coordinates"])
+                ),
+                distance_m=dest_snap["snap_distance_m"],
+                fraction_along_segment=dest_snap["fraction_along_segment"],
+            ),
+            segment_ids=res["segment_ids"],
+            geometry=GeoJSONLineString(
+                coordinates=[tuple(pt) for pt in res["geometry"]["coordinates"]]
+            ),
+            total_distance_m=res["total_distance_m"],
+            cost_score=res["routing_cost"],
+            alternatives=[],
+            condition_summary=metrics.get("road_type_distribution", {}),
+            uncertainty_flags=res.get("uncertainty_flags", []),
+            computed_at=now,
+        )
+
+    def compare_routes(
+        self,
+        origin_node_id: str,
+        destination_node_id: str,
+        *,
+        vehicle: VehicleCategory | str = VehicleCategory.AMBULANCE,
+        assessments: Sequence[VehicleSuitabilityAssessment | dict[str, Any]] | None = None,
+        policy: RoutingPolicy | str = RoutingPolicy.VEHICLE_AWARE,
+        excluded_segment_ids: Collection[str] | None = None,
+        scenario_overrides: dict[str, Any] | Sequence[dict[str, Any]] | None = None,
+        reference_time: datetime | None = None,
+        algorithm: str = "dijkstra",
+    ) -> dict[str, Any]:
+        """Compare shortest-distance reference route against vehicle-aware route."""
+        return _compare_routes(
+            self._road_graph,
+            origin_node_id,
+            destination_node_id,
+            vehicle=vehicle,
+            assessments=assessments,
+            policy=policy,
+            excluded_segment_ids=excluded_segment_ids,
+            scenario_overrides=scenario_overrides,
+            reference_time=reference_time,
+            algorithm=algorithm,
+        )
+
+    def compare_vehicles(
+        self,
+        origin_node_id: str,
+        destination_node_id: str,
+        *,
+        vehicles: Sequence[VehicleCategory | str] = (
+            VehicleCategory.TWO_WHEELER,
+            VehicleCategory.CAR,
+            VehicleCategory.AMBULANCE,
+            VehicleCategory.FIRE_TRUCK,
+        ),
+        assessments: Sequence[VehicleSuitabilityAssessment | dict[str, Any]] | None = None,
+        policy: RoutingPolicy | str = RoutingPolicy.VEHICLE_AWARE,
+        excluded_segment_ids: Collection[str] | None = None,
+        scenario_overrides: dict[str, Any] | Sequence[dict[str, Any]] | None = None,
+        reference_time: datetime | None = None,
+        algorithm: str = "dijkstra",
+    ) -> list[dict[str, Any]]:
+        """Compare all requested vehicles for the same origin and destination."""
+        return _compare_vehicles(
+            self._road_graph,
+            origin_node_id,
+            destination_node_id,
+            vehicles=vehicles,
+            assessments=assessments,
+            policy=policy,
+            excluded_segment_ids=excluded_segment_ids,
+            scenario_overrides=scenario_overrides,
+            reference_time=reference_time,
+            algorithm=algorithm,
+        )
