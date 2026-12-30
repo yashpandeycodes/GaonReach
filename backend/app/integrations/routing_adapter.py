@@ -22,11 +22,18 @@ from app.core.exceptions import BadRequestError, ErrorCode, NotFoundError, Servi
 from app.core.logging import LOGGER_NAME
 from app.models.enums import (
     DataProvenance,
+    FacilityCategory,
     RoadCondition,
     RoutingOutcome,
     SeverityLevel,
     SimulationScenarioType,
     VehicleCategory,
+)
+from app.schemas.analytics import (
+    BottleneckAnalysisResult,
+    BottleneckSummary,
+    BridgeImpact,
+    FacilityAccessibilitySummary,
 )
 from app.schemas.common import format_utc_timestamp, utc_now
 from app.schemas.routing import (
@@ -761,3 +768,278 @@ def normalize_simulation_output(
         disclaimer=_SIMULATION_DISCLAIMER,
         simulated_at=ts,
     )
+
+
+def load_infrastructure_engine_cls() -> Any:
+    """Lazily import Member 4 ``InfrastructureEngine`` or raise 503 ``ROUTING_SERVICE_UNAVAILABLE``."""
+    try:
+        infra_mod = importlib.import_module("app.routing.infrastructure.engine")
+        cls = getattr(infra_mod, "InfrastructureEngine", None)
+        if cls is None:
+            raise ImportError("InfrastructureEngine not exported by app.routing.infrastructure.engine")
+        return cls
+    except Exception as exc:
+        logger.info(
+            "Member 4 InfrastructureEngine is unavailable in runtime environment",
+            extra={"event": "infrastructure_module_unavailable", "error_type": type(exc).__name__},
+        )
+        raise ServiceUnavailableError(
+            "GIS infrastructure analysis engine (app.routing.infrastructure.engine) "
+            "is not available in this backend runtime.",
+            code=ErrorCode.ROUTING_SERVICE_UNAVAILABLE,
+        ) from None
+
+
+def _select_entry_node_code(nodes: Sequence[Mapping[str, Any]]) -> str:
+    for n in nodes:
+        if n.get("is_entry_point"):
+            return str(n["node_code"])
+    for n in nodes:
+        if n.get("node_type") != "residential_access":
+            return str(n["node_code"])
+    return str(nodes[0]["node_code"])
+
+
+def compute_bottleneck_analysis(
+    *,
+    village: Mapping[str, Any],
+    nodes: Sequence[Mapping[str, Any]],
+    segments: Sequence[Mapping[str, Any]],
+    facilities: Sequence[Mapping[str, Any]],
+    residential_access: Sequence[Mapping[str, Any]],
+    observations: Sequence[Mapping[str, Any]],
+    suitability_records: Sequence[Mapping[str, Any]],
+    scenario_id: str | None,
+    public_scenario_type: PublicScenarioType,
+    internal_scenario_name: str,
+    scenarios_dir: Path | None,
+    redact_node_ids: frozenset[str] = frozenset(),
+    computed_at: datetime | None = None,
+) -> BottleneckAnalysisResult:
+    """Run Member 4 InfrastructureEngine bottleneck analysis on fresh DB-backed VillageRoadGraph."""
+    routing_mod = load_routing_bundle()
+    infra_cls = load_infrastructure_engine_cls()
+
+    network_payload = build_member4_network_payload(
+        village=village,
+        nodes=nodes,
+        segments=segments,
+        facilities=facilities,
+        residential_access=residential_access,
+        observations=observations,
+    )
+    assessments = build_member4_suitability_dicts(suitability_records)
+    road_graph = routing_mod.road_graph_builder_cls().build_from_geojson(network_payload)
+
+    engine_kwargs: dict[str, Any] = {
+        "facilities_fc": network_payload["facilities"],
+        "residential_fc": network_payload["residential_access"],
+        "assessments": assessments,
+    }
+    if scenarios_dir is not None and scenarios_dir.is_dir():
+        engine_kwargs["scenarios_dir"] = scenarios_dir
+    else:
+        engine_kwargs["sim_config"] = {}
+
+    infra = infra_cls(road_graph, **engine_kwargs)
+    origin_node = _select_entry_node_code(nodes)
+
+    bridges = infra.find_structural_bridges()
+    junctions = infra.find_critical_junctions(
+        origin_node_id=origin_node,
+        vehicle=VehicleCategory.AMBULANCE.value,
+        scenario=internal_scenario_name,
+    )
+    priorities = infra.rank_critical_roads(
+        origin_node_id=origin_node,
+        vehicle=VehicleCategory.AMBULANCE.value,
+        scenario=internal_scenario_name,
+        top=None,
+    )
+
+    structural_bridge_ids = {str(b.segment_id): b for b in bridges}
+    critical_seg_ids = sorted(
+        {str(b.segment_id) for b in bridges}
+        | {str(p.segment_id) for p in priorities if p.category in {"critical", "high"}}
+    )
+    critical_node_ids = sorted(
+        {str(j.node_id) for j in junctions if str(j.node_id) not in redact_node_ids}
+    )
+
+    # Determine bridge failure impacts without disclosing residential_access node IDs if redacted
+    bridge_impacts: list[BridgeImpact] = []
+    isolated_fac_set: set[str] = set()
+    notes: dict[str, str] = {}
+    node_by_res_code = {str(r["access_code"]): str(r["node_code"]) for r in residential_access}
+
+    for p in priorities:
+        sid = str(p.segment_id)
+        sb = structural_bridge_ids.get(sid)
+        if sb is None and p.category != "critical":
+            continue
+        notes[sid] = str(p.explanation)
+        if sb is None:
+            continue
+        fail = p.failure_result
+        fac_ids = sorted({str(fid) for fid in fail.newly_inaccessible_facility_ids})
+        isolated_fac_set.update(fac_ids)
+
+        sep_nodes: list[str] = []
+        for comp in sb.separated_node_components:
+            if origin_node not in comp:
+                for nid in comp:
+                    if str(nid) not in redact_node_ids:
+                        sep_nodes.append(str(nid))
+        # Also exclude residential node IDs linked from newly isolated access codes if redacted
+        for acode in fail.newly_isolated_residential_ids:
+            mapped_nid = node_by_res_code.get(str(acode))
+            if mapped_nid and mapped_nid in redact_node_ids and mapped_nid in sep_nodes:
+                sep_nodes.remove(mapped_nid)
+
+        bridge_impacts.append(
+            BridgeImpact(
+                segment_id=sid,
+                segment_name=str(p.road_name) if p.road_name else None,
+                disconnected_residential_count=len(fail.newly_isolated_residential_ids),
+                disconnected_facility_count=len(fac_ids),
+                disconnected_facility_ids=fac_ids,
+                disconnected_node_ids=sorted(set(sep_nodes)),
+                note=str(fail.explanation),
+            )
+        )
+
+    is_sim = scenario_id is not None
+    provenance = (
+        DataProvenance.SIMULATED
+        if is_sim
+        else DataProvenance(str(village["provenance"]))
+    )
+
+    import networkx as nx
+
+    comp_count = int(nx.number_connected_components(infra._physical_graph))
+
+    return BottleneckAnalysisResult(
+        village_id=str(village["village_code"]),
+        scenario_id=scenario_id,
+        scenario_type=public_scenario_type,
+        is_simulated=is_sim,
+        provenance=provenance,
+        connected_component_count=comp_count,
+        critical_segment_ids=critical_seg_ids,
+        critical_node_ids=critical_node_ids,
+        isolated_facility_ids=sorted(isolated_fac_set),
+        bridge_impacts=bridge_impacts,
+        vulnerability_notes=notes,
+        computed_at=format_utc_timestamp(computed_at or utc_now()),
+    )
+
+
+def compute_analytics_routing_metrics(
+    *,
+    village: Mapping[str, Any],
+    nodes: Sequence[Mapping[str, Any]],
+    segments: Sequence[Mapping[str, Any]],
+    facilities: Sequence[Mapping[str, Any]],
+    residential_access: Sequence[Mapping[str, Any]],
+    observations: Sequence[Mapping[str, Any]],
+    suitability_records: Sequence[Mapping[str, Any]],
+    scenarios_dir: Path | None,
+) -> tuple[list[str], list[FacilityAccessibilitySummary], BottleneckSummary]:
+    """Compute Member 4 graph bottlenecks & per-facility reachability for administrator analytics."""
+    routing_mod = load_routing_bundle()
+    infra_cls = load_infrastructure_engine_cls()
+
+    network_payload = build_member4_network_payload(
+        village=village,
+        nodes=nodes,
+        segments=segments,
+        facilities=facilities,
+        residential_access=residential_access,
+        observations=observations,
+    )
+    assessments = build_member4_suitability_dicts(suitability_records)
+    road_graph = routing_mod.road_graph_builder_cls().build_from_geojson(network_payload)
+    route_engine = routing_mod.routing_engine_cls(road_graph)
+
+    engine_kwargs: dict[str, Any] = {
+        "facilities_fc": network_payload["facilities"],
+        "residential_fc": network_payload["residential_access"],
+        "assessments": assessments,
+    }
+    if scenarios_dir is not None and scenarios_dir.is_dir():
+        engine_kwargs["scenarios_dir"] = scenarios_dir
+    else:
+        engine_kwargs["sim_config"] = {}
+    infra = infra_cls(road_graph, **engine_kwargs)
+
+    origin_node = _select_entry_node_code(nodes)
+    bridges = infra.find_structural_bridges()
+    junctions = infra.find_critical_junctions(
+        origin_node_id=origin_node,
+        vehicle=VehicleCategory.AMBULANCE.value,
+        scenario="normal",
+    )
+    priorities = infra.rank_critical_roads(
+        origin_node_id=origin_node,
+        vehicle=VehicleCategory.AMBULANCE.value,
+        scenario="normal",
+        top=None,
+    )
+    critical_seg_ids = sorted(
+        {str(b.segment_id) for b in bridges}
+        | {str(p.segment_id) for p in priorities if p.category in {"critical", "high"}}
+    )
+
+    import networkx as nx
+
+    comp_count = int(nx.number_connected_components(infra._physical_graph))
+    bottleneck_summary = BottleneckSummary(
+        connected_component_count=comp_count,
+        critical_segment_count=len(critical_seg_ids),
+        critical_node_count=len({str(j.node_id) for j in junctions}),
+    )
+
+    facility_summaries: list[FacilityAccessibilitySummary] = []
+    for fac in facilities:
+        dest_node = str(fac["access_node_code"])
+        amb_res = route_engine.vehicle_route(
+            origin_node,
+            dest_node,
+            vehicle=VehicleCategory.AMBULANCE.value,
+            assessments=assessments,
+        )
+        tw_res = route_engine.vehicle_route(
+            origin_node,
+            dest_node,
+            vehicle=VehicleCategory.TWO_WHEELER.value,
+            assessments=assessments,
+        )
+
+        def _reach_flag(res: Mapping[str, Any]) -> bool | None:
+            st = str(res.get("status", ""))
+            if st in {"route_found", "same_location"}:
+                return True
+            if res.get("no_route_reason") == "insufficient_evidence":
+                return None
+            return False
+
+        amb_ok = _reach_flag(amb_res)
+        tw_ok = _reach_flag(tw_res)
+        note = str(
+            amb_res.get("explanation")
+            or tw_res.get("explanation")
+            or "Evaluated by routing engine from village entry point."
+        )
+        facility_summaries.append(
+            FacilityAccessibilitySummary(
+                facility_id=str(fac["facility_code"]),
+                name=str(fac["name"]),
+                category=FacilityCategory(str(fac["category"])),
+                reachable_by_ambulance=amb_ok,
+                reachable_by_two_wheeler=tw_ok,
+                status_note=note,
+            )
+        )
+
+    return critical_seg_ids, facility_summaries, bottleneck_summary

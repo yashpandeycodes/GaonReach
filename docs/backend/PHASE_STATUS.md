@@ -351,29 +351,26 @@
 
 ---
 
-## Phase 8 — Verification and Analytics
-- **Status:** Pending
-- **Objective:** Implement Panchayat administrator verification workflow (`POST /api/v1/reports/{id}/verify`) and village bottleneck/analytics endpoints.
-- **Deliverables:** Verification audit service, analytics repository queries, role-restricted endpoints, integration tests.
-- **Files created:** None yet.
-- **Files modified:** None yet.
-- **Validation performed:** None yet.
-- **Outstanding issues:** None yet.
-- **External dependencies:** Phases 3, 5, and 7.
-- **Completion criteria:** Only authorized admins can verify reports, verification updates provenance/status cleanly, and analytics queries pass tests.
+## Phase 8 — Verification and Analytics *(Implemented Offline — Deferred Testing & Runtime Routing Merge)*
+- **Status:** Implemented Offline (`24 / 24` OpenAPI operations registered; automated test execution and Member 4 runtime `app.routing.infrastructure` merge deferred)
+- **Objective:** Implement Panchayat administrator verification (`POST /api/v1/reports/{id}/verify`), village bottleneck analysis (`GET /api/v1/villages/{id}/bottlenecks`), and administrative analytics (`GET /api/v1/villages/{id}/analytics`).
+- **Deliverables:**
+  - `backend/app/schemas/verification.py`, `backend/app/repositories/verification.py` (pessimistic `FOR UPDATE` transition matrix, immutable `Verification` append, conditional `RoadObservation` + explicit `is_closed_confirmed` update), `backend/app/services/verification.py`, `backend/app/api/v1/endpoints/verification.py` (`verifyReport`)
+  - `backend/app/schemas/analytics.py`, `backend/app/repositories/analytics.py`, `backend/app/services/analytics.py`, `backend/app/api/v1/endpoints/analytics.py` (`getVillageBottlenecks`, `getVillageAnalytics`)
+  - Extended `backend/app/integrations/routing_adapter.py` (`load_infrastructure_engine_cls`, `compute_bottleneck_analysis`, `compute_analytics_routing_metrics`)
+  - Updated `backend/app/api/v1/router.py` (`24` operations across `23` paths) and `backend/tests/integration/test_health.py`
+- **Files created:** `backend/app/schemas/verification.py`, `backend/app/repositories/verification.py`, `backend/app/services/verification.py`, `backend/app/api/v1/endpoints/verification.py`, `backend/app/schemas/analytics.py`, `backend/app/repositories/analytics.py`, `backend/app/services/analytics.py`, `backend/app/api/v1/endpoints/analytics.py`, `docs/backend/BACKEND_API_HANDOVER.md`.
+- **Files modified:** `backend/app/integrations/routing_adapter.py`, `backend/app/api/v1/router.py`, `backend/tests/integration/test_health.py`, `docs/backend/{LOCAL_DEVELOPMENT,PHASE_STATUS,TEAM_HANDOVER}.md`.
+- **Validation performed:** Static source review across all `24` operations and `git diff --check` clean; automated/live testing intentionally deferred per developer instructions.
+- **Outstanding issues:** `getVillageBottlenecks` and `getVillageAnalytics` require merging `app.routing.infrastructure` (`origin/main`) and installing `networkx`/`shapely`/`pyproj` (returning truthful `503 ROUTING_SERVICE_UNAVAILABLE` until present).
 
 ---
 
-## Phase 9 — Frontend Integration Support
-- **Status:** Pending
-- **Objective:** Support Member 1 and Member 4 frontend integration (CORS, OpenAPI verification, sample payloads, error contract verification).
-- **Deliverables:** Updated OpenAPI docs, verified CORS/auth integration, frontend integration smoke tests.
-- **Files created:** None yet.
-- **Files modified:** None yet.
-- **Validation performed:** None yet.
-- **Outstanding issues:** None yet.
-- **External dependencies:** Member 1 Next.js frontend and Member 4 MapLibre components.
-- **Completion criteria:** Frontend consumes backend `/api/v1` endpoints cleanly without contract mismatches.
+## Phase 9 — Frontend Integration Support & Final Backend Handover *(Completed — Static Review & Handover Ready)*
+- **Status:** Completed (Frontend Compatibility Audited at `origin/member1/frontend` @ `da39dab`; Backend Handover Published)
+- **Objective:** Inspect frontend services/auth state, document exact remaining DTO/auth fixes without editing frontend files, perform static 24-operation completeness review, and publish consolidated [BACKEND_API_HANDOVER.md](file:///d:/GaonReach/docs/backend/BACKEND_API_HANDOVER.md).
+- **Findings:** Documented mocked `mock-auth.ts` + `api-client.ts` Bearer placeholder, missing `is_closed_confirmed` + `needs_info -> disputed` mismatch in `verification.service.ts`/`enums.ts`, missing `?village_id=` & `.scenarios` unwrap in `simulations.service.ts`, `.items` unwrap in `villages.service.ts`, and manual multipart header in `reports.service.ts`.
+- **Next Phases (`10–11`):** Assigned to final integration/deployment owner (branch merge, dependency install, end-to-end verification, Docker deployment).
 
 ---
 

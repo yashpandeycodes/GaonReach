@@ -1,6 +1,6 @@
 # GaonReach — Backend Local Development Guide
 
-> **Current Phase:** Phases 6 & 7 — AI Intelligence, Emergency Routing & Monsoon Simulation (`0.1.0`)
+> **Current Phase:** Phase 8 + 9 — Final Backend Implementation Complete (`24 / 24` OpenAPI operations, `0.1.0`)
 > **Shell:** Windows PowerShell 5.1 (do not use `&&`; separate sequential commands with `;`).
 
 ---
@@ -86,12 +86,12 @@ From `D:\GaonReach`:
 
 ---
 
-## 8. Current Implementation Scope (Phases 3–7)
+## 8. Current Implementation Scope (Phases 3–9)
 
 - **System & Auth:** `GET /api/v1/health`, `GET /api/v1/users/me`
 - **Village & GIS APIs (Phase 4):** `GET /api/v1/villages`, `/{id}`, `/{id}/nodes`, `/{id}/roads`, `/{id}/facilities`, `/{id}/landmarks`, `/{id}/residential-access` (privileged), `/{id}/observations`
 - **Reporting & Media (Phase 5):** `POST /api/v1/reports/media`, `POST /api/v1/reports`, `GET /api/v1/reports`, `GET /api/v1/reports/{id}`
 - **AI Intelligence (Phase 6 — adapters ready, awaiting `app.intelligence` merge):** `POST /api/v1/ai/vision`, `POST /api/v1/ai/voice`, `POST /api/v1/ai/passability`
 - **Routing & Monsoon Simulation (Phase 7 — adapters ready, awaiting `app.routing` & scenarios merge):** `POST /api/v1/routes/calculate`, `POST /api/v1/routes/handover`, `GET /api/v1/simulations/scenarios`, `POST /api/v1/simulations/monsoon`
-- **Guides:** See [AUTHENTICATION.md](file:///d:/GaonReach/docs/backend/AUTHENTICATION.md), [VILLAGE_REPORTS_API.md](file:///d:/GaonReach/docs/backend/VILLAGE_REPORTS_API.md), and [AI_ROUTING_INTEGRATION.md](file:///d:/GaonReach/docs/backend/AI_ROUTING_INTEGRATION.md).
-- Verification & Analytics (`Phase 8`) remain pending.
+- **Verification & Analytics (Phase 8):** `POST /api/v1/reports/{id}/verify` (admin only), `GET /api/v1/villages/{id}/bottlenecks`, `GET /api/v1/villages/{id}/analytics` (admin only, both awaiting `app.routing.infrastructure`)
+- **Guides:** See [BACKEND_API_HANDOVER.md](file:///d:/GaonReach/docs/backend/BACKEND_API_HANDOVER.md), [AUTHENTICATION.md](file:///d:/GaonReach/docs/backend/AUTHENTICATION.md), [VILLAGE_REPORTS_API.md](file:///d:/GaonReach/docs/backend/VILLAGE_REPORTS_API.md), and [AI_ROUTING_INTEGRATION.md](file:///d:/GaonReach/docs/backend/AI_ROUTING_INTEGRATION.md).
