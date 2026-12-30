@@ -113,14 +113,24 @@ Track only verified, completed work as `Completed`. Update this file at the end 
 - **Relevant commit references:** Phase 3 commit on `feature/gis-routing` (`feat(routing): implement NetworkX graph engine, Dijkstra, A-star and GeoJSON route generation`).
 
 ## Phase 4 — Vehicle-aware intelligent routing
-- **Status:** Pending
-- **Implemented features:** Not started.
-- **Files created:** None.
-- **Tests executed:** None.
-- **Remaining issues:** None.
-- **Dependencies on other members:** Member 3 suitability schema alignment.
-- **Integration requirements:** See Member 3 section in `INTEGRATION_REQUIREMENTS.md`.
-- **Relevant commit references:** N/A.
+- **Status:** Completed
+- **Implemented features:**
+  - Created configurable synthetic vehicle profile registry (`vehicle_profiles.py`, `datasets/gis/synthetic/vehicle_profiles.json`) for `two_wheeler` (1.2 m), `car` (2.3 m), `ambulance` (2.5 m), and `fire_truck` (3.5 m).
+  - Implemented `RoutingPolicy` (`shortest_distance`, `vehicle_aware`, `evidence_strict`) and `CostWeightsConfig` (`routing_policy.py`).
+  - Implemented Member 3 suitability adapter and explicitly labelled `MockSuitabilityProvider` (`suitability_adapter.py`, `datasets/gis/synthetic/suitability_assessments.json`).
+  - Implemented hard constraint evaluator (`constraint_engine.py`), linear length-scaled distance-equivalent edge cost model (`edge_cost.py`), and deterministic graph-grounded explanation engine (`route_explanation.py`).
+  - Implemented non-destructive vehicle-aware routing (`vehicle_routing.py`), route & multi-vehicle comparison (`route_comparison.py`), `RoutingEngine` extensions, and `demo_vehicle_routing.py --export`.
+- **Files created:**
+  - `backend/app/routing/{routing_policy.py,vehicle_profiles.py,suitability_adapter.py,constraint_engine.py,edge_cost.py,route_explanation.py,vehicle_routing.py,route_comparison.py,demo_vehicle_routing.py}`
+  - `datasets/gis/synthetic/{vehicle_profiles.json,suitability_assessments.json}`
+  - `datasets/gis/processed/demo_vehicle_routes.json`
+  - `backend/tests/routing/{test_vehicle_profiles.py,test_suitability_adapter.py,test_constraint_engine.py,test_vehicle_routing.py}`
+  - `docs/routing/{VEHICLE_ROUTING_GUIDE.md,PHASE4_RESULTS.md}`
+- **Tests executed:** `pytest backend/tests/routing -v -p no:cacheprovider` (Phase 1–4 suite).
+- **Remaining issues:** Handover points & alternative routes (Phase 5), Monsoon simulator engine (Phase 6), and live Member 3 AI integration.
+- **Dependencies on other members:** Member 2 FastAPI wiring; Member 3 live `VehicleSuitabilityAssessment` feed.
+- **Integration requirements:** Documented in `docs/routing/VEHICLE_ROUTING_GUIDE.md` and `docs/routing/INTEGRATION_REQUIREMENTS.md`.
+- **Relevant commit references:** Phase 4 commit on `feature/gis-routing` (`feat(routing): implement explainable vehicle-aware routing and configurable road constraints`).
 
 ## Phase 5 — Alternative routing and handover points
 - **Status:** Pending

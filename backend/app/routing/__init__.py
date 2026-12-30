@@ -58,7 +58,17 @@ from .graph_validation import compute_graph_statistics, validate_road_graph
 from .route_geometry import build_route_geometry
 from .route_metrics import compute_route_metrics
 from .route_serialization import to_frontend_route_overlay
+from .constraint_engine import (
+    ConstraintClassification,
+    ReasonCode,
+    SegmentConstraintDecision,
+    evaluate_segment_constraint,
+)
+from .edge_cost import compute_edge_cost_breakdown
+from .route_comparison import compare_routes, compare_vehicles
+from .route_explanation import build_vehicle_route_explanation
 from .routing_engine import RoutingEngine
+from .routing_policy import CostWeightsConfig, RoutingPolicy, parse_routing_policy
 from .shortest_path import calculate_shortest_path
 from .spatial_matching import (
     DEFAULT_MAX_SNAP_DISTANCE_M,
@@ -66,8 +76,20 @@ from .spatial_matching import (
     find_nearest_segment,
     snap_location_to_network,
 )
+from .suitability_adapter import (
+    MockSuitabilityProvider,
+    NormalizedSuitability,
+    normalize_suitability_assessments,
+)
+from .vehicle_profiles import (
+    VehicleProfile,
+    build_profile_registry,
+    load_vehicle_profiles,
+    parse_vehicle_category,
+)
+from .vehicle_routing import calculate_vehicle_route
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "__version__",
@@ -123,4 +145,24 @@ __all__ = [
     "calculate_shortest_path",
     "to_frontend_route_overlay",
     "RoutingEngine",
+    # Phase 4 vehicle-aware routing
+    "RoutingPolicy",
+    "CostWeightsConfig",
+    "parse_routing_policy",
+    "VehicleProfile",
+    "load_vehicle_profiles",
+    "build_profile_registry",
+    "parse_vehicle_category",
+    "NormalizedSuitability",
+    "MockSuitabilityProvider",
+    "normalize_suitability_assessments",
+    "ConstraintClassification",
+    "ReasonCode",
+    "SegmentConstraintDecision",
+    "evaluate_segment_constraint",
+    "compute_edge_cost_breakdown",
+    "build_vehicle_route_explanation",
+    "calculate_vehicle_route",
+    "compare_routes",
+    "compare_vehicles",
 ]

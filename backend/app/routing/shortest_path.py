@@ -105,12 +105,16 @@ def _search_multidigraph(
     origin_node_id: str,
     destination_node_id: str,
     algorithm: Literal["dijkstra", "astar"],
+    *,
+    weight_attr: str = "length_m",
+    heuristic_scale: float = HEURISTIC_SAFETY_SCALE,
 ) -> list[tuple[str, str, str]] | None:
     """Deterministic Dijkstra or A* over a MultiDiGraph returning exact (u, v, key) edges."""
     counter = 0
     h0 = (
         _geodesic_heuristic(graph, origin_node_id, destination_node_id)
-        if algorithm == "astar"
+        * (heuristic_scale / HEURISTIC_SAFETY_SCALE)
+        if algorithm == "astar" and heuristic_scale > 0.0
         else 0.0
     )
     # Heap tuple: (f_score, g_score, node_id, counter)
@@ -144,10 +148,10 @@ def _search_multidigraph(
         for v, key, data in outgoing:
             if v in closed:
                 continue
-            weight = data.get("length_m")
+            weight = data.get(weight_attr)
             if weight is None or not math.isfinite(float(weight)) or float(weight) <= 0.0:
                 raise InvalidNetworkError(
-                    f"Edge {key} ({u}->{v}) has invalid non-positive weight {weight!r}."
+                    f"Edge {key} ({u}->{v}) has invalid non-positive weight {weight!r} for '{weight_attr}'."
                 )
             tentative_g = g_curr + float(weight)
             prev_best = best_g.get(v, math.inf)
@@ -156,7 +160,8 @@ def _search_multidigraph(
                 came_from[v] = (u, v, key)
                 h_val = (
                     _geodesic_heuristic(graph, v, destination_node_id)
-                    if algorithm == "astar"
+                    * (heuristic_scale / HEURISTIC_SAFETY_SCALE)
+                    if algorithm == "astar" and heuristic_scale > 0.0
                     else 0.0
                 )
                 counter += 1

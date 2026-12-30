@@ -208,4 +208,12 @@ All generated synthetic assets live in `datasets/gis/` (documented in `docs/rout
 - **Frontend adapter:** `to_frontend_route_overlay(result)` converts snake_case backend output to `RouteOverlayItem` with `role: "reference"`.
 - Full guide & measured results: `docs/routing/ROUTING_ENGINE_GUIDE.md`, `docs/routing/PHASE3_RESULTS.md`, and `docs/routing/ROUTING_BENCHMARK.md`.
 
+---
+
+## 7. Phase 4 Vehicle-Aware Routing Integration (Member 2 & Member 3)
+
+- **Member 2:** Call `engine.vehicle_route(...)`, `engine.compare_routes(...)`, `engine.compare_vehicles(...)`, or `engine.calculate_vehicle_route(request, suitability)` (documented in `docs/routing/VEHICLE_ROUTING_GUIDE.md`).
+- **Member 3:** Supply `VehicleSuitabilityAssessment` records (`passability`, `condition`, `restriction_codes`, `explanation`, `confidence`, `evidence_timestamp`, `freshness_status`). Missing records are flagged as uncertain rather than assumed safe.
+- **Frontend:** No frontend files were modified in Phase 4 while Member 1 handles map rendering integration. Exported Phase 4 fixture is available at `datasets/gis/processed/demo_vehicle_routes.json`.
+
 
