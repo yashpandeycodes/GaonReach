@@ -1,11 +1,5 @@
 # 🌍 GaonReach
 
-### AI-Powered Rural Last-Mile Reachability & Emergency Route Intelligence
-
-\<p align="center"> \<strong>Making Every Village Lane Visible, Understandable and Operationally Reachable.\</strong> \</p>
-
-\<p align="center"> \<img src="[https://img.shields.io/badge/Project-Hackathon%20Innovation-16A34A?style=for-the-badge](https://img.shields.io/badge/Project-Hackathon%20Innovation-16A34A?style=for-the-badge)" /> \<img src="[https://img.shields.io/badge/Domain-AI%20%7C%20ML-blue?style=for-the-badge](https://img.shields.io/badge/Domain-AI%20%7C%20ML-blue?style=for-the-badge)" /> \<img src="[https://img.shields.io/badge/Focus-Rural%20India-orange?style=for-the-badge](https://img.shields.io/badge/Focus-Rural%20India-orange?style=for-the-badge)" /> \<img src="[https://img.shields.io/badge/Platform-Web%20Application-purple?style=for-the-badge](https://img.shields.io/badge/Platform-Web%20Application-purple?style=for-the-badge)" /> \</p>
-
 ---
 
 ## 📌 Overview
