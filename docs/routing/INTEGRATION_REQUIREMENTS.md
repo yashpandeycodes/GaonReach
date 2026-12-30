@@ -231,4 +231,33 @@ All generated synthetic assets live in `datasets/gis/` (documented in `docs/rout
 - **Member 1 (UI):** See `docs/routing/SIMULATOR_UI_INTEGRATION.md` and sample payloads in `datasets/gis/processed/simulations/`.
 - **Member 2 (API):** See `docs/routing/SIMULATOR_API_INTEGRATION.md` (`POST /api/v1/simulations/monsoon`, `MonsoonSimulator`).
 
+---
+
+## 10. Phase 7 Infrastructure Vulnerability Integration
+
+- **Engine ownership:** Member 4 provides the pure-Python engine and typed
+  results in `backend/app/routing/infrastructure/`. No FastAPI, database, or
+  frontend files were changed.
+- **Member 2 (API):** Consider `POST /api/v1/routing/infrastructure/analyze`
+  using `InfrastructureAnalysisRequest` and return
+  `VillageInfrastructureSummary`. Validate the requested village and origin
+  against the loaded graph; map existing `RoutingError` subclasses into the
+  established API error envelope. Do not persist simulated overrides.
+- **Member 3 (suitability):** Supply current
+  `VehicleSuitabilityAssessment` records to `InfrastructureEngine.from_network_data`
+  when the API builds an in-memory engine; missing evidence must remain
+  uncertain under existing vehicle constraints.
+- **Member 1 (UI):** Render
+  `datasets/gis/processed/infrastructure/*.geojson` as map sources or consume
+  the future API response. Preserve `is_simulation`/`is_simulated`, display
+  the limitations, and explain that residential IDs are access points rather
+  than population counts. See `INFRASTRUCTURE_UI_GUIDE.md`.
+- **Shared interpretation:** Priority scores are configurable
+  decision-support values, not probabilities or repair orders. Restoration and
+  pair analysis are simulations only; the engine does not mutate source graphs
+  or confirmed closures. Pair search is bounded to 12 roads and 66 pairs.
+- **Guides/results:** `INFRASTRUCTURE_ENGINE_GUIDE.md`,
+  `INFRASTRUCTURE_API_GUIDE.md`, `INFRASTRUCTURE_UI_GUIDE.md`, and
+  `PHASE7_RESULTS.md`.
+
 

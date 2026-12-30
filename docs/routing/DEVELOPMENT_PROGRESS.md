@@ -173,14 +173,26 @@ Track only verified, completed work as `Completed`. Update this file at the end 
 - **Relevant commit references:** Phase 6 commit on `feature/gis-routing` (`feat(simulation): implement monsoon reachability simulator and village-wide accessibility analysis`).
 
 ## Phase 7 — Infrastructure bottleneck intelligence
-- **Status:** Pending
-- **Implemented features:** Not started.
-- **Files created:** None.
-- **Tests executed:** None.
-- **Remaining issues:** None.
-- **Dependencies on other members:** None.
-- **Integration requirements:** Bottleneck response alignment with Member 2.
-- **Relevant commit references:** N/A.
+- **Status:** Completed
+- **Implemented features:**
+  - Added typed infrastructure result models and a non-mutating graph analysis engine for physical bridges, articulation junctions, edge betweenness, vehicle/scenario-specific road failure, access loss, detours, redundancy, and deterministic priority ranking.
+  - Added restoration what-if analysis, objective-based restoration ranking, and bounded pair-restoration analysis (maximum 12 candidate roads / 66 pairs).
+  - Reused existing vehicle constraint and simulation overlay code; generated road, junction, bridge, restoration, and affected-access GeoJSON plus summary, priority, vehicle, and scenario JSON exports.
+  - Added a CLI with road failure, scenario, restoration, vehicle comparison, and export options. Invalid domain requests are shown as clear CLI errors.
+- **Files created/updated:**
+  - `backend/app/routing/infrastructure/{__init__.py,models.py,engine.py}`
+  - `backend/app/routing/demo_infrastructure.py`
+  - `backend/tests/routing/test_infrastructure_engine.py`
+  - `datasets/gis/scenarios/infrastructure_config.json`
+  - `datasets/gis/processed/infrastructure/` (10 generated JSON/GeoJSON files)
+  - `docs/routing/{INFRASTRUCTURE_ENGINE_GUIDE.md,INFRASTRUCTURE_API_GUIDE.md,INFRASTRUCTURE_UI_GUIDE.md,PHASE7_RESULTS.md}`
+  - Updated `ARCHITECTURE.md`, `DEVELOPMENT_PROGRESS.md`, `INTEGRATION_REQUIREMENTS.md`, and `MEMBER4_CONTEXT.md`.
+- **Tests executed:** `python -m pytest tests/routing -q -p no:cacheprovider` — **79 passed**.
+- **Pilot benchmark:** 3-run means on the 34-node / 48-road synthetic graph: 36.755 ms complete road ranking, 22.430 ms bounded restoration pairs, 7.312 ms edge betweenness. Full results and limitations are in `PHASE7_RESULTS.md`.
+- **Remaining issues:** FastAPI endpoint registration and UI map-layer integration remain Member 2 and Member 1 responsibilities. Pilot inputs remain synthetic.
+- **Dependencies on other members:** Member 2 API contract/route wiring; Member 1 visualization.
+- **Integration requirements:** `INFRASTRUCTURE_API_GUIDE.md`, `INFRASTRUCTURE_UI_GUIDE.md`, and Section 10 below.
+- **Relevant commit references:** To be recorded after the verified feature-branch commit.
 
 ## Phase 8 — Advanced map visualisation
 - **Status:** Pending

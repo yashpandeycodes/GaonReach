@@ -1,0 +1,873 @@
+{
+  "village_id": "V-001",
+  "vehicle": "ambulance",
+  "scenario": "heavy_rain",
+  "is_simulation": true,
+  "summary": {
+    "total_physical_segments": 48,
+    "critical_roads": 6,
+    "high_priority_roads": 0,
+    "critical_junctions": 13,
+    "structural_bridges": 6,
+    "baseline_accessibility_percent": 75.0,
+    "scenario_accessibility_percent": 75.0,
+    "reachable_residential_access_points": 7,
+    "reachable_essential_facilities": 8
+  },
+  "priority_roads": [
+    {
+      "rank": 1,
+      "segment_id": "R-001",
+      "road_name": "West Approach Road",
+      "priority_score": 77.28,
+      "category": "critical",
+      "score_components": {
+        "residential_impact": 1.0,
+        "facility_impact": 1.0,
+        "detour_severity": 0.0,
+        "network_dependency": 0.22758621196623074,
+        "redundancy_loss": 1.0
+      },
+      "affected_residential_ids": [
+        "H-001",
+        "H-002",
+        "H-004",
+        "H-005",
+        "H-007",
+        "H-009",
+        "H-011"
+      ],
+      "affected_facility_ids": [
+        "F-001",
+        "F-002",
+        "F-003",
+        "F-004",
+        "F-005",
+        "F-006",
+        "F-007",
+        "F-008"
+      ],
+      "failure_result": {
+        "segment_id": "R-001",
+        "road_name": "West Approach Road",
+        "status": "evaluated",
+        "is_structural_bridge": true,
+        "is_physical_bridge": false,
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "vehicle_eligible_before_failure": true,
+        "baseline_reachable_destination_count": 15,
+        "remaining_reachable_destination_count": 0,
+        "baseline_accessibility_percent": 75.0,
+        "remaining_accessibility_percent": 0.0,
+        "newly_isolated_residential_ids": [
+          "H-001",
+          "H-002",
+          "H-004",
+          "H-005",
+          "H-007",
+          "H-009",
+          "H-011"
+        ],
+        "residential_loss_percentage": 100.0,
+        "newly_inaccessible_facility_ids": [
+          "F-001",
+          "F-002",
+          "F-003",
+          "F-004",
+          "F-005",
+          "F-006",
+          "F-007",
+          "F-008"
+        ],
+        "destinations_with_detour": 0,
+        "average_additional_distance_m": null,
+        "median_additional_distance_m": null,
+        "maximum_additional_distance_m": null,
+        "total_additional_distance_m": null,
+        "alternative_connection_available": false,
+        "alternative_connection_distance_m": null,
+        "detour_ratio": null,
+        "explanation": "Closing West Approach Road (R-001) newly isolates 7 mapped residential access point(s) and makes 8 mapped essential facility/facilities inaccessible from N-001.",
+        "limitations": [
+          "Residential records are synthetic access points, not population counts.",
+          "Edge betweenness is a network dependency indicator, not measured traffic."
+        ],
+        "is_simulated": true
+      },
+      "review_flags": [
+        "mapped_health_facility_access_affected"
+      ],
+      "explanation": "West Approach Road is classified critical for ambulance under heavy_rain; measured failure impacts include 7 residential access point(s) and 8 facility/facilities. Composite decision-support score: 77.28/100.",
+      "is_simulated": true
+    },
+    {
+      "rank": 2,
+      "segment_id": "R-004",
+      "road_name": "Central Village Road",
+      "priority_score": 73.35,
+      "category": "critical",
+      "score_components": {
+        "residential_impact": 0.8571428571428571,
+        "facility_impact": 0.875,
+        "detour_severity": 0.0,
+        "network_dependency": 0.7103448246511296,
+        "redundancy_loss": 1.0
+      },
+      "affected_residential_ids": [
+        "H-001",
+        "H-002",
+        "H-004",
+        "H-005",
+        "H-009",
+        "H-011"
+      ],
+      "affected_facility_ids": [
+        "F-001",
+        "F-002",
+        "F-003",
+        "F-004",
+        "F-006",
+        "F-007",
+        "F-008"
+      ],
+      "failure_result": {
+        "segment_id": "R-004",
+        "road_name": "Central Village Road",
+        "status": "evaluated",
+        "is_structural_bridge": false,
+        "is_physical_bridge": false,
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "vehicle_eligible_before_failure": true,
+        "baseline_reachable_destination_count": 15,
+        "remaining_reachable_destination_count": 2,
+        "baseline_accessibility_percent": 75.0,
+        "remaining_accessibility_percent": 10.0,
+        "newly_isolated_residential_ids": [
+          "H-001",
+          "H-002",
+          "H-004",
+          "H-005",
+          "H-009",
+          "H-011"
+        ],
+        "residential_loss_percentage": 85.71,
+        "newly_inaccessible_facility_ids": [
+          "F-001",
+          "F-002",
+          "F-003",
+          "F-004",
+          "F-006",
+          "F-007",
+          "F-008"
+        ],
+        "destinations_with_detour": 0,
+        "average_additional_distance_m": null,
+        "median_additional_distance_m": null,
+        "maximum_additional_distance_m": null,
+        "total_additional_distance_m": null,
+        "alternative_connection_available": false,
+        "alternative_connection_distance_m": null,
+        "detour_ratio": null,
+        "explanation": "Closing Central Village Road (R-004) newly isolates 6 mapped residential access point(s) and makes 7 mapped essential facility/facilities inaccessible from N-001.",
+        "limitations": [
+          "Residential records are synthetic access points, not population counts.",
+          "Edge betweenness is a network dependency indicator, not measured traffic."
+        ],
+        "is_simulated": true
+      },
+      "review_flags": [
+        "mapped_health_facility_access_affected"
+      ],
+      "explanation": "Central Village Road is classified critical for ambulance under heavy_rain; measured failure impacts include 6 residential access point(s) and 7 facility/facilities. Composite decision-support score: 73.35/100.",
+      "is_simulated": true
+    },
+    {
+      "rank": 3,
+      "segment_id": "R-003",
+      "road_name": "Market Main Road",
+      "priority_score": 70.66,
+      "category": "critical",
+      "score_components": {
+        "residential_impact": 0.8571428571428571,
+        "facility_impact": 0.875,
+        "detour_severity": 0.0,
+        "network_dependency": 0.4413793295562428,
+        "redundancy_loss": 1.0
+      },
+      "affected_residential_ids": [
+        "H-001",
+        "H-002",
+        "H-004",
+        "H-005",
+        "H-009",
+        "H-011"
+      ],
+      "affected_facility_ids": [
+        "F-001",
+        "F-002",
+        "F-003",
+        "F-004",
+        "F-006",
+        "F-007",
+        "F-008"
+      ],
+      "failure_result": {
+        "segment_id": "R-003",
+        "road_name": "Market Main Road",
+        "status": "evaluated",
+        "is_structural_bridge": false,
+        "is_physical_bridge": false,
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "vehicle_eligible_before_failure": true,
+        "baseline_reachable_destination_count": 15,
+        "remaining_reachable_destination_count": 2,
+        "baseline_accessibility_percent": 75.0,
+        "remaining_accessibility_percent": 10.0,
+        "newly_isolated_residential_ids": [
+          "H-001",
+          "H-002",
+          "H-004",
+          "H-005",
+          "H-009",
+          "H-011"
+        ],
+        "residential_loss_percentage": 85.71,
+        "newly_inaccessible_facility_ids": [
+          "F-001",
+          "F-002",
+          "F-003",
+          "F-004",
+          "F-006",
+          "F-007",
+          "F-008"
+        ],
+        "destinations_with_detour": 0,
+        "average_additional_distance_m": null,
+        "median_additional_distance_m": null,
+        "maximum_additional_distance_m": null,
+        "total_additional_distance_m": null,
+        "alternative_connection_available": false,
+        "alternative_connection_distance_m": null,
+        "detour_ratio": null,
+        "explanation": "Closing Market Main Road (R-003) newly isolates 6 mapped residential access point(s) and makes 7 mapped essential facility/facilities inaccessible from N-001.",
+        "limitations": [
+          "Residential records are synthetic access points, not population counts.",
+          "Edge betweenness is a network dependency indicator, not measured traffic."
+        ],
+        "is_simulated": true
+      },
+      "review_flags": [
+        "mapped_health_facility_access_affected"
+      ],
+      "explanation": "Market Main Road is classified critical for ambulance under heavy_rain; measured failure impacts include 6 residential access point(s) and 7 facility/facilities. Composite decision-support score: 70.66/100.",
+      "is_simulated": true
+    },
+    {
+      "rank": 4,
+      "segment_id": "R-007",
+      "road_name": "Canal Bridge",
+      "priority_score": 33.75,
+      "category": "critical",
+      "score_components": {
+        "residential_impact": 0.2857142857142857,
+        "facility_impact": 0.125,
+        "detour_severity": 0.0,
+        "network_dependency": 1.0,
+        "redundancy_loss": 1.0
+      },
+      "affected_residential_ids": [
+        "H-009",
+        "H-011"
+      ],
+      "affected_facility_ids": [
+        "F-007"
+      ],
+      "failure_result": {
+        "segment_id": "R-007",
+        "road_name": "Canal Bridge",
+        "status": "evaluated",
+        "is_structural_bridge": true,
+        "is_physical_bridge": true,
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "vehicle_eligible_before_failure": true,
+        "baseline_reachable_destination_count": 15,
+        "remaining_reachable_destination_count": 12,
+        "baseline_accessibility_percent": 75.0,
+        "remaining_accessibility_percent": 60.0,
+        "newly_isolated_residential_ids": [
+          "H-009",
+          "H-011"
+        ],
+        "residential_loss_percentage": 28.57,
+        "newly_inaccessible_facility_ids": [
+          "F-007"
+        ],
+        "destinations_with_detour": 0,
+        "average_additional_distance_m": null,
+        "median_additional_distance_m": null,
+        "maximum_additional_distance_m": null,
+        "total_additional_distance_m": null,
+        "alternative_connection_available": false,
+        "alternative_connection_distance_m": null,
+        "detour_ratio": null,
+        "explanation": "Closing Canal Bridge (R-007) newly isolates 2 mapped residential access point(s) and makes 1 mapped essential facility/facilities inaccessible from N-001.",
+        "limitations": [
+          "Residential records are synthetic access points, not population counts.",
+          "Edge betweenness is a network dependency indicator, not measured traffic."
+        ],
+        "is_simulated": true
+      },
+      "review_flags": [],
+      "explanation": "Canal Bridge is classified critical for ambulance under heavy_rain; measured failure impacts include 2 residential access point(s) and 1 facility/facilities. Composite decision-support score: 33.75/100.",
+      "is_simulated": true
+    },
+    {
+      "rank": 5,
+      "segment_id": "R-006",
+      "road_name": "Canal Approach Road",
+      "priority_score": 31.2,
+      "category": "medium",
+      "score_components": {
+        "residential_impact": 0.2857142857142857,
+        "facility_impact": 0.125,
+        "detour_severity": 0.0,
+        "network_dependency": 0.7448275992813319,
+        "redundancy_loss": 1.0
+      },
+      "affected_residential_ids": [
+        "H-009",
+        "H-011"
+      ],
+      "affected_facility_ids": [
+        "F-007"
+      ],
+      "failure_result": {
+        "segment_id": "R-006",
+        "road_name": "Canal Approach Road",
+        "status": "evaluated",
+        "is_structural_bridge": false,
+        "is_physical_bridge": false,
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "vehicle_eligible_before_failure": true,
+        "baseline_reachable_destination_count": 15,
+        "remaining_reachable_destination_count": 12,
+        "baseline_accessibility_percent": 75.0,
+        "remaining_accessibility_percent": 60.0,
+        "newly_isolated_residential_ids": [
+          "H-009",
+          "H-011"
+        ],
+        "residential_loss_percentage": 28.57,
+        "newly_inaccessible_facility_ids": [
+          "F-007"
+        ],
+        "destinations_with_detour": 0,
+        "average_additional_distance_m": null,
+        "median_additional_distance_m": null,
+        "maximum_additional_distance_m": null,
+        "total_additional_distance_m": null,
+        "alternative_connection_available": false,
+        "alternative_connection_distance_m": null,
+        "detour_ratio": null,
+        "explanation": "Closing Canal Approach Road (R-006) newly isolates 2 mapped residential access point(s) and makes 1 mapped essential facility/facilities inaccessible from N-001.",
+        "limitations": [
+          "Residential records are synthetic access points, not population counts.",
+          "Edge betweenness is a network dependency indicator, not measured traffic."
+        ],
+        "is_simulated": true
+      },
+      "review_flags": [],
+      "explanation": "Canal Approach Road is classified medium for ambulance under heavy_rain; measured failure impacts include 2 residential access point(s) and 1 facility/facilities. Composite decision-support score: 31.20/100.",
+      "is_simulated": true
+    }
+  ],
+  "critical_junctions": [
+    {
+      "node_id": "N-002",
+      "junction_name": "Approach Bend (Bus Stop)",
+      "coordinates": [
+        85.8204,
+        20.2926
+      ],
+      "connected_segment_ids": [
+        "R-001",
+        "R-002",
+        "R-023",
+        "R-046"
+      ],
+      "component_count_before": 7,
+      "component_count_after": 8,
+      "affected_residential_ids": [
+        "H-001",
+        "H-002",
+        "H-004",
+        "H-005",
+        "H-007",
+        "H-009",
+        "H-011"
+      ],
+      "affected_facility_ids": [
+        "F-001",
+        "F-002",
+        "F-003",
+        "F-004",
+        "F-005",
+        "F-006",
+        "F-007",
+        "F-008"
+      ],
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "criticality_type": "scenario_induced",
+      "explanation": "Removing junction Approach Bend (Bus Stop) (N-002) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+      "is_simulated": true
+    },
+    {
+      "node_id": "N-003",
+      "junction_name": "West Market Junction",
+      "coordinates": [
+        85.8222,
+        20.2931
+      ],
+      "connected_segment_ids": [
+        "R-002",
+        "R-003",
+        "R-008",
+        "R-025"
+      ],
+      "component_count_before": 7,
+      "component_count_after": 9,
+      "affected_residential_ids": [
+        "H-001",
+        "H-002",
+        "H-004",
+        "H-005",
+        "H-009",
+        "H-011"
+      ],
+      "affected_facility_ids": [
+        "F-001",
+        "F-002",
+        "F-003",
+        "F-004",
+        "F-005",
+        "F-006",
+        "F-007",
+        "F-008"
+      ],
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "criticality_type": "scenario_induced",
+      "explanation": "Removing junction West Market Junction (N-003) increases physical components from 7 to 9; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+      "is_simulated": true
+    },
+    {
+      "node_id": "N-004",
+      "junction_name": "Banyan Tree Central Crossing",
+      "coordinates": [
+        85.824,
+        20.2934
+      ],
+      "connected_segment_ids": [
+        "R-003",
+        "R-004",
+        "R-010",
+        "R-026"
+      ],
+      "component_count_before": 7,
+      "component_count_after": 8,
+      "affected_residential_ids": [
+        "H-001",
+        "H-002",
+        "H-004",
+        "H-005",
+        "H-009",
+        "H-011"
+      ],
+      "affected_facility_ids": [
+        "F-001",
+        "F-002",
+        "F-003",
+        "F-004",
+        "F-006",
+        "F-007",
+        "F-008"
+      ],
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "criticality_type": "scenario_induced",
+      "explanation": "Removing junction Banyan Tree Central Crossing (N-004) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+      "is_simulated": true
+    },
+    {
+      "node_id": "N-005",
+      "junction_name": "Gram Panchayat Junction",
+      "coordinates": [
+        85.8258,
+        20.2937
+      ],
+      "connected_segment_ids": [
+        "R-004",
+        "R-005",
+        "R-012",
+        "R-029"
+      ],
+      "component_count_before": 7,
+      "component_count_after": 8,
+      "affected_residential_ids": [
+        "H-001",
+        "H-002",
+        "H-004",
+        "H-005",
+        "H-009",
+        "H-011"
+      ],
+      "affected_facility_ids": [
+        "F-001",
+        "F-002",
+        "F-003",
+        "F-004",
+        "F-006",
+        "F-007",
+        "F-008"
+      ],
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "criticality_type": "scenario_induced",
+      "explanation": "Removing junction Gram Panchayat Junction (N-005) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+      "is_simulated": true
+    },
+    {
+      "node_id": "N-006",
+      "junction_name": "East Central Chowk",
+      "coordinates": [
+        85.8276,
+        20.2935
+      ],
+      "connected_segment_ids": [
+        "R-005",
+        "R-006",
+        "R-015",
+        "R-032"
+      ],
+      "component_count_before": 7,
+      "component_count_after": 8,
+      "affected_residential_ids": [
+        "H-009",
+        "H-011"
+      ],
+      "affected_facility_ids": [
+        "F-007"
+      ],
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "criticality_type": "scenario_induced",
+      "explanation": "Removing junction East Central Chowk (N-006) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+      "is_simulated": true
+    },
+    {
+      "node_id": "N-007",
+      "junction_name": "Canal West Bank Junction",
+      "coordinates": [
+        85.8295,
+        20.2931
+      ],
+      "connected_segment_ids": [
+        "R-006",
+        "R-007",
+        "R-033"
+      ],
+      "component_count_before": 7,
+      "component_count_after": 9,
+      "affected_residential_ids": [
+        "H-009",
+        "H-011"
+      ],
+      "affected_facility_ids": [
+        "F-007"
+      ],
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "criticality_type": "scenario_induced",
+      "explanation": "Removing junction Canal West Bank Junction (N-007) increases physical components from 7 to 9; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+      "is_simulated": true
+    },
+    {
+      "node_id": "N-008",
+      "junction_name": "Canal Bridge East Bank",
+      "coordinates": [
+        85.8308,
+        20.2932
+      ],
+      "connected_segment_ids": [
+        "R-007",
+        "R-041",
+        "R-042",
+        "R-045"
+      ],
+      "component_count_before": 7,
+      "component_count_after": 9,
+      "affected_residential_ids": [
+        "H-009",
+        "H-011"
+      ],
+      "affected_facility_ids": [
+        "F-007"
+      ],
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "criticality_type": "scenario_induced",
+      "explanation": "Removing junction Canal Bridge East Bank (N-008) increases physical components from 7 to 9; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+      "is_simulated": true
+    },
+    {
+      "node_id": "N-009",
+      "junction_name": "North-West Market Corner",
+      "coordinates": [
+        85.8218,
+        20.295
+      ],
+      "connected_segment_ids": [
+        "R-008",
+        "R-009"
+      ],
+      "component_count_before": 7,
+      "component_count_after": 8,
+      "affected_residential_ids": [],
+      "affected_facility_ids": [],
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "criticality_type": "scenario_induced",
+      "explanation": "Removing junction North-West Market Corner (N-009) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+      "is_simulated": true
+    },
+    {
+      "node_id": "N-011",
+      "junction_name": "Primary Health Centre Access",
+      "coordinates": [
+        85.8244,
+        20.2966
+      ],
+      "connected_segment_ids": [
+        "R-011",
+        "R-013",
+        "R-017"
+      ],
+      "component_count_before": 7,
+      "component_count_after": 8,
+      "affected_residential_ids": [
+        "H-002"
+      ],
+      "affected_facility_ids": [
+        "F-001"
+      ],
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "criticality_type": "scenario_induced",
+      "explanation": "Removing junction Primary Health Centre Access (N-011) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+      "is_simulated": true
+    },
+    {
+      "node_id": "N-012",
+      "junction_name": "Government School Junction",
+      "coordinates": [
+        85.8263,
+        20.2962
+      ],
+      "connected_segment_ids": [
+        "R-012",
+        "R-013",
+        "R-014",
+        "R-020"
+      ],
+      "component_count_before": 7,
+      "component_count_after": 9,
+      "affected_residential_ids": [
+        "H-002",
+        "H-004"
+      ],
+      "affected_facility_ids": [
+        "F-001",
+        "F-002"
+      ],
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "criticality_type": "scenario_induced",
+      "explanation": "Removing junction Government School Junction (N-012) increases physical components from 7 to 9; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+      "is_simulated": true
+    },
+    {
+      "node_id": "N-013",
+      "junction_name": "Water Tank North-East Junction",
+      "coordinates": [
+        85.828,
+        20.2956
+      ],
+      "connected_segment_ids": [
+        "R-014",
+        "R-015",
+        "R-016",
+        "R-022"
+      ],
+      "component_count_before": 7,
+      "component_count_after": 9,
+      "affected_residential_ids": [
+        "H-001",
+        "H-005"
+      ],
+      "affected_facility_ids": [
+        "F-008"
+      ],
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "criticality_type": "scenario_induced",
+      "explanation": "Removing junction Water Tank North-East Junction (N-013) increases physical components from 7 to 9; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+      "is_simulated": true
+    },
+    {
+      "node_id": "N-025",
+      "junction_name": "South-West Field Junction",
+      "coordinates": [
+        85.8219,
+        20.2892
+      ],
+      "connected_segment_ids": [
+        "R-034",
+        "R-036",
+        "R-048"
+      ],
+      "component_count_before": 7,
+      "component_count_after": 8,
+      "affected_residential_ids": [
+        "H-007"
+      ],
+      "affected_facility_ids": [],
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "criticality_type": "scenario_induced",
+      "explanation": "Removing junction South-West Field Junction (N-025) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+      "is_simulated": true
+    },
+    {
+      "node_id": "N-026",
+      "junction_name": "South Lane Handover Point",
+      "coordinates": [
+        85.8241,
+        20.2893
+      ],
+      "connected_segment_ids": [
+        "R-035",
+        "R-036",
+        "R-037"
+      ],
+      "component_count_before": 7,
+      "component_count_after": 8,
+      "affected_residential_ids": [
+        "H-007"
+      ],
+      "affected_facility_ids": [],
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "criticality_type": "scenario_induced",
+      "explanation": "Removing junction South Lane Handover Point (N-026) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+      "is_simulated": true
+    }
+  ],
+  "restoration_candidates": [
+    {
+      "segment_id": "R-026",
+      "road_name": "Central-Pond Road",
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "previously_restricted": true,
+      "previous_accessibility_percent": 75.0,
+      "restored_accessibility_percent": 75.0,
+      "accessibility_change_percentage_points": 0.0,
+      "newly_reconnected_residential_ids": [],
+      "newly_reconnected_facility_ids": [],
+      "avoided_additional_distance_m": 0.0,
+      "remaining_restricted_segment_ids": [
+        "R-027",
+        "R-031"
+      ],
+      "explanation": "Restoring Central-Pond Road (R-026) in heavy_rain for ambulance reconnects 0 mapped residential access point(s) and 0 facility/facilities. Mapped destination accessibility changes by 0.0 percentage points.",
+      "is_simulated": true
+    },
+    {
+      "segment_id": "R-027",
+      "road_name": "Pond-Side Road",
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "previously_restricted": true,
+      "previous_accessibility_percent": 75.0,
+      "restored_accessibility_percent": 75.0,
+      "accessibility_change_percentage_points": 0.0,
+      "newly_reconnected_residential_ids": [],
+      "newly_reconnected_facility_ids": [],
+      "avoided_additional_distance_m": 0.0,
+      "remaining_restricted_segment_ids": [
+        "R-026",
+        "R-031"
+      ],
+      "explanation": "Restoring Pond-Side Road (R-027) in heavy_rain for ambulance reconnects 0 mapped residential access point(s) and 0 facility/facilities. Mapped destination accessibility changes by 0.0 percentage points.",
+      "is_simulated": true
+    },
+    {
+      "segment_id": "R-031",
+      "road_name": "South-East Canal Edge Road",
+      "vehicle": "ambulance",
+      "scenario": "heavy_rain",
+      "previously_restricted": true,
+      "previous_accessibility_percent": 75.0,
+      "restored_accessibility_percent": 75.0,
+      "accessibility_change_percentage_points": 0.0,
+      "newly_reconnected_residential_ids": [],
+      "newly_reconnected_facility_ids": [],
+      "avoided_additional_distance_m": 0.0,
+      "remaining_restricted_segment_ids": [
+        "R-026",
+        "R-027"
+      ],
+      "explanation": "Restoring South-East Canal Edge Road (R-031) in heavy_rain for ambulance reconnects 0 mapped residential access point(s) and 0 facility/facilities. Mapped destination accessibility changes by 0.0 percentage points.",
+      "is_simulated": true
+    }
+  ],
+  "recommended_inspections": [
+    "R-001",
+    "R-004",
+    "R-003",
+    "R-007",
+    "R-013"
+  ],
+  "limitations": [
+    "All pilot village geometries and destination records are synthetic.",
+    "Residential access points are not population estimates.",
+    "Priority categories support inspection planning and are not repair orders.",
+    "Vehicle profiles use configurable demonstration values, not certified safety limits."
+  ],
+  "map_categories": {
+    "critical": "#dc2626",
+    "high": "#f97316",
+    "medium": "#f59e0b",
+    "low": "#16a34a",
+    "insufficient_information": "#64748b",
+    "restoration_candidate": "#2563eb"
+  },
+  "priority_weights": {
+    "residential_impact": 0.35,
+    "facility_impact": 0.3,
+    "detour_severity": 0.15,
+    "network_dependency": 0.1,
+    "redundancy_loss": 0.1
+  },
+  "priority_thresholds": {
+    "critical": 75,
+    "high": 50,
+    "medium": 25
+  }
+}

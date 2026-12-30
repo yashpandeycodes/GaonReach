@@ -1,0 +1,377 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": []
+      },
+      "properties": {
+        "segment_id": "R-001",
+        "road_name": "West Approach Road",
+        "start_node_id": "N-001",
+        "end_node_id": "N-002",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": []
+        },
+        "is_physical_bridge": false,
+        "is_graph_bridge": true,
+        "component_count_before": 1,
+        "component_count_after": 2,
+        "separated_node_components": [
+          [
+            "N-001"
+          ],
+          [
+            "N-002",
+            "N-003",
+            "N-004",
+            "N-005",
+            "N-006",
+            "N-007",
+            "N-008",
+            "N-009",
+            "N-010",
+            "N-011",
+            "N-012",
+            "N-013",
+            "N-014",
+            "N-015",
+            "N-016",
+            "N-017",
+            "N-018",
+            "N-019",
+            "N-020",
+            "N-021",
+            "N-022",
+            "N-023",
+            "N-024",
+            "N-025",
+            "N-026",
+            "N-027",
+            "N-028",
+            "N-029",
+            "N-030",
+            "N-031",
+            "N-032",
+            "N-033",
+            "N-034"
+          ]
+        ],
+        "provenance": "synthetic"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": []
+      },
+      "properties": {
+        "segment_id": "R-007",
+        "road_name": "Canal Bridge",
+        "start_node_id": "N-007",
+        "end_node_id": "N-008",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": []
+        },
+        "is_physical_bridge": true,
+        "is_graph_bridge": true,
+        "component_count_before": 1,
+        "component_count_after": 2,
+        "separated_node_components": [
+          [
+            "N-001",
+            "N-002",
+            "N-003",
+            "N-004",
+            "N-005",
+            "N-006",
+            "N-007",
+            "N-009",
+            "N-010",
+            "N-011",
+            "N-012",
+            "N-013",
+            "N-014",
+            "N-015",
+            "N-016",
+            "N-017",
+            "N-018",
+            "N-019",
+            "N-020",
+            "N-021",
+            "N-022",
+            "N-023",
+            "N-024",
+            "N-025",
+            "N-026",
+            "N-027",
+            "N-028",
+            "N-033",
+            "N-034"
+          ],
+          [
+            "N-008",
+            "N-029",
+            "N-030",
+            "N-031",
+            "N-032"
+          ]
+        ],
+        "provenance": "synthetic"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": []
+      },
+      "properties": {
+        "segment_id": "R-016",
+        "road_name": "North Canal Link",
+        "start_node_id": "N-013",
+        "end_node_id": "N-014",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": []
+        },
+        "is_physical_bridge": false,
+        "is_graph_bridge": true,
+        "component_count_before": 1,
+        "component_count_after": 2,
+        "separated_node_components": [
+          [
+            "N-001",
+            "N-002",
+            "N-003",
+            "N-004",
+            "N-005",
+            "N-006",
+            "N-007",
+            "N-008",
+            "N-009",
+            "N-010",
+            "N-011",
+            "N-012",
+            "N-013",
+            "N-015",
+            "N-016",
+            "N-017",
+            "N-018",
+            "N-019",
+            "N-020",
+            "N-021",
+            "N-022",
+            "N-023",
+            "N-024",
+            "N-025",
+            "N-026",
+            "N-027",
+            "N-028",
+            "N-029",
+            "N-030",
+            "N-031",
+            "N-032",
+            "N-033",
+            "N-034"
+          ],
+          [
+            "N-014"
+          ]
+        ],
+        "provenance": "synthetic"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": []
+      },
+      "properties": {
+        "segment_id": "R-035",
+        "road_name": "South Restricted Final Lane",
+        "start_node_id": "N-026",
+        "end_node_id": "N-027",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": []
+        },
+        "is_physical_bridge": false,
+        "is_graph_bridge": true,
+        "component_count_before": 1,
+        "component_count_after": 2,
+        "separated_node_components": [
+          [
+            "N-001",
+            "N-002",
+            "N-003",
+            "N-004",
+            "N-005",
+            "N-006",
+            "N-007",
+            "N-008",
+            "N-009",
+            "N-010",
+            "N-011",
+            "N-012",
+            "N-013",
+            "N-014",
+            "N-015",
+            "N-016",
+            "N-017",
+            "N-018",
+            "N-019",
+            "N-020",
+            "N-021",
+            "N-022",
+            "N-023",
+            "N-024",
+            "N-025",
+            "N-026",
+            "N-028",
+            "N-029",
+            "N-030",
+            "N-031",
+            "N-032",
+            "N-033",
+            "N-034"
+          ],
+          [
+            "N-027"
+          ]
+        ],
+        "provenance": "synthetic"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": []
+      },
+      "properties": {
+        "segment_id": "R-046",
+        "road_name": "West Outskirts Lane",
+        "start_node_id": "N-002",
+        "end_node_id": "N-033",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": []
+        },
+        "is_physical_bridge": false,
+        "is_graph_bridge": true,
+        "component_count_before": 1,
+        "component_count_after": 2,
+        "separated_node_components": [
+          [
+            "N-001",
+            "N-002",
+            "N-003",
+            "N-004",
+            "N-005",
+            "N-006",
+            "N-007",
+            "N-008",
+            "N-009",
+            "N-010",
+            "N-011",
+            "N-012",
+            "N-013",
+            "N-014",
+            "N-015",
+            "N-016",
+            "N-017",
+            "N-018",
+            "N-019",
+            "N-020",
+            "N-021",
+            "N-022",
+            "N-023",
+            "N-024",
+            "N-025",
+            "N-026",
+            "N-027",
+            "N-028",
+            "N-029",
+            "N-030",
+            "N-031",
+            "N-032",
+            "N-034"
+          ],
+          [
+            "N-033"
+          ]
+        ],
+        "provenance": "synthetic"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": []
+      },
+      "properties": {
+        "segment_id": "R-047",
+        "road_name": "North Farm Spur Lane",
+        "start_node_id": "N-016",
+        "end_node_id": "N-034",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": []
+        },
+        "is_physical_bridge": false,
+        "is_graph_bridge": true,
+        "component_count_before": 1,
+        "component_count_after": 2,
+        "separated_node_components": [
+          [
+            "N-001",
+            "N-002",
+            "N-003",
+            "N-004",
+            "N-005",
+            "N-006",
+            "N-007",
+            "N-008",
+            "N-009",
+            "N-010",
+            "N-011",
+            "N-012",
+            "N-013",
+            "N-014",
+            "N-015",
+            "N-016",
+            "N-017",
+            "N-018",
+            "N-019",
+            "N-020",
+            "N-021",
+            "N-022",
+            "N-023",
+            "N-024",
+            "N-025",
+            "N-026",
+            "N-027",
+            "N-028",
+            "N-029",
+            "N-030",
+            "N-031",
+            "N-032",
+            "N-033"
+          ],
+          [
+            "N-034"
+          ]
+        ],
+        "provenance": "synthetic"
+      }
+    }
+  ]
+}

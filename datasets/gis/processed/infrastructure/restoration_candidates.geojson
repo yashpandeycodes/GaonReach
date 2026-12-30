@@ -1,0 +1,83 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": []
+      },
+      "properties": {
+        "segment_id": "R-026",
+        "road_name": "Central-Pond Road",
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "previously_restricted": true,
+        "previous_accessibility_percent": 75.0,
+        "restored_accessibility_percent": 75.0,
+        "accessibility_change_percentage_points": 0.0,
+        "newly_reconnected_residential_ids": [],
+        "newly_reconnected_facility_ids": [],
+        "avoided_additional_distance_m": 0.0,
+        "remaining_restricted_segment_ids": [
+          "R-027",
+          "R-031"
+        ],
+        "explanation": "Restoring Central-Pond Road (R-026) in heavy_rain for ambulance reconnects 0 mapped residential access point(s) and 0 facility/facilities. Mapped destination accessibility changes by 0.0 percentage points.",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": []
+      },
+      "properties": {
+        "segment_id": "R-027",
+        "road_name": "Pond-Side Road",
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "previously_restricted": true,
+        "previous_accessibility_percent": 75.0,
+        "restored_accessibility_percent": 75.0,
+        "accessibility_change_percentage_points": 0.0,
+        "newly_reconnected_residential_ids": [],
+        "newly_reconnected_facility_ids": [],
+        "avoided_additional_distance_m": 0.0,
+        "remaining_restricted_segment_ids": [
+          "R-026",
+          "R-031"
+        ],
+        "explanation": "Restoring Pond-Side Road (R-027) in heavy_rain for ambulance reconnects 0 mapped residential access point(s) and 0 facility/facilities. Mapped destination accessibility changes by 0.0 percentage points.",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": []
+      },
+      "properties": {
+        "segment_id": "R-031",
+        "road_name": "South-East Canal Edge Road",
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "previously_restricted": true,
+        "previous_accessibility_percent": 75.0,
+        "restored_accessibility_percent": 75.0,
+        "accessibility_change_percentage_points": 0.0,
+        "newly_reconnected_residential_ids": [],
+        "newly_reconnected_facility_ids": [],
+        "avoided_additional_distance_m": 0.0,
+        "remaining_restricted_segment_ids": [
+          "R-026",
+          "R-027"
+        ],
+        "explanation": "Restoring South-East Canal Edge Road (R-031) in heavy_rain for ambulance reconnects 0 mapped residential access point(s) and 0 facility/facilities. Mapped destination accessibility changes by 0.0 percentage points.",
+        "is_simulated": true
+      }
+    }
+  ]
+}

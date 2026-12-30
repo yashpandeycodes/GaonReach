@@ -60,7 +60,7 @@ If integration requires changing a forbidden file, document the exact required c
 
 ## 5. Git Branch & Safety Rules
 
-- **Dedicated Branch:** `feature/gis-routing`
+- **Shared feature branch:** `feature/gis-routing`. Phase 7 validation is isolated in `feature/gis-routing-phase7`, based on `origin/feature/gis-routing`; the original development worktree remains untouched.
 - Always verify active branch before editing, committing, or pushing.
 - **Never** commit or push to `main` or `develop`.
 - **Never** merge into `main`, force push, delete other members' branches, run destructive resets, or run `git clean -fd`.
@@ -122,7 +122,7 @@ No separate FastAPI app or nested Next.js app may be created.
 | Phase 4 | Vehicle-aware intelligent routing | Completed |
 | Phase 5 | Alternative routing and handover points | Completed |
 | Phase 6 | Monsoon Reachability Simulator | Completed |
-| Phase 7 | Infrastructure bottleneck intelligence | Pending |
+| Phase 7 | Infrastructure bottleneck intelligence | Completed |
 | Phase 8 | Advanced map visualisation | Pending |
 | Phase 9 | Backend and AI integration | Pending |
 | Phase 10 | Testing and optimisation | Pending |
@@ -134,5 +134,7 @@ No separate FastAPI app or nested Next.js app may be created.
 - Scaffolded owned directories across `frontend/`, `backend/`, `datasets/gis/`, and `docs/routing/`.
 - Created routing package foundations (`__init__.py`, `constants.py`, `exceptions.py`, `interfaces.py`, `requirements-routing.txt`).
 - Created architecture, data contract proposal, integration requirements, progress tracker, and this context file.
-- **No algorithms, datasets, or map UI components have been implemented yet.**
-- Next step upon user prompt: **Phase 1 — Village dataset and geospatial foundation.**
+- Implemented Phases 1–7, including the Phase 7 non-destructive infrastructure failure/restoration engine, tests, exports, benchmark, and Member 1/2 integration guides.
+- Phase 7 detailed results and measured limits are recorded in `docs/routing/PHASE7_RESULTS.md`.
+- The Phase 7 validation worktree is based on `origin/feature/gis-routing`; the original local feature branch was preserved.
+- Remaining work includes Member 1 map visualization, Member 2 API wiring, and later roadmap phases.
