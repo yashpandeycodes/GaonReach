@@ -74,7 +74,7 @@ function SidebarContent({
         )}
       >
         <Link
-          href="/"
+          href="/dashboard"
           onClick={onNavigate}
           className={cn("rounded-lg p-0.5 transition-opacity hover:opacity-95", FOCUS_RING_CLASS)}
         >

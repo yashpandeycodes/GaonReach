@@ -29,7 +29,7 @@ export const PRIMARY_NAVIGATION: NavigationItem[] = [
   {
     id: "overview",
     label: "Foundation",
-    href: "/",
+    href: "/dashboard",
     icon: "home",
     description: "Architecture status & UI foundation",
   },

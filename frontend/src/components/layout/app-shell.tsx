@@ -11,14 +11,15 @@ import { cn } from "@/lib/utils";
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const sidebarCollapsed = useAppStore((state) => state.sidebarCollapsed);
-  const isAuthRoute = pathname === "/login" || pathname === "/signup";
+  const isStandaloneRoute =
+    pathname === "/" || pathname === "/login" || pathname === "/signup";
   const isWideMapRoute =
     pathname === "/emergency" ||
     pathname.startsWith("/emergency/") ||
     pathname === "/monsoon" ||
     pathname.startsWith("/monsoon/");
 
-  if (isAuthRoute) {
+  if (isStandaloneRoute) {
     return (
       <>
         {children}

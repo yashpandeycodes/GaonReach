@@ -1,5 +1,5 @@
-import { FoundationOverview } from "@/components/layout/foundation-overview";
+import { LandingPage } from "@/components/landing/landing-page";
 
 export default function HomePage() {
-  return <FoundationOverview />;
+  return <LandingPage />;
 }
