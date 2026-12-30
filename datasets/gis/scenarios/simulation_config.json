@@ -1,0 +1,36 @@
+{
+  "config_id": "gaonreach-monsoon-sim-config-v1",
+  "model_version": "1.0.0-synthetic",
+  "is_simulation": true,
+  "provenance": "synthetic_scenario_model",
+  "disclaimer": "Illustrative synthetic scenario configuration for hackathon demonstration only. Not a hydrological model, flood forecast, or engineering safety standard.",
+  "reference_timestamp": "2026-12-30T10:00:00+05:30",
+  "default_scenario_intensities": {
+    "normal": 0,
+    "light_rain": 25,
+    "moderate_rain": 50,
+    "heavy_rain": 75,
+    "extreme_rain": 100,
+    "localized_waterlogging": 50,
+    "bridge_closure": 0,
+    "restricted_final_lane": 0,
+    "custom_closure": 0
+  },
+  "vulnerability_weights": {
+    "waterlogging_prone": 35.0,
+    "drainage_poor": 25.0,
+    "drainage_fair": 10.0,
+    "surface_dirt": 20.0,
+    "surface_gravel_or_mixed": 10.0,
+    "baseline_condition_damaged_or_muddy": 15.0,
+    "baseline_condition_waterlogging": 20.0,
+    "baseline_condition_potholes": 10.0
+  },
+  "transition_thresholds": {
+    "caution_impact_min": 20.0,
+    "degraded_impact_min": 38.0,
+    "waterlogging_impact_min": 50.0,
+    "restricted_impact_min": 65.0,
+    "closed_impact_min": 80.0
+  }
+}

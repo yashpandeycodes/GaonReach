@@ -1,0 +1,145 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8296,
+          20.2952
+        ]
+      },
+      "properties": {
+        "id": "H-001",
+        "village_id": "V-001",
+        "name": "Household Access A",
+        "node_id": "N-014",
+        "cluster": "Cluster North-East Canal",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8226,
+          20.2974
+        ]
+      },
+      "properties": {
+        "id": "H-002",
+        "village_id": "V-001",
+        "name": "Household Access B",
+        "node_id": "N-015",
+        "cluster": "Residential Cluster North",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8269,
+          20.298
+        ]
+      },
+      "properties": {
+        "id": "H-004",
+        "village_id": "V-001",
+        "name": "Household Access D",
+        "node_id": "N-017",
+        "cluster": "Residential Cluster North",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8285,
+          20.2974
+        ]
+      },
+      "properties": {
+        "id": "H-005",
+        "village_id": "V-001",
+        "name": "Household Access E",
+        "node_id": "N-018",
+        "cluster": "Residential Cluster North",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8241,
+          20.2893
+        ]
+      },
+      "properties": {
+        "id": "H-007",
+        "village_id": "V-001",
+        "name": "Household Access G",
+        "node_id": "N-026",
+        "cluster": "Cluster South-West",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8321,
+          20.2943
+        ]
+      },
+      "properties": {
+        "id": "H-009",
+        "village_id": "V-001",
+        "name": "Household Access I",
+        "node_id": "N-029",
+        "cluster": "Residential Cluster East",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8309,
+          20.2915
+        ]
+      },
+      "properties": {
+        "id": "H-011",
+        "village_id": "V-001",
+        "name": "Household Access K",
+        "node_id": "N-032",
+        "cluster": "Residential Cluster East",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "is_simulated": true
+      }
+    }
+  ]
+}

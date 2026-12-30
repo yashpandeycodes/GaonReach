@@ -1,0 +1,60 @@
+{
+  "scenario_id": "SC-002",
+  "village_id": "V-001",
+  "name": "Heavy Rainfall",
+  "scenario_type": "heavy_rain",
+  "is_simulation": true,
+  "provenance": "simulated",
+  "reference_timestamp": "2026-12-30T10:00:00+05:30",
+  "description": "Illustrative heavy monsoon rainfall affecting multiple low-lying, poorly drained, and pond-side segments across the village.",
+  "explanation": "Simulates standing water on low-lying pond-side and earthen links, forcing detours along higher concrete/paved roads while keeping the main spine open.",
+  "parameters": {
+    "rainfall_mm_hr": 65,
+    "waterlogging_level": "moderate_to_high",
+    "seed": 42
+  },
+  "affected_segments": [
+    {
+      "segment_id": "R-026",
+      "condition": "waterlogging",
+      "closed": true,
+      "severity": "high",
+      "reason": "Simulated overflow near Pond West Bank during heavy rainfall."
+    },
+    {
+      "segment_id": "R-027",
+      "condition": "waterlogging",
+      "closed": true,
+      "severity": "high",
+      "reason": "Simulated standing water along Pond-Side Road."
+    },
+    {
+      "segment_id": "R-028",
+      "condition": "muddy",
+      "closed": false,
+      "severity": "moderate",
+      "reason": "Simulated muddy earthen surface along southern field link."
+    },
+    {
+      "segment_id": "R-031",
+      "condition": "waterlogging",
+      "closed": true,
+      "severity": "moderate",
+      "reason": "Simulated waterlogging on South-East Canal Edge Road."
+    },
+    {
+      "segment_id": "R-018",
+      "condition": "muddy",
+      "closed": false,
+      "severity": "moderate",
+      "reason": "Simulated slippery unpaved surface on North Cluster Dirt Road."
+    },
+    {
+      "segment_id": "R-038",
+      "condition": "waterlogging",
+      "closed": false,
+      "severity": "low",
+      "reason": "Simulated shallow pooling on East Agricultural Road."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "scenario_id": "SC-001",
+  "village_id": "V-001",
+  "name": "Normal Conditions",
+  "scenario_type": "normal",
+  "is_simulation": true,
+  "provenance": "simulated",
+  "reference_timestamp": "2026-12-30T10:00:00+05:30",
+  "description": "Baseline dry-weather reference scenario with no simulated closures or monsoon condition overrides.",
+  "explanation": "All connected village roads remain open under their baseline physical attributes. Used as the comparison baseline for monsoon simulations.",
+  "parameters": {
+    "rainfall_mm_hr": 0,
+    "waterlogging_level": "none",
+    "seed": 42
+  },
+  "affected_segments": []
+}

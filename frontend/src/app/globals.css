@@ -1,0 +1,63 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme inline {
+  --color-background: var(--gr-bg);
+  --color-foreground: var(--gr-text-primary);
+  --color-surface: var(--gr-surface);
+  --color-surface-muted: var(--gr-surface-muted);
+  --color-border: var(--gr-border);
+
+  --color-forest-950: var(--gr-forest-950);
+  --color-forest-900: var(--gr-forest-900);
+  --color-forest-800: var(--gr-forest-800);
+  --color-forest-700: var(--gr-forest-700);
+  --color-forest-600: var(--gr-forest-600);
+
+  --color-navy-950: var(--gr-navy-950);
+  --color-navy-900: var(--gr-navy-900);
+  --color-navy-800: var(--gr-navy-800);
+  --color-navy-700: var(--gr-navy-700);
+  --color-navy-600: var(--gr-navy-600);
+
+  --color-emerald-600: var(--gr-emerald-600);
+  --color-emerald-500: var(--gr-emerald-500);
+  --color-emerald-400: var(--gr-emerald-400);
+  --color-emerald-100: var(--gr-emerald-100);
+  --color-emerald-50: var(--gr-emerald-50);
+
+  --font-sans: var(--gr-font-body);
+  --font-display: var(--gr-font-display);
+  --font-mono: var(--gr-font-mono);
+
+  --shadow-card: var(--gr-shadow-sm);
+  --shadow-card-hover: var(--gr-shadow-md);
+  --shadow-elevated: var(--gr-shadow-lg);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--gr-bg);
+    color: var(--gr-text-primary);
+    font-family: var(--gr-font-body);
+    font-size: var(--gr-text-body);
+    line-height: var(--gr-leading-normal);
+    min-height: 100vh;
+  }
+
+  * {
+    border-color: var(--gr-border);
+  }
+}
+
+/* Subtle dot-grid background utility for geospatial startup aesthetic */
+.bg-geo-grid {
+  background-image: radial-gradient(rgba(15, 61, 50, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}

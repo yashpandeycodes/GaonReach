@@ -1,0 +1,599 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8185,
+            20.2922
+          ],
+          [
+            85.8194,
+            20.2923
+          ],
+          [
+            85.8204,
+            20.2926
+          ]
+        ]
+      },
+      "properties": {
+        "rank": 1,
+        "segment_id": "R-001",
+        "road_name": "West Approach Road",
+        "priority_score": 77.28,
+        "category": "critical",
+        "score_components": {
+          "residential_impact": 1.0,
+          "facility_impact": 1.0,
+          "detour_severity": 0.0,
+          "network_dependency": 0.22758621196623074,
+          "redundancy_loss": 1.0
+        },
+        "affected_residential_ids": [
+          "H-001",
+          "H-002",
+          "H-004",
+          "H-005",
+          "H-007",
+          "H-009",
+          "H-011"
+        ],
+        "affected_facility_ids": [
+          "F-001",
+          "F-002",
+          "F-003",
+          "F-004",
+          "F-005",
+          "F-006",
+          "F-007",
+          "F-008"
+        ],
+        "failure_result": {
+          "segment_id": "R-001",
+          "road_name": "West Approach Road",
+          "status": "evaluated",
+          "is_structural_bridge": true,
+          "is_physical_bridge": false,
+          "vehicle": "ambulance",
+          "scenario": "heavy_rain",
+          "vehicle_eligible_before_failure": true,
+          "baseline_reachable_destination_count": 15,
+          "remaining_reachable_destination_count": 0,
+          "baseline_accessibility_percent": 75.0,
+          "remaining_accessibility_percent": 0.0,
+          "newly_isolated_residential_ids": [
+            "H-001",
+            "H-002",
+            "H-004",
+            "H-005",
+            "H-007",
+            "H-009",
+            "H-011"
+          ],
+          "residential_loss_percentage": 100.0,
+          "newly_inaccessible_facility_ids": [
+            "F-001",
+            "F-002",
+            "F-003",
+            "F-004",
+            "F-005",
+            "F-006",
+            "F-007",
+            "F-008"
+          ],
+          "destinations_with_detour": 0,
+          "average_additional_distance_m": null,
+          "median_additional_distance_m": null,
+          "maximum_additional_distance_m": null,
+          "total_additional_distance_m": null,
+          "alternative_connection_available": false,
+          "alternative_connection_distance_m": null,
+          "detour_ratio": null,
+          "explanation": "Closing West Approach Road (R-001) newly isolates 7 mapped residential access point(s) and makes 8 mapped essential facility/facilities inaccessible from N-001.",
+          "limitations": [
+            "Residential records are synthetic access points, not population counts.",
+            "Edge betweenness is a network dependency indicator, not measured traffic."
+          ],
+          "is_simulated": true
+        },
+        "review_flags": [
+          "mapped_health_facility_access_affected"
+        ],
+        "explanation": "West Approach Road is classified critical for ambulance under heavy_rain; measured failure impacts include 7 residential access point(s) and 8 facility/facilities. Composite decision-support score: 77.28/100.",
+        "is_simulated": true,
+        "priority_category": "critical",
+        "is_structural_bridge": true,
+        "affected_residential_count": 7,
+        "affected_facility_count": 8,
+        "alternative_available": false,
+        "average_detour_m": null,
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "network_dependency": 0.05882353
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.824,
+            20.2934
+          ],
+          [
+            85.8249,
+            20.2936
+          ],
+          [
+            85.8258,
+            20.2937
+          ]
+        ]
+      },
+      "properties": {
+        "rank": 2,
+        "segment_id": "R-004",
+        "road_name": "Central Village Road",
+        "priority_score": 73.35,
+        "category": "critical",
+        "score_components": {
+          "residential_impact": 0.8571428571428571,
+          "facility_impact": 0.875,
+          "detour_severity": 0.0,
+          "network_dependency": 0.7103448246511296,
+          "redundancy_loss": 1.0
+        },
+        "affected_residential_ids": [
+          "H-001",
+          "H-002",
+          "H-004",
+          "H-005",
+          "H-009",
+          "H-011"
+        ],
+        "affected_facility_ids": [
+          "F-001",
+          "F-002",
+          "F-003",
+          "F-004",
+          "F-006",
+          "F-007",
+          "F-008"
+        ],
+        "failure_result": {
+          "segment_id": "R-004",
+          "road_name": "Central Village Road",
+          "status": "evaluated",
+          "is_structural_bridge": false,
+          "is_physical_bridge": false,
+          "vehicle": "ambulance",
+          "scenario": "heavy_rain",
+          "vehicle_eligible_before_failure": true,
+          "baseline_reachable_destination_count": 15,
+          "remaining_reachable_destination_count": 2,
+          "baseline_accessibility_percent": 75.0,
+          "remaining_accessibility_percent": 10.0,
+          "newly_isolated_residential_ids": [
+            "H-001",
+            "H-002",
+            "H-004",
+            "H-005",
+            "H-009",
+            "H-011"
+          ],
+          "residential_loss_percentage": 85.71,
+          "newly_inaccessible_facility_ids": [
+            "F-001",
+            "F-002",
+            "F-003",
+            "F-004",
+            "F-006",
+            "F-007",
+            "F-008"
+          ],
+          "destinations_with_detour": 0,
+          "average_additional_distance_m": null,
+          "median_additional_distance_m": null,
+          "maximum_additional_distance_m": null,
+          "total_additional_distance_m": null,
+          "alternative_connection_available": false,
+          "alternative_connection_distance_m": null,
+          "detour_ratio": null,
+          "explanation": "Closing Central Village Road (R-004) newly isolates 6 mapped residential access point(s) and makes 7 mapped essential facility/facilities inaccessible from N-001.",
+          "limitations": [
+            "Residential records are synthetic access points, not population counts.",
+            "Edge betweenness is a network dependency indicator, not measured traffic."
+          ],
+          "is_simulated": true
+        },
+        "review_flags": [
+          "mapped_health_facility_access_affected"
+        ],
+        "explanation": "Central Village Road is classified critical for ambulance under heavy_rain; measured failure impacts include 6 residential access point(s) and 7 facility/facilities. Composite decision-support score: 73.35/100.",
+        "is_simulated": true,
+        "priority_category": "critical",
+        "is_structural_bridge": false,
+        "affected_residential_count": 6,
+        "affected_facility_count": 7,
+        "alternative_available": false,
+        "average_detour_m": null,
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "network_dependency": 0.18360071
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8222,
+            20.2931
+          ],
+          [
+            85.8231,
+            20.2932
+          ],
+          [
+            85.824,
+            20.2934
+          ]
+        ]
+      },
+      "properties": {
+        "rank": 3,
+        "segment_id": "R-003",
+        "road_name": "Market Main Road",
+        "priority_score": 70.66,
+        "category": "critical",
+        "score_components": {
+          "residential_impact": 0.8571428571428571,
+          "facility_impact": 0.875,
+          "detour_severity": 0.0,
+          "network_dependency": 0.4413793295562428,
+          "redundancy_loss": 1.0
+        },
+        "affected_residential_ids": [
+          "H-001",
+          "H-002",
+          "H-004",
+          "H-005",
+          "H-009",
+          "H-011"
+        ],
+        "affected_facility_ids": [
+          "F-001",
+          "F-002",
+          "F-003",
+          "F-004",
+          "F-006",
+          "F-007",
+          "F-008"
+        ],
+        "failure_result": {
+          "segment_id": "R-003",
+          "road_name": "Market Main Road",
+          "status": "evaluated",
+          "is_structural_bridge": false,
+          "is_physical_bridge": false,
+          "vehicle": "ambulance",
+          "scenario": "heavy_rain",
+          "vehicle_eligible_before_failure": true,
+          "baseline_reachable_destination_count": 15,
+          "remaining_reachable_destination_count": 2,
+          "baseline_accessibility_percent": 75.0,
+          "remaining_accessibility_percent": 10.0,
+          "newly_isolated_residential_ids": [
+            "H-001",
+            "H-002",
+            "H-004",
+            "H-005",
+            "H-009",
+            "H-011"
+          ],
+          "residential_loss_percentage": 85.71,
+          "newly_inaccessible_facility_ids": [
+            "F-001",
+            "F-002",
+            "F-003",
+            "F-004",
+            "F-006",
+            "F-007",
+            "F-008"
+          ],
+          "destinations_with_detour": 0,
+          "average_additional_distance_m": null,
+          "median_additional_distance_m": null,
+          "maximum_additional_distance_m": null,
+          "total_additional_distance_m": null,
+          "alternative_connection_available": false,
+          "alternative_connection_distance_m": null,
+          "detour_ratio": null,
+          "explanation": "Closing Market Main Road (R-003) newly isolates 6 mapped residential access point(s) and makes 7 mapped essential facility/facilities inaccessible from N-001.",
+          "limitations": [
+            "Residential records are synthetic access points, not population counts.",
+            "Edge betweenness is a network dependency indicator, not measured traffic."
+          ],
+          "is_simulated": true
+        },
+        "review_flags": [
+          "mapped_health_facility_access_affected"
+        ],
+        "explanation": "Market Main Road is classified critical for ambulance under heavy_rain; measured failure impacts include 6 residential access point(s) and 7 facility/facilities. Composite decision-support score: 70.66/100.",
+        "is_simulated": true,
+        "priority_category": "critical",
+        "is_structural_bridge": false,
+        "affected_residential_count": 6,
+        "affected_facility_count": 7,
+        "alternative_available": false,
+        "average_detour_m": null,
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "network_dependency": 0.114082
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8295,
+            20.2931
+          ],
+          [
+            85.8308,
+            20.2932
+          ]
+        ]
+      },
+      "properties": {
+        "rank": 4,
+        "segment_id": "R-007",
+        "road_name": "Canal Bridge",
+        "priority_score": 33.75,
+        "category": "critical",
+        "score_components": {
+          "residential_impact": 0.2857142857142857,
+          "facility_impact": 0.125,
+          "detour_severity": 0.0,
+          "network_dependency": 1.0,
+          "redundancy_loss": 1.0
+        },
+        "affected_residential_ids": [
+          "H-009",
+          "H-011"
+        ],
+        "affected_facility_ids": [
+          "F-007"
+        ],
+        "failure_result": {
+          "segment_id": "R-007",
+          "road_name": "Canal Bridge",
+          "status": "evaluated",
+          "is_structural_bridge": true,
+          "is_physical_bridge": true,
+          "vehicle": "ambulance",
+          "scenario": "heavy_rain",
+          "vehicle_eligible_before_failure": true,
+          "baseline_reachable_destination_count": 15,
+          "remaining_reachable_destination_count": 12,
+          "baseline_accessibility_percent": 75.0,
+          "remaining_accessibility_percent": 60.0,
+          "newly_isolated_residential_ids": [
+            "H-009",
+            "H-011"
+          ],
+          "residential_loss_percentage": 28.57,
+          "newly_inaccessible_facility_ids": [
+            "F-007"
+          ],
+          "destinations_with_detour": 0,
+          "average_additional_distance_m": null,
+          "median_additional_distance_m": null,
+          "maximum_additional_distance_m": null,
+          "total_additional_distance_m": null,
+          "alternative_connection_available": false,
+          "alternative_connection_distance_m": null,
+          "detour_ratio": null,
+          "explanation": "Closing Canal Bridge (R-007) newly isolates 2 mapped residential access point(s) and makes 1 mapped essential facility/facilities inaccessible from N-001.",
+          "limitations": [
+            "Residential records are synthetic access points, not population counts.",
+            "Edge betweenness is a network dependency indicator, not measured traffic."
+          ],
+          "is_simulated": true
+        },
+        "review_flags": [],
+        "explanation": "Canal Bridge is classified critical for ambulance under heavy_rain; measured failure impacts include 2 residential access point(s) and 1 facility/facilities. Composite decision-support score: 33.75/100.",
+        "is_simulated": true,
+        "priority_category": "critical",
+        "is_structural_bridge": true,
+        "affected_residential_count": 2,
+        "affected_facility_count": 1,
+        "alternative_available": false,
+        "average_detour_m": null,
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "network_dependency": 0.25846702
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8244,
+            20.2966
+          ],
+          [
+            85.8253,
+            20.2965
+          ],
+          [
+            85.8263,
+            20.2962
+          ]
+        ]
+      },
+      "properties": {
+        "rank": 6,
+        "segment_id": "R-013",
+        "road_name": "Health Centre-School Road",
+        "priority_score": 21.65,
+        "category": "critical",
+        "score_components": {
+          "residential_impact": 0.14285714285714285,
+          "facility_impact": 0.125,
+          "detour_severity": 0.0,
+          "network_dependency": 0.2896551753488705,
+          "redundancy_loss": 1.0
+        },
+        "affected_residential_ids": [
+          "H-002"
+        ],
+        "affected_facility_ids": [
+          "F-001"
+        ],
+        "failure_result": {
+          "segment_id": "R-013",
+          "road_name": "Health Centre-School Road",
+          "status": "evaluated",
+          "is_structural_bridge": false,
+          "is_physical_bridge": false,
+          "vehicle": "ambulance",
+          "scenario": "heavy_rain",
+          "vehicle_eligible_before_failure": true,
+          "baseline_reachable_destination_count": 15,
+          "remaining_reachable_destination_count": 13,
+          "baseline_accessibility_percent": 75.0,
+          "remaining_accessibility_percent": 65.0,
+          "newly_isolated_residential_ids": [
+            "H-002"
+          ],
+          "residential_loss_percentage": 14.29,
+          "newly_inaccessible_facility_ids": [
+            "F-001"
+          ],
+          "destinations_with_detour": 0,
+          "average_additional_distance_m": null,
+          "median_additional_distance_m": null,
+          "maximum_additional_distance_m": null,
+          "total_additional_distance_m": null,
+          "alternative_connection_available": false,
+          "alternative_connection_distance_m": null,
+          "detour_ratio": null,
+          "explanation": "Closing Health Centre-School Road (R-013) newly isolates 1 mapped residential access point(s) and makes 1 mapped essential facility/facilities inaccessible from N-001.",
+          "limitations": [
+            "Residential records are synthetic access points, not population counts.",
+            "Edge betweenness is a network dependency indicator, not measured traffic."
+          ],
+          "is_simulated": true
+        },
+        "review_flags": [
+          "mapped_health_facility_access_affected"
+        ],
+        "explanation": "Health Centre-School Road is classified critical for ambulance under heavy_rain; measured failure impacts include 1 residential access point(s) and 1 facility/facilities. Composite decision-support score: 21.65/100.",
+        "is_simulated": true,
+        "priority_category": "critical",
+        "is_structural_bridge": false,
+        "affected_residential_count": 1,
+        "affected_facility_count": 1,
+        "alternative_available": false,
+        "average_detour_m": null,
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "network_dependency": 0.07486631
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.828,
+            20.2956
+          ],
+          [
+            85.8288,
+            20.2954
+          ],
+          [
+            85.8296,
+            20.2952
+          ]
+        ]
+      },
+      "properties": {
+        "rank": 10,
+        "segment_id": "R-016",
+        "road_name": "North Canal Link",
+        "priority_score": 17.28,
+        "category": "critical",
+        "score_components": {
+          "residential_impact": 0.14285714285714285,
+          "facility_impact": 0.0,
+          "detour_severity": 0.0,
+          "network_dependency": 0.22758621196623074,
+          "redundancy_loss": 1.0
+        },
+        "affected_residential_ids": [
+          "H-001"
+        ],
+        "affected_facility_ids": [],
+        "failure_result": {
+          "segment_id": "R-016",
+          "road_name": "North Canal Link",
+          "status": "evaluated",
+          "is_structural_bridge": true,
+          "is_physical_bridge": false,
+          "vehicle": "ambulance",
+          "scenario": "heavy_rain",
+          "vehicle_eligible_before_failure": true,
+          "baseline_reachable_destination_count": 15,
+          "remaining_reachable_destination_count": 14,
+          "baseline_accessibility_percent": 75.0,
+          "remaining_accessibility_percent": 70.0,
+          "newly_isolated_residential_ids": [
+            "H-001"
+          ],
+          "residential_loss_percentage": 14.29,
+          "newly_inaccessible_facility_ids": [],
+          "destinations_with_detour": 0,
+          "average_additional_distance_m": null,
+          "median_additional_distance_m": null,
+          "maximum_additional_distance_m": null,
+          "total_additional_distance_m": null,
+          "alternative_connection_available": false,
+          "alternative_connection_distance_m": null,
+          "detour_ratio": null,
+          "explanation": "Closing North Canal Link (R-016) newly isolates 1 mapped residential access point(s) and makes 0 mapped essential facility/facilities inaccessible from N-001.",
+          "limitations": [
+            "Residential records are synthetic access points, not population counts.",
+            "Edge betweenness is a network dependency indicator, not measured traffic."
+          ],
+          "is_simulated": true
+        },
+        "review_flags": [],
+        "explanation": "North Canal Link is classified critical for ambulance under heavy_rain; measured failure impacts include 1 residential access point(s) and 0 facility/facilities. Composite decision-support score: 17.28/100.",
+        "is_simulated": true,
+        "priority_category": "critical",
+        "is_structural_bridge": true,
+        "affected_residential_count": 1,
+        "affected_facility_count": 0,
+        "alternative_available": false,
+        "average_detour_m": null,
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "network_dependency": 0.05882353
+      }
+    }
+  ]
+}

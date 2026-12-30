@@ -1,0 +1,294 @@
+{
+  "type": "FeatureCollection",
+  "name": "anandapur_landmarks",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "EPSG:4326"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82405,
+          20.29348
+        ]
+      },
+      "properties": {
+        "id": "L-001",
+        "village_id": "V-001",
+        "name": "Banyan Tree Junction",
+        "local_aliases": [
+          "Bargad Chowk",
+          "Old Banyan Tree"
+        ],
+        "hindi_aliases": [
+          "बरगद चौराहा",
+          "बड़ पेड़"
+        ],
+        "category": "tree_junction",
+        "node_id": "N-004",
+        "description": "Central village intersection marked by a large banyan tree (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82485,
+          20.29105
+        ]
+      },
+      "properties": {
+        "id": "L-002",
+        "village_id": "V-001",
+        "name": "Village Pond",
+        "local_aliases": [
+          "Pokhari",
+          "Main Talab",
+          "Bada Talab"
+        ],
+        "hindi_aliases": [
+          "तालाब",
+          "पोखरी"
+        ],
+        "category": "water_body",
+        "node_id": "N-021",
+        "description": "Low-lying community pond adjacent to waterlogging-prone roads (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82342,
+          20.2954
+        ]
+      },
+      "properties": {
+        "id": "L-003",
+        "village_id": "V-001",
+        "name": "Hanuman Temple",
+        "local_aliases": [
+          "Mandir Lane",
+          "Bajarangbali Mandir"
+        ],
+        "hindi_aliases": [
+          "हनुमान मंदिर",
+          "मंदिर"
+        ],
+        "category": "religious_site",
+        "node_id": "N-010",
+        "description": "Temple located along the narrow northern shortcut lane (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82808,
+          20.29568
+        ]
+      },
+      "properties": {
+        "id": "L-004",
+        "village_id": "V-001",
+        "name": "Water Tank",
+        "local_aliases": [
+          "Pani Tanki",
+          "Overhead Tank"
+        ],
+        "hindi_aliases": [
+          "पानी टंकी"
+        ],
+        "category": "utility",
+        "node_id": "N-013",
+        "description": "Elevated drinking water storage tank (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.83015,
+          20.29315
+        ]
+      },
+      "properties": {
+        "id": "L-005",
+        "village_id": "V-001",
+        "name": "Canal Bridge",
+        "local_aliases": [
+          "Puliya",
+          "East Canal Crossing",
+          "Nala Bridge"
+        ],
+        "hindi_aliases": [
+          "पुलिया",
+          "नहर पुल"
+        ],
+        "category": "bridge",
+        "node_id": "N-007",
+        "description": "Single concrete bridge crossing the seasonal canal (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82035,
+          20.2927
+        ]
+      },
+      "properties": {
+        "id": "L-006",
+        "village_id": "V-001",
+        "name": "Bus Stop",
+        "local_aliases": [
+          "Stand",
+          "West Bus Stand",
+          "Auto Stand"
+        ],
+        "hindi_aliases": [
+          "बस स्टॉप",
+          "स्टैंड"
+        ],
+        "category": "transit",
+        "node_id": "N-002",
+        "description": "Main village entrance bus pickup point (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82818,
+          20.29138
+        ]
+      },
+      "properties": {
+        "id": "L-007",
+        "village_id": "V-001",
+        "name": "Post Office Junction",
+        "local_aliases": [
+          "Dakghar Chowk",
+          "Post Office Corner"
+        ],
+        "hindi_aliases": [
+          "डाकघर चौराहा",
+          "डाकघर"
+        ],
+        "category": "civic",
+        "node_id": "N-023",
+        "description": "Southern intersection near the branch post office (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82292,
+          20.29112
+        ]
+      },
+      "properties": {
+        "id": "L-008",
+        "village_id": "V-001",
+        "name": "Rice Mill",
+        "local_aliases": [
+          "Chawal Mill",
+          "Paddy Mill"
+        ],
+        "hindi_aliases": [
+          "चावल मिल",
+          "धान मिल"
+        ],
+        "category": "agriculture",
+        "node_id": "N-020",
+        "description": "Small local paddy processing unit (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82468,
+          20.29838
+        ]
+      },
+      "properties": {
+        "id": "L-009",
+        "village_id": "V-001",
+        "name": "Community Well",
+        "local_aliases": [
+          "Kuwa",
+          "Old Well"
+        ],
+        "hindi_aliases": [
+          "कुआँ",
+          "समुदायिक कुआँ"
+        ],
+        "category": "water_source",
+        "node_id": "N-016",
+        "description": "Shared well serving Residential Cluster North (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82228,
+          20.29318
+        ]
+      },
+      "properties": {
+        "id": "L-010",
+        "village_id": "V-001",
+        "name": "Main Market Junction",
+        "local_aliases": [
+          "Haat Bazaar",
+          "Bazaar Chowk"
+        ],
+        "hindi_aliases": [
+          "बाज़ार चौराहा",
+          "हाट बाज़ार"
+        ],
+        "category": "market",
+        "node_id": "N-003",
+        "description": "Weekly market entrance crossing (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    }
+  ]
+}

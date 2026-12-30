@@ -1,0 +1,114 @@
+/* GaonReach Design Tokens — Deep Forest Green, Dark Navy, White, Emerald */
+
+:root {
+  /* Surfaces */
+  --gr-bg: #f6f8f7;
+  --gr-surface: #ffffff;
+  --gr-surface-muted: #eef3f1;
+  --gr-surface-elevated: #ffffff;
+
+  /* Brand — Deep Forest Green */
+  --gr-forest-950: #061c17;
+  --gr-forest-900: #0b2e26;
+  --gr-forest-800: #0f3d32;
+  --gr-forest-700: #155243;
+  --gr-forest-600: #1d6b57;
+
+  /* Brand — Dark Navy */
+  --gr-navy-950: #070d1a;
+  --gr-navy-900: #0b1426;
+  --gr-navy-800: #111e38;
+  --gr-navy-700: #1a2d4f;
+  --gr-navy-600: #29416c;
+
+  /* Accent — Emerald */
+  --gr-emerald-600: #059669;
+  --gr-emerald-500: #10b981;
+  --gr-emerald-400: #34d399;
+  --gr-emerald-100: #d1fae5;
+  --gr-emerald-50: #ecfdf5;
+
+  /* Semantic Text */
+  --gr-text-primary: #0b1426;
+  --gr-text-secondary: #415165;
+  --gr-text-muted: #64748b;
+  --gr-text-inverse: #f8fafc;
+
+  /* Borders */
+  --gr-border: #dce4e1;
+  --gr-border-strong: #c2cfca;
+
+  /* Status */
+  --gr-warning-bg: #fffbeb;
+  --gr-warning-fg: #92400e;
+  --gr-warning-border: #fde68a;
+
+  --gr-danger-bg: #fef2f2;
+  --gr-danger-fg: #991b1b;
+  --gr-danger-border: #fecaca;
+
+  --gr-info-bg: #eff6ff;
+  --gr-info-fg: #1e40af;
+  --gr-info-border: #bfdbfe;
+
+  /* Shadows */
+  --gr-shadow-xs: 0 1px 2px rgba(11, 20, 38, 0.04);
+  --gr-shadow-sm: 0 1px 3px rgba(11, 20, 38, 0.06), 0 1px 2px rgba(11, 20, 38, 0.04);
+  --gr-shadow-md: 0 4px 12px rgba(11, 20, 38, 0.07), 0 2px 4px rgba(11, 20, 38, 0.03);
+  --gr-shadow-lg: 0 12px 28px rgba(11, 20, 38, 0.1), 0 4px 8px rgba(11, 20, 38, 0.04);
+
+  /* Radii */
+  --gr-radius-sm: 0.5rem;
+  --gr-radius-md: 0.75rem;
+  --gr-radius-lg: 1rem;
+
+  /* Layout */
+  --gr-sidebar-width: 16.5rem;
+  --gr-sidebar-collapsed-width: 4.75rem;
+  --gr-header-height: 4rem;
+
+    /* Map and road intelligence */
+  --gr-road-good: #10b981;
+  --gr-road-warning: #e9a23b;
+  --gr-road-critical: #ef4444;
+  --gr-road-unknown: #94a3b8;
+
+  --gr-map-background: #101b2b;
+  --gr-map-surface: #172438;
+
+  /* Interaction and surfaces */
+  --gr-surface-hover: #f0f5f2;
+  --gr-focus-ring: #34d399;
+
+  /* Extended radius scale */
+  --gr-radius-xl: 1.25rem;
+  --gr-radius-2xl: 1.5rem;
+
+  /* Typography — Font Families */
+  --gr-font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --gr-font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --gr-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Typography — Scale */
+  --gr-text-page-title: 1.875rem;      /* 30px */
+  --gr-text-page-title-lg: 2rem;       /* 32px */
+  --gr-text-section: 1.25rem;          /* 20px */
+  --gr-text-card-title: 1rem;          /* 16px */
+  --gr-text-body: 0.875rem;            /* 14px */
+  --gr-text-nav: 0.875rem;             /* 14px */
+  --gr-text-meta: 0.75rem;             /* 12px */
+  --gr-text-stat: 1.75rem;             /* 28px */
+  --gr-text-tech: 0.75rem;             /* 12px */
+
+  /* Typography — Line Heights */
+  --gr-leading-tight: 1.2;
+  --gr-leading-snug: 1.35;
+  --gr-leading-normal: 1.5;
+  --gr-leading-relaxed: 1.6;
+
+  /* Typography — Weights */
+  --gr-weight-regular: 400;
+  --gr-weight-medium: 500;
+  --gr-weight-semibold: 600;
+  --gr-weight-bold: 700;
+}

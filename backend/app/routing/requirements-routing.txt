@@ -1,0 +1,11 @@
+# Member 4 (GIS & Routing) runtime dependencies
+# Shared backend/requirements.txt is owned by Member 2.
+# See docs/routing/INTEGRATION_REQUIREMENTS.md for integration notes.
+
+networkx>=3.3,<4.0
+shapely>=2.0.6,<3.0
+pyproj>=3.7.0,<4.0
+pydantic>=2.9.0,<3.0
+
+# Development & testing dependency (install in dev/test environments only):
+# pytest>=8.3.0,<10.0
