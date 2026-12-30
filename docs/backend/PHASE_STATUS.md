@@ -257,9 +257,10 @@
   - `backend/tests/integration/{test_auth_configuration,test_supabase_auth,test_profile_provisioning,test_auth_and_rbac}.py` + updated `test_health.py`
   - `backend/scripts/verify_auth_manual.py`, `docs/backend/AUTHENTICATION.md`, updated `docs/backend/{LOCAL_DEVELOPMENT,TEAM_HANDOVER,PHASE_STATUS}.md`
 - **Files created:** `backend/app/integrations/supabase_auth.py`, `backend/app/repositories/profile.py`, `backend/app/services/auth.py`, `backend/app/schemas/auth.py`, `backend/app/api/dependencies/__init__.py`, `backend/app/api/dependencies/auth.py`, `backend/app/api/v1/endpoints/users.py`, `backend/scripts/verify_auth_manual.py`, `backend/tests/integration/{test_auth_configuration,test_supabase_auth,test_profile_provisioning,test_auth_and_rbac}.py`, `docs/backend/AUTHENTICATION.md`.
-- **Files modified:** `backend/requirements.txt`, `backend/.env.example`, `backend/app/core/config.py`, `backend/app/main.py`, `backend/app/api/v1/router.py`, `backend/tests/integration/test_health.py`, `docs/backend/{LOCAL_DEVELOPMENT,TEAM_HANDOVER,PHASE_STATUS}.md`.
+- **Files modified:** `backend/requirements.txt`, `backend/.env.example`, `backend/app/core/config.py`, `backend/app/main.py`, `backend/app/api/v1/router.py`, `backend/tests/integration/test_health.py`, `backend/app/integrations/supabase_auth.py` *(Phase 3 email-confirmation follow-up fix)*, `backend/tests/integration/test_supabase_auth.py` *(phone-only regression test)*, `docs/backend/{LOCAL_DEVELOPMENT,TEAM_HANDOVER,PHASE_STATUS}.md`.
 - **Validation performed:**
-  - **Antigravity Session Offline Validation (`GAONREACH_RUN_LIVE_DB_TESTS` unset):** `148 passed, 6 skipped, 1 warning in 10.68s` (`33` new auth/RBAC/contract/header/lifecycle tests + `115` preserved offline tests), `validate_contracts.py` (`23` paths, `24` ops, `20` schemas, `26` examples), `pip check`, `compileall`, `database.seed --dry-run`, UTF-8/trailing-whitespace checks, and `git diff --check` clean.
+  - **Antigravity Session Offline Validation (`GAONREACH_RUN_LIVE_DB_TESTS` unset, initial Phase 3 completion):** `148 passed, 6 skipped, 1 warning in 10.68s` (`33` new auth/RBAC/contract/header/lifecycle tests + `115` preserved offline tests), `validate_contracts.py` (`23` paths, `24` ops, `20` schemas, `26` examples), `pip check`, `compileall`, `database.seed --dry-run`, UTF-8/trailing-whitespace checks, and `git diff --check` clean.
+  - **Phase 3 Email Confirmation Fix (combined Phase 4+5 pass):** Updated `verify_access_token` in `backend/app/integrations/supabase_auth.py` to require non-empty `email_confirmed_at` when `AUTH_REQUIRE_CONFIRMED_EMAIL` is enabled (never falling back to `confirmed_at` which can represent phone verification), plus added phone-only regression test in `backend/tests/integration/test_supabase_auth.py` (**test execution deferred per developer request**).
   - **Live End-to-End Auth Verification:** **Pending** manual developer execution (`backend\scripts\verify_auth_manual.py --execute` against a confirmed Supabase test account).
 - **Outstanding issues / Limitations:**
   - Runtime DB access still uses owner credentials (which bypass PostgreSQL RLS); dedicated non-owner `gaonreach_api_runtime` role & RLS policies are designed in `docs/backend/AUTHENTICATION.md` and deferred to deployment security review.
@@ -268,29 +269,49 @@
 
 ---
 
-## Phase 4 — Village and Geospatial APIs
-- **Status:** Pending
-- **Objective:** Expose village metadata, road network GeoJSON, facilities, and landmarks endpoints backed by PostGIS.
-- **Deliverables:** Village/geospatial repositories, services, schemas, and `/api/v1` endpoints.
-- **Files created:** None yet.
-- **Files modified:** None yet.
-- **Validation performed:** None yet.
-- **Outstanding issues:** None yet.
-- **External dependencies:** Phase 0B endpoint reconciliation and Phase 2 seeded PostGIS data.
-- **Completion criteria:** Endpoints return valid WGS84 GeoJSON matching `contracts/` and pass integration tests.
+## Phase 4 — Village and Geospatial APIs *(Implemented Offline — Automated Test Execution & Live Verification Deferred)*
+- **Status:** Implemented Offline (Automated Test Execution & Live DB/Auth Verification Deferred Per Developer Request)
+- **Objective:** Expose database-backed village metadata, road network GeoJSON, facilities, landmarks, role-gated residential access points, and sanitized road observations under `/api/v1/villages*`.
+- **Deliverables:**
+  - `backend/app/schemas/common.py` (`PaginationMeta`, `build_pagination_meta`), `backend/app/schemas/villages.py` (strict `extra="forbid"` GeoJSON & village/evidence schemas)
+  - `backend/app/repositories/village.py` (`VillageRepository` using `func.extensions.ST_AsGeoJSON`, correlated node/road/facility count subqueries, and explicit column projection excluding reporter/uploader PII)
+  - `backend/app/services/village.py` (`VillageService` handling `IN -> India` mapping, `critical_segment_ids`, staleness & `simulated_verified` provenance rules)
+  - `backend/app/api/v1/endpoints/villages.py` (`listVillages`, `getVillage`, `listVillageNodes`, `listVillageRoads`, `listVillageFacilities`, `listVillageLandmarks`, `listVillageResidentialAccess`, `listVillageObservations`), registered in `backend/app/api/v1/router.py`
+  - `backend/tests/integration/test_village_and_reports_api.py` + updated `backend/tests/integration/test_health.py` runtime OpenAPI checks + `docs/backend/VILLAGE_REPORTS_API.md`
+- **Files created:** `backend/app/schemas/villages.py`, `backend/app/repositories/village.py`, `backend/app/services/village.py`, `backend/app/api/v1/endpoints/villages.py`, `backend/tests/integration/test_village_and_reports_api.py`, `docs/backend/VILLAGE_REPORTS_API.md`.
+- **Files modified:** `backend/app/schemas/common.py`, `backend/app/api/v1/router.py`, `backend/tests/integration/test_health.py`, `docs/backend/{LOCAL_DEVELOPMENT,TEAM_HANDOVER,PHASE_STATUS}.md`.
+- **Validation performed:**
+  - **Automated test execution & live DB checks intentionally deferred** at developer request under the hackathon workflow; focused regression tests were added to `backend/tests/integration/test_village_and_reports_api.py` and `backend/tests/integration/test_health.py`.
+  - Lightweight repository hygiene checks (`git diff --check`, protected-path diff check, `.gitignore` verification, UTF-8/trailing-whitespace & secret-leak scan) executed.
+- **Outstanding issues / Limitations:**
+  - `contracts/schemas/village.schema.json` enforces `"additionalProperties": false` without `district`; `VillagePayload` honors the canonical schema (`country: "India"`).
+  - Member 1 `villages.service.ts` (`origin/member1/frontend`) currently expects a plain array from `GET /api/v1/villages` rather than the canonical `{ items, pagination }` envelope; documented in `docs/backend/VILLAGE_REPORTS_API.md`.
+- **External dependencies:** Live Supabase execution of `pytest` against seeded `V-001` PostGIS data and Member 1 `listVillages` envelope unwrap confirmation.
+- **Completion criteria:** All 8 Phase 4 endpoints implemented with WGS84 GeoJSON, strict schema parity, conditional residential access control, and `Cache-Control: no-store` on restricted residential responses; awaiting deferred test execution & live verification.
 
 ---
 
-## Phase 5 — Reports and Media Management
-- **Status:** Pending
-- **Objective:** Implement citizen road-condition report submission, retrieval, and Supabase Storage media upload orchestration (`road-reports` bucket).
-- **Deliverables:** Report models/repositories/services, Supabase Storage client in `integrations/`, `POST/GET /api/v1/reports`, media validation tests.
-- **Files created:** None yet.
-- **Files modified:** None yet.
-- **Validation performed:** None yet.
-- **Outstanding issues:** None yet.
-- **External dependencies:** Supabase Storage bucket `road-reports` and Member 1 upload payload alignment.
-- **Completion criteria:** Reports and validated photo/audio uploads persist cleanly with provenance and timestamps.
+## Phase 5 — Reports and Media Management *(Implemented Offline — Automated Test Execution & Live Verification Deferred)*
+- **Status:** Implemented Offline (Automated Test Execution & Live DB/Auth/Storage Verification Deferred Per Developer Request)
+- **Objective:** Implement private Supabase Storage media upload orchestration (`road-reports` bucket), two-step citizen road-condition reporting with atomic media ownership binding, and IDOR-protected report retrieval with short-lived signed URLs.
+- **Deliverables:**
+  - `backend/app/integrations/supabase_storage.py` (`SupabaseStorageClient`: `upload_object` with `x-upsert: false`, `delete_object`, `create_signed_url` using `apikey` secret header without putting `sb_secret_*` into `Authorization: Bearer`), wired into `backend/app/main.py` lifespan and `backend/app/core/config.py` + `backend/.env.example`
+  - `backend/app/schemas/reports.py` (`MediaUploadRecord`, `MediaUploadResponse`, `MediaAttachmentRef`, `ReportCreateRequest`, `ReportRecord`, `ReportDetailResponse`, `ReportListResponse`)
+  - `backend/app/repositories/report.py` (`ReportRepository` with sorted UUID `FOR UPDATE` row locking, atomic conditional media attachment `UPDATE ... RETURNING`, PostGIS `ST_SetSRID(ST_MakePoint(...), 4326)`, role-scoped listing, and non-N+1 detail loading)
+  - `backend/app/services/media.py` (`MediaService`: 64 KiB chunked reader, 10 MiB max size `413`, empty file `400`, magic-byte header validation `415`, server-generated `temp/<village_code>/<user_id>/<media_id><ext>` object paths, commit reconciliation + compensating storage delete)
+  - `backend/app/services/report.py` (`ReportService`: server-controlled `workflow_status=submitted`, `ai_analysis_status=not_requested`, `verification_status=community_reported`, IDOR ownership/privileged guard, short-lived signed URL generation)
+  - `backend/app/api/v1/endpoints/reports.py` (`uploadReportMedia`, `createReport`, `listReports`, `getReport`, `Cache-Control: no-store`), registered in `backend/app/api/v1/router.py`
+  - Focused regression tests in `backend/tests/integration/test_village_and_reports_api.py` and `docs/backend/VILLAGE_REPORTS_API.md`
+- **Files created:** `backend/app/integrations/supabase_storage.py`, `backend/app/schemas/reports.py`, `backend/app/repositories/report.py`, `backend/app/services/media.py`, `backend/app/services/report.py`, `backend/app/api/v1/endpoints/reports.py` (alongside Phase 4 docs/tests above).
+- **Files modified:** `backend/.env.example`, `backend/app/core/config.py`, `backend/app/main.py`, `backend/app/api/v1/router.py`, `backend/tests/integration/test_health.py`, `docs/backend/{LOCAL_DEVELOPMENT,TEAM_HANDOVER,PHASE_STATUS}.md`.
+- **Validation performed:**
+  - **Automated test execution & live Supabase Storage/DB/Auth verification intentionally deferred** at developer request; focused offline tests added in `backend/tests/integration/test_village_and_reports_api.py`.
+  - Lightweight repository hygiene checks executed (diff check, protected-path isolation, `.gitignore`, UTF-8/whitespace, credential-pattern check).
+- **Outstanding issues / Limitations:**
+  - Private Supabase Storage bucket `road-reports` must exist in the Supabase project with public access disabled and `SUPABASE_STORAGE_BUCKET=road-reports` + Supabase URL/secret keys populated in `backend/.env` before live media upload testing.
+  - Proposed future workflow extensions (`narrow_road`, `needs_information`, clarification resubmission) remain intentionally deferred pending team contract alignment.
+- **External dependencies:** Live Supabase Storage `road-reports` bucket provisioning, manual/deferred pytest & live endpoint testing, and Phase 6 AI / Phase 8 verification orchestration.
+- **Completion criteria:** All 4 Phase 5 endpoints implemented with private storage, magic-byte/size enforcement, uploader ownership, atomic single-report binding, short-lived signed URLs, and `Cache-Control: no-store`; awaiting deferred test execution & live verification.
 
 ---
 

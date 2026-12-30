@@ -1,6 +1,6 @@
 # GaonReach — Backend Local Development Guide
 
-> **Current Phase:** Phase 3 — Supabase Authentication, Profile Provisioning & RBAC (`0.1.0`)
+> **Current Phase:** Phase 4 & 5 — Village GIS APIs, Reporting & Private Media Storage (`0.1.0`)
 > **Shell:** Windows PowerShell 5.1 (do not use `&&`; separate sequential commands with `;`).
 
 ---
@@ -86,9 +86,10 @@ From `D:\GaonReach`:
 
 ---
 
-## 8. Current Implementation Scope (Phase 3)
+## 8. Current Implementation Scope (Phases 3–5)
 
-- **Public Endpoint:** `GET /api/v1/health` (service readiness & bounded `SELECT 1` DB status)
-- **Authenticated Endpoint:** `GET /api/v1/users/me` (Supabase Bearer verification, auto-citizen provisioning, canonical role/status response with `Cache-Control: no-store`)
-- **Authentication Guide:** See [AUTHENTICATION.md](file:///d:/GaonReach/docs/backend/AUTHENTICATION.md) for local Supabase Auth setup and `backend\scripts\verify_auth_manual.py --execute`.
-- Domain business endpoints (`villages`, `reports`, `ai`, `routes`, `simulations`, `analytics`) remain deferred to Phases 4–9.
+- **System & Auth:** `GET /api/v1/health`, `GET /api/v1/users/me`
+- **Village & GIS APIs (Phase 4):** `GET /api/v1/villages`, `/{id}`, `/{id}/nodes`, `/{id}/roads`, `/{id}/facilities`, `/{id}/landmarks`, `/{id}/residential-access` (privileged), `/{id}/observations`
+- **Reporting & Media (Phase 5):** `POST /api/v1/reports/media`, `POST /api/v1/reports`, `GET /api/v1/reports`, `GET /api/v1/reports/{id}`
+- **Guides:** See [AUTHENTICATION.md](file:///d:/GaonReach/docs/backend/AUTHENTICATION.md) and [VILLAGE_REPORTS_API.md](file:///d:/GaonReach/docs/backend/VILLAGE_REPORTS_API.md).
+- AI (`Phase 6`), Routing (`Phase 7`), and Verification/Analytics (`Phase 8`) remain deferred.

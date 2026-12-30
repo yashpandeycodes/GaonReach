@@ -164,8 +164,16 @@ def test_rejects_anonymous_and_unconfirmed_email_identities() -> None:
         "confirmed_at": None,
     }
 
+    phone_only_payload = {
+        "id": "2c8d8b74-3a91-4d49-8c3e-6b4e92b5f101",
+        "email": "phoneonly@example.org",
+        "is_anonymous": False,
+        "email_confirmed_at": None,
+        "confirmed_at": "2026-12-30T04:00:00Z",
+    }
+
     async def _run() -> None:
-        for payload in (anon_payload, unconfirmed_payload):
+        for payload in (anon_payload, unconfirmed_payload, phone_only_payload):
             client = SupabaseAuthClient(
                 _auth_settings(require_confirmed=True),
                 transport=httpx.MockTransport(lambda _r, p=payload: httpx.Response(200, json=p)),

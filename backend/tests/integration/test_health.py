@@ -107,11 +107,40 @@ def test_docs_redoc_and_runtime_openapi_expose_only_implemented_routes(
     spec = openapi_resp.json()
     assert spec["info"]["title"] == "GaonReach"
     assert spec["info"]["version"] == "0.1.0"
-    assert sorted(spec["paths"].keys()) == ["/api/v1/health", "/api/v1/users/me"]
+    expected_paths = sorted(
+        [
+            "/api/v1/health",
+            "/api/v1/users/me",
+            "/api/v1/villages",
+            "/api/v1/villages/{id}",
+            "/api/v1/villages/{id}/nodes",
+            "/api/v1/villages/{id}/roads",
+            "/api/v1/villages/{id}/facilities",
+            "/api/v1/villages/{id}/landmarks",
+            "/api/v1/villages/{id}/residential-access",
+            "/api/v1/villages/{id}/observations",
+            "/api/v1/reports/media",
+            "/api/v1/reports",
+            "/api/v1/reports/{id}",
+        ]
+    )
+    assert sorted(spec["paths"].keys()) == expected_paths
+    operation_count = sum(
+        len([m for m in methods if m in {"get", "post", "put", "patch", "delete"}])
+        for methods in spec["paths"].values()
+    )
+    assert operation_count == 14
     assert spec["paths"]["/api/v1/health"]["get"]["operationId"] == "getHealth"
     assert "security" not in spec["paths"]["/api/v1/health"]["get"]
     me_get = spec["paths"]["/api/v1/users/me"]["get"]
     assert me_get["operationId"] == "getCurrentUser"
     assert me_get["security"] == [{"BearerAuth": []}]
+    assert spec["paths"]["/api/v1/villages/{id}/residential-access"]["get"]["security"] == [
+        {"BearerAuth": []}
+    ]
+    assert spec["paths"]["/api/v1/reports/media"]["post"]["security"] == [{"BearerAuth": []}]
+    assert spec["paths"]["/api/v1/reports"]["post"]["security"] == [{"BearerAuth": []}]
+    assert spec["paths"]["/api/v1/reports"]["get"]["security"] == [{"BearerAuth": []}]
+    assert spec["paths"]["/api/v1/reports/{id}"]["get"]["security"] == [{"BearerAuth": []}]
     assert spec["components"]["securitySchemes"]["BearerAuth"]["scheme"] == "bearer"
     assert "SUPABASE_SECRET_KEY" not in openapi_resp.text

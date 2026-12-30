@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import math
 from typing import Generic, TypeVar
 
 from fastapi import Request
@@ -67,3 +68,29 @@ class APIResponse(BaseModel, Generic[T]):
 
     data: T
     meta: ResponseMeta
+
+
+class PaginationMeta(BaseModel):
+    """Standard pagination metadata aligned with contracts/openapi.yaml."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    page: int = Field(..., ge=1)
+    page_size: int = Field(..., ge=1, le=100)
+    total_items: int = Field(..., ge=0)
+    total_pages: int = Field(..., ge=0)
+    has_next: bool
+    has_prev: bool
+
+
+def build_pagination_meta(*, page: int, page_size: int, total_items: int) -> PaginationMeta:
+    """Compute canonical pagination metadata deterministically."""
+    total_pages = math.ceil(total_items / page_size) if total_items > 0 else 0
+    return PaginationMeta(
+        page=page,
+        page_size=page_size,
+        total_items=total_items,
+        total_pages=total_pages,
+        has_next=page < total_pages,
+        has_prev=page > 1 and total_pages > 0,
+    )

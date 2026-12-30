@@ -54,10 +54,14 @@ class Settings(BaseSettings):
     supabase_url: AnyHttpUrl | None = Field(default=None)
     supabase_publishable_key: SecretStr | None = Field(default=None)
     supabase_secret_key: SecretStr | None = Field(default=None)
-    supabase_storage_bucket: str = Field(default="road-reports", min_length=1)
+    supabase_storage_bucket: str = Field(default="road-reports", min_length=1, max_length=63)
     auth_request_timeout: float = Field(default=5.0, ge=0.5, le=30.0)
     auth_require_confirmed_email: bool = Field(default=True)
     auth_max_token_length: int = Field(default=8192, ge=256, le=32768)
+    storage_request_timeout: float = Field(default=10.0, ge=0.5, le=60.0)
+    media_max_size_bytes: int = Field(default=10485760, ge=1024, le=10485760)
+    media_upload_ttl_seconds: int = Field(default=3600, ge=60, le=86400)
+    media_signed_url_ttl_seconds: int = Field(default=900, ge=60, le=3600)
 
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
     log_level: LogLevel = Field(default="INFO")
@@ -174,10 +178,27 @@ class Settings(BaseSettings):
             )
         return value
 
+    @field_validator("supabase_storage_bucket", mode="after")
+    @classmethod
+    def _validate_storage_bucket(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned or "/" in cleaned or "\\" in cleaned or ".." in cleaned:
+            raise ValueError("SUPABASE_STORAGE_BUCKET must be a safe single-segment bucket name.")
+        return cleaned
+
     @property
     def is_auth_configured(self) -> bool:
         """Return True when both Supabase Auth URL and publishable key are configured."""
         return self.supabase_url is not None and self.supabase_publishable_key is not None
+
+    @property
+    def is_storage_configured(self) -> bool:
+        """Return True when Supabase project URL, secret key, and bucket are configured."""
+        return (
+            self.supabase_url is not None
+            and self.supabase_secret_key is not None
+            and bool(self.supabase_storage_bucket.strip())
+        )
 
     @model_validator(mode="after")
     def _validate_environment_constraints(self) -> Settings:

@@ -1,7 +1,7 @@
 # GaonReach — Team Handover Documentation (`Phase 0B`)
 
-> **Contract Version:** `0.1.0` | **Phase 3 Update:** `GET /api/v1/health` and `GET /api/v1/users/me` are implemented (`feature/backend`); domain endpoints follow in Phases 4–9.
-> **Source of Truth:** [contracts/openapi.yaml](file:///d:/GaonReach/contracts/openapi.yaml) and [contracts/schemas/](file:///d:/GaonReach/contracts/schemas/).
+> **Contract Version:** `0.1.0` | **Phase 4 + 5 Update:** `GET /api/v1/health`, `GET /api/v1/users/me`, all 8 Phase 4 Village/GIS endpoints, and all 4 Phase 5 Reports/Media endpoints are implemented (`feature/backend`, automated test execution & live DB/Auth/Storage verification deferred); AI, routing, and verification endpoints follow in Phases 6–9.
+> **Source of Truth:** [contracts/openapi.yaml](file:///d:/GaonReach/contracts/openapi.yaml), [contracts/schemas/](file:///d:/GaonReach/contracts/schemas/), and [VILLAGE_REPORTS_API.md](file:///d:/GaonReach/docs/backend/VILLAGE_REPORTS_API.md).
 
 ---
 
@@ -12,7 +12,7 @@
 - **Endpoint Summary (24 Operations):**
   - System & Auth: `GET /api/v1/health` (Public), `GET /api/v1/users/me` (Authenticated)
   - Villages & MapLibre Data: `GET /api/v1/villages`, `/villages/{id}`, `/villages/{id}/roads`, `/villages/{id}/facilities`, `/villages/{id}/landmarks`, `/villages/{id}/observations` (Public, sanitized); `/villages/{id}/nodes` (Public for road nodes; `include_residential=true` requires `emergency_responder` or `administrator`); `/villages/{id}/residential-access` (`emergency_responder`, `administrator`)
-  - Reports & Media: `POST /api/v1/reports/media` (`multipart/form-data`, uploader-bound, no storage path exposed), `POST /api/v1/reports` (enforces uploader media ownership), `GET /api/v1/reports`, `GET /api/v1/reports/{id}` (Authenticated, role/owner-scoped), `POST /api/v1/reports/{id}/verify` (`administrator` only)
+  - Reports & Media: `POST /api/v1/reports/media` (`multipart/form-data`, uploader-bound, magic-byte & 10 MiB validated, no storage path exposed), `POST /api/v1/reports` (atomic `FOR UPDATE` media ownership lock & village FK validation), `GET /api/v1/reports` (role/owner-scoped), `GET /api/v1/reports/{id}` (IDOR-protected, short-lived signed media URLs, `Cache-Control: no-store`), `POST /api/v1/reports/{id}/verify` (`administrator` only, pending Phase 6+) — see [VILLAGE_REPORTS_API.md](file:///d:/GaonReach/docs/backend/VILLAGE_REPORTS_API.md)
   - AI Intelligence (Provisional): `POST /api/v1/ai/vision`, `POST /api/v1/ai/voice`, `POST /api/v1/ai/passability`
   - Routing & Simulation: `POST /api/v1/routes/calculate`, `POST /api/v1/routes/handover`, `GET /api/v1/simulations/scenarios`, `POST /api/v1/simulations/monsoon` (Public for public landmarks/facilities/synthetic demo; residential destinations require `emergency_responder` or `administrator`)
   - Analytics: `GET /api/v1/villages/{id}/bottlenecks` (Public aggregate/public impacts; residential details require `emergency_responder` or `administrator`), `GET /api/v1/villages/{id}/analytics` (`administrator` only)

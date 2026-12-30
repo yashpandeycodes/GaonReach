@@ -218,9 +218,9 @@ class SupabaseAuthClient:
                 "Authenticated email identity is required for this endpoint."
             )
 
-        email_confirmed = any(
-            isinstance(payload.get(field), str) and bool(payload[field].strip())
-            for field in ("email_confirmed_at", "confirmed_at")
+        raw_email_confirmed = payload.get("email_confirmed_at")
+        email_confirmed = (
+            isinstance(raw_email_confirmed, str) and bool(raw_email_confirmed.strip())
         )
         if self._settings.auth_require_confirmed_email and not email_confirmed:
             raise UnauthenticatedError(
