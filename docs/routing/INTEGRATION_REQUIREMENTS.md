@@ -163,3 +163,29 @@ Member 4 consumes Member 3's output as `VehicleSuitabilityAssessment` records (s
 ### Missing / Uncertain Evidence Contract
 - If Member 3 has **no** recent observation for a segment, either omit the record or emit `passability: "unknown"` with `condition: "unknown"`. Member 4 will flag it as uncertain rather than assuming it is verified safe.
 - Do not emit confirmed closure flags from low-confidence AI predictions alone; confirmed closures must be verified separately.
+
+---
+
+## 4. Phase 1 Pilot Dataset Integration Details
+
+All generated synthetic assets live in `datasets/gis/` (documented in `docs/routing/DATASET_GUIDE.md` and `docs/routing/DEMO_SCENARIOS.md`).
+
+### For Member 1 (MapLibre Rendering)
+- **Primary combined GeoJSON:** `datasets/gis/processed/village_network.geojson` (112 unique features with `properties.feature_type` in `{"road", "node", "facility", "landmark", "residential_access"}`).
+- **Default map centre:** `[85.8259, 20.2938]` (`[longitude, latitude]`).
+- **Default bounding box:** `[85.8185, 20.2882, 85.8333, 20.2994]`.
+- **Summary stats:** `datasets/gis/processed/network_summary.json`.
+- **Offline visual reference:** `docs/routing/dataset-preview.html`.
+
+### For Member 2 (Database Seed & Loader)
+- **Reusable loader (no FastAPI/DB dependency):** `backend/app/routing/dataset_loader.py` (`load_complete_network()`, `load_scenario()`, etc.).
+- **Source files:** `datasets/gis/synthetic/{village.json,nodes.geojson,roads.geojson,facilities.geojson,landmarks.geojson,residential_access.geojson,observations.json}`.
+- **Scenario files:** `datasets/gis/scenarios/{normal,heavy_rain,localized_waterlogging,bridge_closure,restricted_final_lane}.json`.
+- **PostGIS CRS:** `EPSG:4326` (`Point` for nodes/facilities/landmarks/residential, `LineString` for roads).
+- **Important:** Preserve `source: "synthetic"` / `is_synthetic: true` flags during seed import so demo records are never mistaken for live field data.
+
+### For Member 3 (AI/ML Reference Data)
+- **Road segment IDs:** `R-001` through `R-048` (physical attributes in `roads.geojson`: `width_m`, `surface`, `road_type`, `waterlogging_prone`, `drainage_quality`).
+- **Voice-report landmark aliases:** `landmarks.geojson` includes `local_aliases` and `hindi_aliases` for entity matching.
+- **Observation & edge-case examples:** `observations.json` (`OBS-001`–`OBS-010`) includes normal, potholes, damaged, waterlogging, muddy, obstruction, stale/unknown (`R-016`, `R-019`), and disputed/conflicting reports (`R-027`).
+

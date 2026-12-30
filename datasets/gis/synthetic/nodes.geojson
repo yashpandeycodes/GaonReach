@@ -1,0 +1,692 @@
+{
+  "type": "FeatureCollection",
+  "name": "anandapur_nodes",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "EPSG:4326"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8185,
+          20.2922
+        ]
+      },
+      "properties": {
+        "id": "N-001",
+        "village_id": "V-001",
+        "name": "West Main Village Entrance",
+        "node_type": "entrance",
+        "is_entry_point": true,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8204,
+          20.2926
+        ]
+      },
+      "properties": {
+        "id": "N-002",
+        "village_id": "V-001",
+        "name": "Approach Bend (Bus Stop)",
+        "node_type": "landmark",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8222,
+          20.2931
+        ]
+      },
+      "properties": {
+        "id": "N-003",
+        "village_id": "V-001",
+        "name": "West Market Junction",
+        "node_type": "junction",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.824,
+          20.2934
+        ]
+      },
+      "properties": {
+        "id": "N-004",
+        "village_id": "V-001",
+        "name": "Banyan Tree Central Crossing",
+        "node_type": "landmark",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8258,
+          20.2937
+        ]
+      },
+      "properties": {
+        "id": "N-005",
+        "village_id": "V-001",
+        "name": "Gram Panchayat Junction",
+        "node_type": "facility_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8276,
+          20.2935
+        ]
+      },
+      "properties": {
+        "id": "N-006",
+        "village_id": "V-001",
+        "name": "East Central Chowk",
+        "node_type": "junction",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8295,
+          20.2931
+        ]
+      },
+      "properties": {
+        "id": "N-007",
+        "village_id": "V-001",
+        "name": "Canal West Bank Junction",
+        "node_type": "handover_candidate",
+        "is_entry_point": false,
+        "is_handover_candidate": true,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8308,
+          20.2932
+        ]
+      },
+      "properties": {
+        "id": "N-008",
+        "village_id": "V-001",
+        "name": "Canal Bridge East Bank",
+        "node_type": "bridge",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8218,
+          20.295
+        ]
+      },
+      "properties": {
+        "id": "N-009",
+        "village_id": "V-001",
+        "name": "North-West Market Corner",
+        "node_type": "junction",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8235,
+          20.2953
+        ]
+      },
+      "properties": {
+        "id": "N-010",
+        "village_id": "V-001",
+        "name": "Hanuman Temple Lane Junction",
+        "node_type": "landmark",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8244,
+          20.2966
+        ]
+      },
+      "properties": {
+        "id": "N-011",
+        "village_id": "V-001",
+        "name": "Primary Health Centre Access",
+        "node_type": "facility_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8263,
+          20.2962
+        ]
+      },
+      "properties": {
+        "id": "N-012",
+        "village_id": "V-001",
+        "name": "Government School Junction",
+        "node_type": "facility_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.828,
+          20.2956
+        ]
+      },
+      "properties": {
+        "id": "N-013",
+        "village_id": "V-001",
+        "name": "Water Tank North-East Junction",
+        "node_type": "landmark",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8296,
+          20.2952
+        ]
+      },
+      "properties": {
+        "id": "N-014",
+        "village_id": "V-001",
+        "name": "North Canal Edge Access",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8226,
+          20.2974
+        ]
+      },
+      "properties": {
+        "id": "N-015",
+        "village_id": "V-001",
+        "name": "North Cluster West Access",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8246,
+          20.2983
+        ]
+      },
+      "properties": {
+        "id": "N-016",
+        "village_id": "V-001",
+        "name": "Residential Cluster North Hub",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8269,
+          20.298
+        ]
+      },
+      "properties": {
+        "id": "N-017",
+        "village_id": "V-001",
+        "name": "North Cluster East Access",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8285,
+          20.2974
+        ]
+      },
+      "properties": {
+        "id": "N-018",
+        "village_id": "V-001",
+        "name": "North Outskirts Bend",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8211,
+          20.2908
+        ]
+      },
+      "properties": {
+        "id": "N-019",
+        "village_id": "V-001",
+        "name": "South Approach Entry",
+        "node_type": "entrance",
+        "is_entry_point": true,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.823,
+          20.2912
+        ]
+      },
+      "properties": {
+        "id": "N-020",
+        "village_id": "V-001",
+        "name": "Rice Mill Junction",
+        "node_type": "landmark",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8246,
+          20.2913
+        ]
+      },
+      "properties": {
+        "id": "N-021",
+        "village_id": "V-001",
+        "name": "Village Pond West Bank",
+        "node_type": "landmark",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8264,
+          20.2914
+        ]
+      },
+      "properties": {
+        "id": "N-022",
+        "village_id": "V-001",
+        "name": "Community Centre Junction",
+        "node_type": "facility_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8281,
+          20.2913
+        ]
+      },
+      "properties": {
+        "id": "N-023",
+        "village_id": "V-001",
+        "name": "Post Office South Junction",
+        "node_type": "landmark",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8294,
+          20.2912
+        ]
+      },
+      "properties": {
+        "id": "N-024",
+        "village_id": "V-001",
+        "name": "South-East Canal Edge",
+        "node_type": "junction",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8219,
+          20.2892
+        ]
+      },
+      "properties": {
+        "id": "N-025",
+        "village_id": "V-001",
+        "name": "South-West Field Junction",
+        "node_type": "junction",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8241,
+          20.2893
+        ]
+      },
+      "properties": {
+        "id": "N-026",
+        "village_id": "V-001",
+        "name": "South Lane Handover Point",
+        "node_type": "handover_candidate",
+        "is_entry_point": false,
+        "is_handover_candidate": true,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8253,
+          20.2882
+        ]
+      },
+      "properties": {
+        "id": "N-027",
+        "village_id": "V-001",
+        "name": "South Dead-End Cluster",
+        "node_type": "dead_end",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8273,
+          20.2894
+        ]
+      },
+      "properties": {
+        "id": "N-028",
+        "village_id": "V-001",
+        "name": "South-East Residential Access",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8321,
+          20.2943
+        ]
+      },
+      "properties": {
+        "id": "N-029",
+        "village_id": "V-001",
+        "name": "East Cluster North Access",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8331,
+          20.2929
+        ]
+      },
+      "properties": {
+        "id": "N-030",
+        "village_id": "V-001",
+        "name": "East Cluster Hub (Assembly)",
+        "node_type": "facility_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8324,
+          20.2913
+        ]
+      },
+      "properties": {
+        "id": "N-031",
+        "village_id": "V-001",
+        "name": "East Cluster South Access",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8309,
+          20.2915
+        ]
+      },
+      "properties": {
+        "id": "N-032",
+        "village_id": "V-001",
+        "name": "East Agricultural Bend",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8195,
+          20.2944
+        ]
+      },
+      "properties": {
+        "id": "N-033",
+        "village_id": "V-001",
+        "name": "West Outskirts Dead-End",
+        "node_type": "dead_end",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.826,
+          20.2994
+        ]
+      },
+      "properties": {
+        "id": "N-034",
+        "village_id": "V-001",
+        "name": "North Farm Spur Access",
+        "node_type": "dead_end",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    }
+  ]
+}

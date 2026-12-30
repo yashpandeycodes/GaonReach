@@ -42,14 +42,27 @@ Track only verified, completed work as `Completed`. Update this file at the end 
 ---
 
 ## Phase 1 — Village dataset and geospatial foundation
-- **Status:** Pending
-- **Implemented features:** Not started.
-- **Files created:** None.
-- **Tests executed:** None.
+- **Status:** Completed
+- **Implemented features:**
+  - Designed fictional Odisha-inspired **Anandapur Demo Village (`V-001`)** with 34 nodes, 48 curved road segments (9,853.61 m total geodesic length), 8 essential facilities, 10 landmarks with local & Hindi aliases, 12 anonymous residential access points, and 10 baseline observations (including stale, unknown, and conflicting reports).
+  - Built deterministic generator (`backend/app/routing/data_generation/`): `geometry_utils.py` (PyProj WGS84 geodesic lengths & Shapely crossing check), `scenario_generator.py`, `validation.py`, and `village_generator.py`.
+  - Built FastAPI-free, DB-free `backend/app/routing/dataset_loader.py` with strict validation and custom `data_dir` support.
+  - Generated all datasets inside `datasets/gis/{synthetic,processed,scenarios}/` (5 scenario configs + combined `village_network.geojson` + `network_summary.json`).
+  - Built self-contained offline HTML/SVG preview at `docs/routing/dataset-preview.html`.
+  - Verified all Demonstrations A–E programmatically on NetworkX graphs (zero unintended crossings, 1 connected component, 15 independent cycles, 6 critical bridge segments).
+- **Files created:**
+  - `backend/app/routing/data_generation/{__init__.py,geometry_utils.py,scenario_generator.py,validation.py,village_generator.py}`
+  - `backend/app/routing/dataset_loader.py`
+  - `datasets/gis/synthetic/{village.json,nodes.geojson,roads.geojson,facilities.geojson,landmarks.geojson,residential_access.geojson,observations.json,dataset_metadata.json}`
+  - `datasets/gis/processed/{village_network.geojson,network_summary.json}`
+  - `datasets/gis/scenarios/{normal.json,heavy_rain.json,localized_waterlogging.json,bridge_closure.json,restricted_final_lane.json}`
+  - `docs/routing/{DATASET_GUIDE.md,DEMO_SCENARIOS.md,dataset-preview.html}`
+  - `backend/tests/routing/{test_dataset_loader.py,test_dataset_geometry.py,test_dataset_topology.py,test_scenario_data.py,test_dataset_generation.py}`
+- **Tests executed:** `pytest backend/tests/routing -v -p no:cacheprovider` — **19 passed in 3.99s**.
 - **Remaining issues:** None.
-- **Dependencies on other members:** Optional alignment with Member 2 PostGIS IDs.
-- **Integration requirements:** GeoJSON network & facilities dataset in `datasets/gis/`.
-- **Relevant commit references:** N/A.
+- **Dependencies on other members:** Optional PostGIS seed alignment with Member 2.
+- **Integration requirements:** Updated in `docs/routing/INTEGRATION_REQUIREMENTS.md` (Section 4).
+- **Relevant commit references:** Phase 1 commit on `feature/gis-routing` (`feat(gis): build synthetic village network, geospatial datasets and scenario validation`).
 
 ## Phase 2 — Interactive MapLibre map
 - **Status:** Pending

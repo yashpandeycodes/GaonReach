@@ -1,0 +1,3326 @@
+{
+  "type": "FeatureCollection",
+  "name": "anandapur_village_network",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "EPSG:4326"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8185,
+            20.2922
+          ],
+          [
+            85.8194,
+            20.2923
+          ],
+          [
+            85.8204,
+            20.2926
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-001",
+        "village_id": "V-001",
+        "name": "West Approach Road",
+        "start_node_id": "N-001",
+        "end_node_id": "N-002",
+        "length_m": 204.26,
+        "width_m": 5.5,
+        "surface": "paved",
+        "road_type": "approach_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "good",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8204,
+            20.2926
+          ],
+          [
+            85.8213,
+            20.2929
+          ],
+          [
+            85.8222,
+            20.2931
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-002",
+        "village_id": "V-001",
+        "name": "Village Main Road West",
+        "start_node_id": "N-002",
+        "end_node_id": "N-003",
+        "length_m": 196.28,
+        "width_m": 5.0,
+        "surface": "paved",
+        "road_type": "main_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "good",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8222,
+            20.2931
+          ],
+          [
+            85.8231,
+            20.2932
+          ],
+          [
+            85.824,
+            20.2934
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-003",
+        "village_id": "V-001",
+        "name": "Market Main Road",
+        "start_node_id": "N-003",
+        "end_node_id": "N-004",
+        "length_m": 191.24,
+        "width_m": 4.8,
+        "surface": "paved",
+        "road_type": "main_road",
+        "condition": "potholes",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.824,
+            20.2934
+          ],
+          [
+            85.8249,
+            20.2936
+          ],
+          [
+            85.8258,
+            20.2937
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-004",
+        "village_id": "V-001",
+        "name": "Central Village Road",
+        "start_node_id": "N-004",
+        "end_node_id": "N-005",
+        "length_m": 191.24,
+        "width_m": 4.6,
+        "surface": "concrete",
+        "road_type": "main_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "good",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8258,
+            20.2937
+          ],
+          [
+            85.8267,
+            20.2936
+          ],
+          [
+            85.8276,
+            20.2935
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-005",
+        "village_id": "V-001",
+        "name": "Panchayat East Road",
+        "start_node_id": "N-005",
+        "end_node_id": "N-006",
+        "length_m": 189.31,
+        "width_m": 4.5,
+        "surface": "concrete",
+        "road_type": "main_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "good",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8276,
+            20.2935
+          ],
+          [
+            85.8286,
+            20.2933
+          ],
+          [
+            85.8295,
+            20.2931
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-006",
+        "village_id": "V-001",
+        "name": "Canal Approach Road",
+        "start_node_id": "N-006",
+        "end_node_id": "N-007",
+        "length_m": 203.35,
+        "width_m": 4.2,
+        "surface": "paved",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8295,
+            20.2931
+          ],
+          [
+            85.8308,
+            20.2932
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-007",
+        "village_id": "V-001",
+        "name": "Canal Bridge",
+        "start_node_id": "N-007",
+        "end_node_id": "N-008",
+        "length_m": 136.24,
+        "width_m": 3.6,
+        "surface": "concrete",
+        "road_type": "bridge",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": true,
+        "waterlogging_prone": false,
+        "drainage_quality": "good",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8222,
+            20.2931
+          ],
+          [
+            85.8219,
+            20.2941
+          ],
+          [
+            85.8218,
+            20.295
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-008",
+        "village_id": "V-001",
+        "name": "West Market North Road",
+        "start_node_id": "N-003",
+        "end_node_id": "N-009",
+        "length_m": 215.24,
+        "width_m": 4.0,
+        "surface": "paved",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8218,
+            20.295
+          ],
+          [
+            85.8226,
+            20.2952
+          ],
+          [
+            85.8235,
+            20.2953
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-009",
+        "village_id": "V-001",
+        "name": "Market-Temple Link Road",
+        "start_node_id": "N-009",
+        "end_node_id": "N-010",
+        "length_m": 181.1,
+        "width_m": 3.8,
+        "surface": "paved",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.824,
+            20.2934
+          ],
+          [
+            85.8238,
+            20.2944
+          ],
+          [
+            85.8235,
+            20.2953
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-010",
+        "village_id": "V-001",
+        "name": "Hanuman Temple Lane",
+        "start_node_id": "N-004",
+        "end_node_id": "N-010",
+        "length_m": 217.11,
+        "width_m": 2.1,
+        "surface": "mixed",
+        "road_type": "residential_lane",
+        "condition": "potholes",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8235,
+            20.2953
+          ],
+          [
+            85.8239,
+            20.296
+          ],
+          [
+            85.8244,
+            20.2966
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-011",
+        "village_id": "V-001",
+        "name": "Temple-PHC Narrow Lane",
+        "start_node_id": "N-010",
+        "end_node_id": "N-011",
+        "length_m": 172.54,
+        "width_m": 2.2,
+        "surface": "mixed",
+        "road_type": "residential_lane",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8258,
+            20.2937
+          ],
+          [
+            85.8261,
+            20.2949
+          ],
+          [
+            85.8263,
+            20.2962
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-012",
+        "village_id": "V-001",
+        "name": "Panchayat-School Road",
+        "start_node_id": "N-005",
+        "end_node_id": "N-012",
+        "length_m": 281.92,
+        "width_m": 4.2,
+        "surface": "concrete",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "good",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8244,
+            20.2966
+          ],
+          [
+            85.8253,
+            20.2965
+          ],
+          [
+            85.8263,
+            20.2962
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-013",
+        "village_id": "V-001",
+        "name": "Health Centre-School Road",
+        "start_node_id": "N-011",
+        "end_node_id": "N-012",
+        "length_m": 204.26,
+        "width_m": 4.0,
+        "surface": "paved",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "good",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8263,
+            20.2962
+          ],
+          [
+            85.8272,
+            20.296
+          ],
+          [
+            85.828,
+            20.2956
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-014",
+        "village_id": "V-001",
+        "name": "School-Tank Road",
+        "start_node_id": "N-012",
+        "end_node_id": "N-013",
+        "length_m": 191.15,
+        "width_m": 3.9,
+        "surface": "paved",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8276,
+            20.2935
+          ],
+          [
+            85.8279,
+            20.2946
+          ],
+          [
+            85.828,
+            20.2956
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-015",
+        "village_id": "V-001",
+        "name": "East Chowk-Tank Road",
+        "start_node_id": "N-006",
+        "end_node_id": "N-013",
+        "length_m": 236.95,
+        "width_m": 4.0,
+        "surface": "paved",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.828,
+            20.2956
+          ],
+          [
+            85.8288,
+            20.2954
+          ],
+          [
+            85.8296,
+            20.2952
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-016",
+        "village_id": "V-001",
+        "name": "North Canal Link",
+        "start_node_id": "N-013",
+        "end_node_id": "N-014",
+        "length_m": 172.89,
+        "width_m": 3.2,
+        "surface": "gravel",
+        "road_type": "service_road",
+        "condition": "unknown",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8244,
+            20.2966
+          ],
+          [
+            85.8235,
+            20.2971
+          ],
+          [
+            85.8226,
+            20.2974
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-017",
+        "village_id": "V-001",
+        "name": "PHC-North Cluster Road",
+        "start_node_id": "N-011",
+        "end_node_id": "N-015",
+        "length_m": 208.79,
+        "width_m": 3.4,
+        "surface": "gravel",
+        "road_type": "residential_lane",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8226,
+            20.2974
+          ],
+          [
+            85.8236,
+            20.2979
+          ],
+          [
+            85.8246,
+            20.2983
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-018",
+        "village_id": "V-001",
+        "name": "North Cluster Dirt Road",
+        "start_node_id": "N-015",
+        "end_node_id": "N-016",
+        "length_m": 231.66,
+        "width_m": 3.0,
+        "surface": "dirt",
+        "road_type": "agricultural_road",
+        "condition": "muddy",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": true,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8246,
+            20.2983
+          ],
+          [
+            85.8258,
+            20.2982
+          ],
+          [
+            85.8269,
+            20.298
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-019",
+        "village_id": "V-001",
+        "name": "North Cluster Ridge Lane",
+        "start_node_id": "N-016",
+        "end_node_id": "N-017",
+        "length_m": 242.83,
+        "width_m": 3.2,
+        "surface": "dirt",
+        "road_type": "residential_lane",
+        "condition": "unknown",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8263,
+            20.2962
+          ],
+          [
+            85.8266,
+            20.2971
+          ],
+          [
+            85.8269,
+            20.298
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-020",
+        "village_id": "V-001",
+        "name": "School-North Cluster Road",
+        "start_node_id": "N-012",
+        "end_node_id": "N-017",
+        "length_m": 208.9,
+        "width_m": 3.6,
+        "surface": "gravel",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8269,
+            20.298
+          ],
+          [
+            85.8278,
+            20.2977
+          ],
+          [
+            85.8285,
+            20.2974
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-021",
+        "village_id": "V-001",
+        "name": "North Outskirts Track",
+        "start_node_id": "N-017",
+        "end_node_id": "N-018",
+        "length_m": 180.0,
+        "width_m": 2.8,
+        "surface": "dirt",
+        "road_type": "agricultural_road",
+        "condition": "unknown",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.828,
+            20.2956
+          ],
+          [
+            85.8283,
+            20.2965
+          ],
+          [
+            85.8285,
+            20.2974
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-022",
+        "village_id": "V-001",
+        "name": "Tank-Outskirts Road",
+        "start_node_id": "N-013",
+        "end_node_id": "N-018",
+        "length_m": 206.25,
+        "width_m": 3.5,
+        "surface": "gravel",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8204,
+            20.2926
+          ],
+          [
+            85.8207,
+            20.2917
+          ],
+          [
+            85.8211,
+            20.2908
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-023",
+        "village_id": "V-001",
+        "name": "South Approach Road",
+        "start_node_id": "N-002",
+        "end_node_id": "N-019",
+        "length_m": 212.49,
+        "width_m": 4.2,
+        "surface": "paved",
+        "road_type": "approach_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "good",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8211,
+            20.2908
+          ],
+          [
+            85.822,
+            20.291
+          ],
+          [
+            85.823,
+            20.2912
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-024",
+        "village_id": "V-001",
+        "name": "Mill Approach Road",
+        "start_node_id": "N-019",
+        "end_node_id": "N-020",
+        "length_m": 203.35,
+        "width_m": 3.8,
+        "surface": "paved",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8222,
+            20.2931
+          ],
+          [
+            85.8226,
+            20.2921
+          ],
+          [
+            85.823,
+            20.2912
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-025",
+        "village_id": "V-001",
+        "name": "Market-Mill Link",
+        "start_node_id": "N-003",
+        "end_node_id": "N-020",
+        "length_m": 226.37,
+        "width_m": 3.6,
+        "surface": "paved",
+        "road_type": "secondary_road",
+        "condition": "potholes",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.824,
+            20.2934
+          ],
+          [
+            85.8243,
+            20.2924
+          ],
+          [
+            85.8246,
+            20.2913
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-026",
+        "village_id": "V-001",
+        "name": "Central-Pond Road",
+        "start_node_id": "N-004",
+        "end_node_id": "N-021",
+        "length_m": 240.8,
+        "width_m": 3.4,
+        "surface": "gravel",
+        "road_type": "secondary_road",
+        "condition": "damaged",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": true,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8246,
+            20.2913
+          ],
+          [
+            85.8255,
+            20.2913
+          ],
+          [
+            85.8264,
+            20.2914
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-027",
+        "village_id": "V-001",
+        "name": "Pond-Side Road",
+        "start_node_id": "N-021",
+        "end_node_id": "N-022",
+        "length_m": 188.67,
+        "width_m": 3.3,
+        "surface": "gravel",
+        "road_type": "secondary_road",
+        "condition": "waterlogging",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": true,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.823,
+            20.2912
+          ],
+          [
+            85.8238,
+            20.2912
+          ],
+          [
+            85.8246,
+            20.2913
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-028",
+        "village_id": "V-001",
+        "name": "Mill-Pond Field Link",
+        "start_node_id": "N-020",
+        "end_node_id": "N-021",
+        "length_m": 167.86,
+        "width_m": 2.9,
+        "surface": "dirt",
+        "road_type": "agricultural_road",
+        "condition": "muddy",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": true,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8258,
+            20.2937
+          ],
+          [
+            85.8261,
+            20.2926
+          ],
+          [
+            85.8264,
+            20.2914
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-029",
+        "village_id": "V-001",
+        "name": "Panchayat-Community Road",
+        "start_node_id": "N-005",
+        "end_node_id": "N-022",
+        "length_m": 262.24,
+        "width_m": 4.2,
+        "surface": "concrete",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "good",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8264,
+            20.2914
+          ],
+          [
+            85.8273,
+            20.2914
+          ],
+          [
+            85.8281,
+            20.2913
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-030",
+        "village_id": "V-001",
+        "name": "Community-Post Office Road",
+        "start_node_id": "N-022",
+        "end_node_id": "N-023",
+        "length_m": 178.3,
+        "width_m": 3.8,
+        "surface": "paved",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8281,
+            20.2913
+          ],
+          [
+            85.8288,
+            20.2912
+          ],
+          [
+            85.8294,
+            20.2912
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-031",
+        "village_id": "V-001",
+        "name": "South-East Canal Edge Road",
+        "start_node_id": "N-023",
+        "end_node_id": "N-024",
+        "length_m": 136.62,
+        "width_m": 3.1,
+        "surface": "gravel",
+        "road_type": "service_road",
+        "condition": "waterlogging",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": true,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8276,
+            20.2935
+          ],
+          [
+            85.8279,
+            20.2924
+          ],
+          [
+            85.8281,
+            20.2913
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-032",
+        "village_id": "V-001",
+        "name": "East Chowk-Post Office Road",
+        "start_node_id": "N-006",
+        "end_node_id": "N-023",
+        "length_m": 249.3,
+        "width_m": 3.9,
+        "surface": "paved",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8295,
+            20.2931
+          ],
+          [
+            85.8295,
+            20.2922
+          ],
+          [
+            85.8294,
+            20.2912
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-033",
+        "village_id": "V-001",
+        "name": "Canal West South Link",
+        "start_node_id": "N-007",
+        "end_node_id": "N-024",
+        "length_m": 210.84,
+        "width_m": 3.4,
+        "surface": "gravel",
+        "road_type": "service_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8211,
+            20.2908
+          ],
+          [
+            85.8214,
+            20.2899
+          ],
+          [
+            85.8219,
+            20.2892
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-034",
+        "village_id": "V-001",
+        "name": "South-West Field Road",
+        "start_node_id": "N-019",
+        "end_node_id": "N-025",
+        "length_m": 197.9,
+        "width_m": 3.6,
+        "surface": "gravel",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8241,
+            20.2893
+          ],
+          [
+            85.8247,
+            20.2887
+          ],
+          [
+            85.8253,
+            20.2882
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-035",
+        "village_id": "V-001",
+        "name": "South Restricted Final Lane",
+        "start_node_id": "N-026",
+        "end_node_id": "N-027",
+        "length_m": 174.94,
+        "width_m": 1.9,
+        "surface": "dirt",
+        "road_type": "residential_lane",
+        "condition": "damaged",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8219,
+            20.2892
+          ],
+          [
+            85.823,
+            20.2892
+          ],
+          [
+            85.8241,
+            20.2893
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-036",
+        "village_id": "V-001",
+        "name": "South Handover Approach",
+        "start_node_id": "N-025",
+        "end_node_id": "N-026",
+        "length_m": 230.33,
+        "width_m": 3.6,
+        "surface": "gravel",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8246,
+            20.2913
+          ],
+          [
+            85.8243,
+            20.2903
+          ],
+          [
+            85.8241,
+            20.2893
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-037",
+        "village_id": "V-001",
+        "name": "Pond-Handover Link Road",
+        "start_node_id": "N-021",
+        "end_node_id": "N-026",
+        "length_m": 227.72,
+        "width_m": 3.8,
+        "surface": "paved",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8309,
+            20.2915
+          ],
+          [
+            85.8316,
+            20.2913
+          ],
+          [
+            85.8324,
+            20.2913
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-038",
+        "village_id": "V-001",
+        "name": "East Agricultural Road",
+        "start_node_id": "N-032",
+        "end_node_id": "N-031",
+        "length_m": 159.96,
+        "width_m": 2.8,
+        "surface": "dirt",
+        "road_type": "agricultural_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": true,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8264,
+            20.2914
+          ],
+          [
+            85.8268,
+            20.2903
+          ],
+          [
+            85.8273,
+            20.2894
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-039",
+        "village_id": "V-001",
+        "name": "Community South Lane",
+        "start_node_id": "N-022",
+        "end_node_id": "N-028",
+        "length_m": 241.24,
+        "width_m": 2.3,
+        "surface": "mixed",
+        "road_type": "residential_lane",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8273,
+            20.2894
+          ],
+          [
+            85.8277,
+            20.2903
+          ],
+          [
+            85.8281,
+            20.2913
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-040",
+        "village_id": "V-001",
+        "name": "Post Office South Lane",
+        "start_node_id": "N-028",
+        "end_node_id": "N-023",
+        "length_m": 226.37,
+        "width_m": 2.4,
+        "surface": "mixed",
+        "road_type": "residential_lane",
+        "condition": "potholes",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8308,
+            20.2932
+          ],
+          [
+            85.8314,
+            20.2938
+          ],
+          [
+            85.8321,
+            20.2943
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-041",
+        "village_id": "V-001",
+        "name": "East Cluster North Road",
+        "start_node_id": "N-008",
+        "end_node_id": "N-029",
+        "length_m": 183.03,
+        "width_m": 3.5,
+        "surface": "gravel",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8308,
+            20.2932
+          ],
+          [
+            85.832,
+            20.293
+          ],
+          [
+            85.8331,
+            20.2929
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-042",
+        "village_id": "V-001",
+        "name": "East Cluster Main Road",
+        "start_node_id": "N-008",
+        "end_node_id": "N-030",
+        "length_m": 242.71,
+        "width_m": 3.8,
+        "surface": "paved",
+        "road_type": "secondary_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "good",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8321,
+            20.2943
+          ],
+          [
+            85.8327,
+            20.2936
+          ],
+          [
+            85.8331,
+            20.2929
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-043",
+        "village_id": "V-001",
+        "name": "East Cluster Loop North",
+        "start_node_id": "N-029",
+        "end_node_id": "N-030",
+        "length_m": 187.71,
+        "width_m": 3.2,
+        "surface": "gravel",
+        "road_type": "residential_lane",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8331,
+            20.2929
+          ],
+          [
+            85.8328,
+            20.2921
+          ],
+          [
+            85.8324,
+            20.2913
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-044",
+        "village_id": "V-001",
+        "name": "East Cluster Loop South",
+        "start_node_id": "N-030",
+        "end_node_id": "N-031",
+        "length_m": 191.87,
+        "width_m": 3.2,
+        "surface": "gravel",
+        "road_type": "residential_lane",
+        "condition": "obstruction",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8308,
+            20.2932
+          ],
+          [
+            85.8308,
+            20.2923
+          ],
+          [
+            85.8309,
+            20.2915
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-045",
+        "village_id": "V-001",
+        "name": "East Bank-Field Link",
+        "start_node_id": "N-008",
+        "end_node_id": "N-032",
+        "length_m": 188.82,
+        "width_m": 3.1,
+        "surface": "gravel",
+        "road_type": "service_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8204,
+            20.2926
+          ],
+          [
+            85.8199,
+            20.2935
+          ],
+          [
+            85.8195,
+            20.2944
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-046",
+        "village_id": "V-001",
+        "name": "West Outskirts Lane",
+        "start_node_id": "N-002",
+        "end_node_id": "N-033",
+        "length_m": 220.54,
+        "width_m": 2.2,
+        "surface": "dirt",
+        "road_type": "service_road",
+        "condition": "unknown",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8246,
+            20.2983
+          ],
+          [
+            85.8253,
+            20.2989
+          ],
+          [
+            85.826,
+            20.2994
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-047",
+        "village_id": "V-001",
+        "name": "North Farm Spur Lane",
+        "start_node_id": "N-016",
+        "end_node_id": "N-034",
+        "length_m": 190.49,
+        "width_m": 2.4,
+        "surface": "dirt",
+        "road_type": "agricultural_road",
+        "condition": "unknown",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "poor",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.823,
+            20.2912
+          ],
+          [
+            85.8224,
+            20.2902
+          ],
+          [
+            85.8219,
+            20.2892
+          ]
+        ]
+      },
+      "properties": {
+        "id": "R-048",
+        "village_id": "V-001",
+        "name": "Mill-SW Field Link",
+        "start_node_id": "N-020",
+        "end_node_id": "N-025",
+        "length_m": 249.63,
+        "width_m": 3.5,
+        "surface": "gravel",
+        "road_type": "service_road",
+        "condition": "normal",
+        "is_bidirectional": true,
+        "is_bridge": false,
+        "waterlogging_prone": false,
+        "drainage_quality": "fair",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "road"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8185,
+          20.2922
+        ]
+      },
+      "properties": {
+        "id": "N-001",
+        "village_id": "V-001",
+        "name": "West Main Village Entrance",
+        "node_type": "entrance",
+        "is_entry_point": true,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8204,
+          20.2926
+        ]
+      },
+      "properties": {
+        "id": "N-002",
+        "village_id": "V-001",
+        "name": "Approach Bend (Bus Stop)",
+        "node_type": "landmark",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8222,
+          20.2931
+        ]
+      },
+      "properties": {
+        "id": "N-003",
+        "village_id": "V-001",
+        "name": "West Market Junction",
+        "node_type": "junction",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.824,
+          20.2934
+        ]
+      },
+      "properties": {
+        "id": "N-004",
+        "village_id": "V-001",
+        "name": "Banyan Tree Central Crossing",
+        "node_type": "landmark",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8258,
+          20.2937
+        ]
+      },
+      "properties": {
+        "id": "N-005",
+        "village_id": "V-001",
+        "name": "Gram Panchayat Junction",
+        "node_type": "facility_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8276,
+          20.2935
+        ]
+      },
+      "properties": {
+        "id": "N-006",
+        "village_id": "V-001",
+        "name": "East Central Chowk",
+        "node_type": "junction",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8295,
+          20.2931
+        ]
+      },
+      "properties": {
+        "id": "N-007",
+        "village_id": "V-001",
+        "name": "Canal West Bank Junction",
+        "node_type": "handover_candidate",
+        "is_entry_point": false,
+        "is_handover_candidate": true,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8308,
+          20.2932
+        ]
+      },
+      "properties": {
+        "id": "N-008",
+        "village_id": "V-001",
+        "name": "Canal Bridge East Bank",
+        "node_type": "bridge",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8218,
+          20.295
+        ]
+      },
+      "properties": {
+        "id": "N-009",
+        "village_id": "V-001",
+        "name": "North-West Market Corner",
+        "node_type": "junction",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8235,
+          20.2953
+        ]
+      },
+      "properties": {
+        "id": "N-010",
+        "village_id": "V-001",
+        "name": "Hanuman Temple Lane Junction",
+        "node_type": "landmark",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8244,
+          20.2966
+        ]
+      },
+      "properties": {
+        "id": "N-011",
+        "village_id": "V-001",
+        "name": "Primary Health Centre Access",
+        "node_type": "facility_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8263,
+          20.2962
+        ]
+      },
+      "properties": {
+        "id": "N-012",
+        "village_id": "V-001",
+        "name": "Government School Junction",
+        "node_type": "facility_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.828,
+          20.2956
+        ]
+      },
+      "properties": {
+        "id": "N-013",
+        "village_id": "V-001",
+        "name": "Water Tank North-East Junction",
+        "node_type": "landmark",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8296,
+          20.2952
+        ]
+      },
+      "properties": {
+        "id": "N-014",
+        "village_id": "V-001",
+        "name": "North Canal Edge Access",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8226,
+          20.2974
+        ]
+      },
+      "properties": {
+        "id": "N-015",
+        "village_id": "V-001",
+        "name": "North Cluster West Access",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8246,
+          20.2983
+        ]
+      },
+      "properties": {
+        "id": "N-016",
+        "village_id": "V-001",
+        "name": "Residential Cluster North Hub",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8269,
+          20.298
+        ]
+      },
+      "properties": {
+        "id": "N-017",
+        "village_id": "V-001",
+        "name": "North Cluster East Access",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8285,
+          20.2974
+        ]
+      },
+      "properties": {
+        "id": "N-018",
+        "village_id": "V-001",
+        "name": "North Outskirts Bend",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8211,
+          20.2908
+        ]
+      },
+      "properties": {
+        "id": "N-019",
+        "village_id": "V-001",
+        "name": "South Approach Entry",
+        "node_type": "entrance",
+        "is_entry_point": true,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.823,
+          20.2912
+        ]
+      },
+      "properties": {
+        "id": "N-020",
+        "village_id": "V-001",
+        "name": "Rice Mill Junction",
+        "node_type": "landmark",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8246,
+          20.2913
+        ]
+      },
+      "properties": {
+        "id": "N-021",
+        "village_id": "V-001",
+        "name": "Village Pond West Bank",
+        "node_type": "landmark",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8264,
+          20.2914
+        ]
+      },
+      "properties": {
+        "id": "N-022",
+        "village_id": "V-001",
+        "name": "Community Centre Junction",
+        "node_type": "facility_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8281,
+          20.2913
+        ]
+      },
+      "properties": {
+        "id": "N-023",
+        "village_id": "V-001",
+        "name": "Post Office South Junction",
+        "node_type": "landmark",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8294,
+          20.2912
+        ]
+      },
+      "properties": {
+        "id": "N-024",
+        "village_id": "V-001",
+        "name": "South-East Canal Edge",
+        "node_type": "junction",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8219,
+          20.2892
+        ]
+      },
+      "properties": {
+        "id": "N-025",
+        "village_id": "V-001",
+        "name": "South-West Field Junction",
+        "node_type": "junction",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8241,
+          20.2893
+        ]
+      },
+      "properties": {
+        "id": "N-026",
+        "village_id": "V-001",
+        "name": "South Lane Handover Point",
+        "node_type": "handover_candidate",
+        "is_entry_point": false,
+        "is_handover_candidate": true,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8253,
+          20.2882
+        ]
+      },
+      "properties": {
+        "id": "N-027",
+        "village_id": "V-001",
+        "name": "South Dead-End Cluster",
+        "node_type": "dead_end",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8273,
+          20.2894
+        ]
+      },
+      "properties": {
+        "id": "N-028",
+        "village_id": "V-001",
+        "name": "South-East Residential Access",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8321,
+          20.2943
+        ]
+      },
+      "properties": {
+        "id": "N-029",
+        "village_id": "V-001",
+        "name": "East Cluster North Access",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8331,
+          20.2929
+        ]
+      },
+      "properties": {
+        "id": "N-030",
+        "village_id": "V-001",
+        "name": "East Cluster Hub (Assembly)",
+        "node_type": "facility_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8324,
+          20.2913
+        ]
+      },
+      "properties": {
+        "id": "N-031",
+        "village_id": "V-001",
+        "name": "East Cluster South Access",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8309,
+          20.2915
+        ]
+      },
+      "properties": {
+        "id": "N-032",
+        "village_id": "V-001",
+        "name": "East Agricultural Bend",
+        "node_type": "residential_access",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8195,
+          20.2944
+        ]
+      },
+      "properties": {
+        "id": "N-033",
+        "village_id": "V-001",
+        "name": "West Outskirts Dead-End",
+        "node_type": "dead_end",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.826,
+          20.2994
+        ]
+      },
+      "properties": {
+        "id": "N-034",
+        "village_id": "V-001",
+        "name": "North Farm Spur Access",
+        "node_type": "dead_end",
+        "is_entry_point": false,
+        "is_handover_candidate": false,
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "node"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82455,
+          20.29685
+        ]
+      },
+      "properties": {
+        "id": "F-001",
+        "village_id": "V-001",
+        "name": "Primary Health Centre",
+        "category": "health_centre",
+        "access_node_id": "N-011",
+        "description": "Primary rural medical clinic (synthetic demonstration building).",
+        "accessibility_metadata": {
+          "emergency_priority": true,
+          "ramp_available": true
+        },
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "facility"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8265,
+          20.2964
+        ]
+      },
+      "properties": {
+        "id": "F-002",
+        "village_id": "V-001",
+        "name": "Government School",
+        "category": "school",
+        "access_node_id": "N-012",
+        "description": "Government primary and secondary school (synthetic).",
+        "accessibility_metadata": {
+          "emergency_priority": false,
+          "shelter_capable": true
+        },
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "facility"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82585,
+          20.29395
+        ]
+      },
+      "properties": {
+        "id": "F-003",
+        "village_id": "V-001",
+        "name": "Gram Panchayat Office",
+        "category": "government_office",
+        "access_node_id": "N-005",
+        "description": "Local administrative office (synthetic).",
+        "accessibility_metadata": {
+          "emergency_priority": true,
+          "parking_available": true
+        },
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "facility"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82635,
+          20.29115
+        ]
+      },
+      "properties": {
+        "id": "F-004",
+        "village_id": "V-001",
+        "name": "Community Centre",
+        "category": "community_centre",
+        "access_node_id": "N-022",
+        "description": "Multi-purpose village community hall (synthetic).",
+        "accessibility_metadata": {
+          "emergency_priority": true,
+          "shelter_capable": true
+        },
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "facility"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8221,
+          20.29335
+        ]
+      },
+      "properties": {
+        "id": "F-005",
+        "village_id": "V-001",
+        "name": "Village Market",
+        "category": "market",
+        "access_node_id": "N-003",
+        "description": "Weekly agricultural and daily-needs market area (synthetic).",
+        "accessibility_metadata": {
+          "emergency_priority": false,
+          "peak_congestion": true
+        },
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "facility"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82665,
+          20.2916
+        ]
+      },
+      "properties": {
+        "id": "F-006",
+        "village_id": "V-001",
+        "name": "Anganwadi Centre",
+        "category": "child_care",
+        "access_node_id": "N-022",
+        "description": "Early childhood nutrition and care centre near Community Centre (synthetic).",
+        "accessibility_metadata": {
+          "emergency_priority": false,
+          "foot_access_required": false
+        },
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "facility"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8333,
+          20.29305
+        ]
+      },
+      "properties": {
+        "id": "F-007",
+        "village_id": "V-001",
+        "name": "Emergency Assembly Point",
+        "category": "emergency_assembly",
+        "access_node_id": "N-030",
+        "description": "Elevated open assembly ground east of the canal (synthetic).",
+        "accessibility_metadata": {
+          "emergency_priority": true,
+          "shelter_capable": true
+        },
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "facility"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8282,
+          20.2958
+        ]
+      },
+      "properties": {
+        "id": "F-008",
+        "village_id": "V-001",
+        "name": "Water Supply Station",
+        "category": "water_supply",
+        "access_node_id": "N-013",
+        "description": "Overhead tank and village water pumping station (synthetic).",
+        "accessibility_metadata": {
+          "emergency_priority": true,
+          "utility_critical": true
+        },
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "facility"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82405,
+          20.29348
+        ]
+      },
+      "properties": {
+        "id": "L-001",
+        "village_id": "V-001",
+        "name": "Banyan Tree Junction",
+        "local_aliases": [
+          "Bargad Chowk",
+          "Old Banyan Tree"
+        ],
+        "hindi_aliases": [
+          "बरगद चौराहा",
+          "बड़ पेड़"
+        ],
+        "category": "tree_junction",
+        "node_id": "N-004",
+        "description": "Central village intersection marked by a large banyan tree (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "landmark"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82485,
+          20.29105
+        ]
+      },
+      "properties": {
+        "id": "L-002",
+        "village_id": "V-001",
+        "name": "Village Pond",
+        "local_aliases": [
+          "Pokhari",
+          "Main Talab",
+          "Bada Talab"
+        ],
+        "hindi_aliases": [
+          "तालाब",
+          "पोखरी"
+        ],
+        "category": "water_body",
+        "node_id": "N-021",
+        "description": "Low-lying community pond adjacent to waterlogging-prone roads (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "landmark"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82342,
+          20.2954
+        ]
+      },
+      "properties": {
+        "id": "L-003",
+        "village_id": "V-001",
+        "name": "Hanuman Temple",
+        "local_aliases": [
+          "Mandir Lane",
+          "Bajarangbali Mandir"
+        ],
+        "hindi_aliases": [
+          "हनुमान मंदिर",
+          "मंदिर"
+        ],
+        "category": "religious_site",
+        "node_id": "N-010",
+        "description": "Temple located along the narrow northern shortcut lane (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "landmark"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82808,
+          20.29568
+        ]
+      },
+      "properties": {
+        "id": "L-004",
+        "village_id": "V-001",
+        "name": "Water Tank",
+        "local_aliases": [
+          "Pani Tanki",
+          "Overhead Tank"
+        ],
+        "hindi_aliases": [
+          "पानी टंकी"
+        ],
+        "category": "utility",
+        "node_id": "N-013",
+        "description": "Elevated drinking water storage tank (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "landmark"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.83015,
+          20.29315
+        ]
+      },
+      "properties": {
+        "id": "L-005",
+        "village_id": "V-001",
+        "name": "Canal Bridge",
+        "local_aliases": [
+          "Puliya",
+          "East Canal Crossing",
+          "Nala Bridge"
+        ],
+        "hindi_aliases": [
+          "पुलिया",
+          "नहर पुल"
+        ],
+        "category": "bridge",
+        "node_id": "N-007",
+        "description": "Single concrete bridge crossing the seasonal canal (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "landmark"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82035,
+          20.2927
+        ]
+      },
+      "properties": {
+        "id": "L-006",
+        "village_id": "V-001",
+        "name": "Bus Stop",
+        "local_aliases": [
+          "Stand",
+          "West Bus Stand",
+          "Auto Stand"
+        ],
+        "hindi_aliases": [
+          "बस स्टॉप",
+          "स्टैंड"
+        ],
+        "category": "transit",
+        "node_id": "N-002",
+        "description": "Main village entrance bus pickup point (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "landmark"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82818,
+          20.29138
+        ]
+      },
+      "properties": {
+        "id": "L-007",
+        "village_id": "V-001",
+        "name": "Post Office Junction",
+        "local_aliases": [
+          "Dakghar Chowk",
+          "Post Office Corner"
+        ],
+        "hindi_aliases": [
+          "डाकघर चौराहा",
+          "डाकघर"
+        ],
+        "category": "civic",
+        "node_id": "N-023",
+        "description": "Southern intersection near the branch post office (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "landmark"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82292,
+          20.29112
+        ]
+      },
+      "properties": {
+        "id": "L-008",
+        "village_id": "V-001",
+        "name": "Rice Mill",
+        "local_aliases": [
+          "Chawal Mill",
+          "Paddy Mill"
+        ],
+        "hindi_aliases": [
+          "चावल मिल",
+          "धान मिल"
+        ],
+        "category": "agriculture",
+        "node_id": "N-020",
+        "description": "Small local paddy processing unit (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "landmark"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82468,
+          20.29838
+        ]
+      },
+      "properties": {
+        "id": "L-009",
+        "village_id": "V-001",
+        "name": "Community Well",
+        "local_aliases": [
+          "Kuwa",
+          "Old Well"
+        ],
+        "hindi_aliases": [
+          "कुआँ",
+          "समुदायिक कुआँ"
+        ],
+        "category": "water_source",
+        "node_id": "N-016",
+        "description": "Shared well serving Residential Cluster North (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "landmark"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82228,
+          20.29318
+        ]
+      },
+      "properties": {
+        "id": "L-010",
+        "village_id": "V-001",
+        "name": "Main Market Junction",
+        "local_aliases": [
+          "Haat Bazaar",
+          "Bazaar Chowk"
+        ],
+        "hindi_aliases": [
+          "बाज़ार चौराहा",
+          "हाट बाज़ार"
+        ],
+        "category": "market",
+        "node_id": "N-003",
+        "description": "Weekly market entrance crossing (synthetic).",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "landmark"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8296,
+          20.2952
+        ]
+      },
+      "properties": {
+        "id": "H-001",
+        "village_id": "V-001",
+        "name": "Household Access A",
+        "node_id": "N-014",
+        "cluster": "Cluster North-East Canal",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "residential_access"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8226,
+          20.2974
+        ]
+      },
+      "properties": {
+        "id": "H-002",
+        "village_id": "V-001",
+        "name": "Household Access B",
+        "node_id": "N-015",
+        "cluster": "Residential Cluster North",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "residential_access"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8246,
+          20.2983
+        ]
+      },
+      "properties": {
+        "id": "H-003",
+        "village_id": "V-001",
+        "name": "Household Access C",
+        "node_id": "N-016",
+        "cluster": "Residential Cluster North",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "residential_access"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8269,
+          20.298
+        ]
+      },
+      "properties": {
+        "id": "H-004",
+        "village_id": "V-001",
+        "name": "Household Access D",
+        "node_id": "N-017",
+        "cluster": "Residential Cluster North",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "residential_access"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8285,
+          20.2974
+        ]
+      },
+      "properties": {
+        "id": "H-005",
+        "village_id": "V-001",
+        "name": "Household Access E",
+        "node_id": "N-018",
+        "cluster": "Residential Cluster North",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "residential_access"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8273,
+          20.2894
+        ]
+      },
+      "properties": {
+        "id": "H-006",
+        "village_id": "V-001",
+        "name": "Household Access F",
+        "node_id": "N-028",
+        "cluster": "Cluster South-East",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "residential_access"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8241,
+          20.2893
+        ]
+      },
+      "properties": {
+        "id": "H-007",
+        "village_id": "V-001",
+        "name": "Household Access G",
+        "node_id": "N-026",
+        "cluster": "Cluster South-West",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "residential_access"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8253,
+          20.2882
+        ]
+      },
+      "properties": {
+        "id": "H-008",
+        "village_id": "V-001",
+        "name": "Household Access H",
+        "node_id": "N-027",
+        "cluster": "Cluster South Dead-End",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "residential_access"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8321,
+          20.2943
+        ]
+      },
+      "properties": {
+        "id": "H-009",
+        "village_id": "V-001",
+        "name": "Household Access I",
+        "node_id": "N-029",
+        "cluster": "Residential Cluster East",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "residential_access"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8324,
+          20.2913
+        ]
+      },
+      "properties": {
+        "id": "H-010",
+        "village_id": "V-001",
+        "name": "Household Access J",
+        "node_id": "N-031",
+        "cluster": "Residential Cluster East",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "residential_access"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8309,
+          20.2915
+        ]
+      },
+      "properties": {
+        "id": "H-011",
+        "village_id": "V-001",
+        "name": "Household Access K",
+        "node_id": "N-032",
+        "cluster": "Residential Cluster East",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "residential_access"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8195,
+          20.2944
+        ]
+      },
+      "properties": {
+        "id": "H-012",
+        "village_id": "V-001",
+        "name": "Household Access L",
+        "node_id": "N-033",
+        "cluster": "Cluster West Outskirts",
+        "source": "synthetic",
+        "verification_status": "unverified",
+        "feature_type": "residential_access"
+      }
+    }
+  ]
+}
