@@ -1,0 +1,75 @@
+{
+  "notice": "SYNTHETIC EXAMPLE PAYLOADS — NO PRIVATE CITIZEN DATA OR SECRETS",
+  "image_analysis_request": {
+    "report_id": "demo-rpt-001",
+    "image_path": "datasets/ai/images/waterlogging_sample_01.jpg",
+    "image_url": null,
+    "captured_at": "2026-12-30T14:00:00Z",
+    "location": null,
+    "source_type": "community_reported"
+  },
+  "speech_transcription_request": {
+    "report_id": "demo-rpt-001",
+    "audio_path": "datasets/ai/audio/report_hi_01.wav",
+    "audio_url": null,
+    "language_hint": "hi",
+    "recorded_at": "2026-12-30T14:02:00Z",
+    "source_type": "community_reported"
+  },
+  "report_extraction_request": {
+    "report_id": "demo-rpt-001",
+    "text": "स्कूल के पास पानी भरा है और बाइक निकलने में दिक्कत हो रही है।",
+    "language": "hi",
+    "reported_at": "2026-12-30T14:02:00Z",
+    "location": null,
+    "source_type": "community_reported"
+  },
+  "evidence_assessment_request": {
+    "road_segment_id": "hyp-seg-school-01",
+    "reference_time": "2026-12-30T14:30:00Z",
+    "items": [
+      {
+        "evidence_id": "demo-ev-citizen",
+        "report_id": "demo-rpt-001",
+        "source_type": "community_reported",
+        "observed_at": "2026-12-30T14:00:00Z",
+        "condition_labels": ["waterlogging"],
+        "severity": "moderate"
+      },
+      {
+        "evidence_id": "demo-ev-ai-vision",
+        "report_id": "demo-rpt-001",
+        "source_type": "ai_inferred",
+        "observed_at": "2026-12-30T14:05:00Z",
+        "condition_labels": ["waterlogging"],
+        "severity": "moderate",
+        "confidence": 0.84
+      }
+    ]
+  },
+  "vehicle_passability_request": {
+    "road_segment_id": "hyp-seg-school-01",
+    "vehicle_type": "ambulance",
+    "observed_conditions": ["waterlogging"],
+    "severity": "moderate",
+    "road_surface": "paved",
+    "road_width_meters": 3.4,
+    "water_depth_cm": null,
+    "evidence_freshness": "fresh",
+    "evidence_confidence": 0.84,
+    "evidence_sources": ["community_reported", "ai_inferred"],
+    "has_field_verification": false,
+    "has_conflicting_evidence": false
+  },
+  "expected_member_4_routing_export": {
+    "segment_id": "hyp-seg-school-01",
+    "vehicle_type": "ambulance",
+    "passability": "restricted",
+    "suitability": "caution",
+    "status": "success",
+    "evidence_quality": "moderate",
+    "freshness_status": "fresh",
+    "has_conflict": false,
+    "requires_human_review": true
+  }
+}

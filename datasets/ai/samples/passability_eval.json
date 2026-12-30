@@ -1,0 +1,97 @@
+[
+  {
+    "id": "pass-01",
+    "description": "Hypothetical verified normal paved road wide enough for ambulance",
+    "road_segment_id": "hyp-seg-01",
+    "vehicle_type": "ambulance",
+    "observed_conditions": ["normal"],
+    "severity": "none",
+    "road_surface": "paved",
+    "road_width_meters": 4.2,
+    "evidence_freshness": "fresh",
+    "evidence_confidence": 0.92,
+    "has_field_verification": true,
+    "has_conflicting_evidence": false,
+    "expected_passability": "suitable"
+  },
+  {
+    "id": "pass-02",
+    "description": "Hypothetical waterlogged road exceeding car threshold",
+    "road_segment_id": "hyp-seg-02",
+    "vehicle_type": "car",
+    "observed_conditions": ["waterlogging"],
+    "severity": "high",
+    "road_width_meters": 4.0,
+    "water_depth_cm": 35.0,
+    "evidence_freshness": "fresh",
+    "expected_passability": "unsuitable"
+  },
+  {
+    "id": "pass-03",
+    "description": "Hypothetical waterlogged road with unknown depth for ambulance",
+    "road_segment_id": "hyp-seg-03",
+    "vehicle_type": "ambulance",
+    "observed_conditions": ["waterlogging"],
+    "severity": "moderate",
+    "road_width_meters": 4.0,
+    "evidence_freshness": "fresh",
+    "expected_passability": "restricted"
+  },
+  {
+    "id": "pass-04",
+    "description": "Hypothetical obstructed road",
+    "road_segment_id": "hyp-seg-04",
+    "vehicle_type": "ambulance",
+    "observed_conditions": ["obstruction"],
+    "severity": "high",
+    "has_obstruction": true,
+    "road_width_meters": 4.5,
+    "expected_passability": "unsuitable"
+  },
+  {
+    "id": "pass-05",
+    "description": "Hypothetical normal road with missing width for ambulance (must NOT be suitable)",
+    "road_segment_id": "hyp-seg-05",
+    "vehicle_type": "ambulance",
+    "observed_conditions": ["normal"],
+    "road_width_meters": null,
+    "evidence_freshness": "fresh",
+    "evidence_confidence": 0.95,
+    "has_field_verification": true,
+    "expected_passability": "unknown"
+  },
+  {
+    "id": "pass-06",
+    "description": "Hypothetical normal road with stale evidence (must NOT be suitable)",
+    "road_segment_id": "hyp-seg-06",
+    "vehicle_type": "car",
+    "observed_conditions": ["normal"],
+    "road_width_meters": 4.0,
+    "evidence_freshness": "stale",
+    "has_field_verification": true,
+    "expected_passability": "unknown"
+  },
+  {
+    "id": "pass-07",
+    "description": "Hypothetical normal road with conflicting evidence (must NOT be suitable)",
+    "road_segment_id": "hyp-seg-07",
+    "vehicle_type": "car",
+    "observed_conditions": ["normal"],
+    "road_width_meters": 4.0,
+    "evidence_freshness": "fresh",
+    "evidence_confidence": 0.9,
+    "has_conflicting_evidence": true,
+    "expected_passability": "unknown"
+  },
+  {
+    "id": "pass-08",
+    "description": "Hypothetical muddy road for tractor (lower mud sensitivity than bike)",
+    "road_segment_id": "hyp-seg-08",
+    "vehicle_type": "tractor",
+    "observed_conditions": ["mud"],
+    "severity": "high",
+    "road_width_meters": 4.0,
+    "evidence_freshness": "fresh",
+    "expected_passability": "restricted"
+  }
+]
