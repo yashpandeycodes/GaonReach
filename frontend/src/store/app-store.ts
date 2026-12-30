@@ -31,7 +31,7 @@ export const useAppStore = create<AppState>((set) => ({
   sidebarCollapsed: false,
   mobileMenuOpen: false,
   activeRole: "emergency",
-  activeVillageName: "Rampur Pilot Cluster",
+  activeVillageName: "Anandapur Demo Village",
   notifications: [],
 
   toggleSidebar: () =>

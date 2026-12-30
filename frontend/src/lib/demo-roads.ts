@@ -1,3 +1,5 @@
+import { CANONICAL_V001_VILLAGE } from "@/lib/canonical-village";
+
 /**
  * Illustrative DEMO road-network datasets for Milestone 3 (Village Road Intelligence).
  * All coordinates, inspections, and accessibility statuses are synthetic demo data
@@ -83,6 +85,7 @@ export const ROAD_CONDITION_META: Record<
 };
 
 export const DEMO_VILLAGES: DemoVillageDataset[] = [
+  CANONICAL_V001_VILLAGE,
   {
     id: "rampur-demo",
     name: "Rampur Pilot Cluster",
