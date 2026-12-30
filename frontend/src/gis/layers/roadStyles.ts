@@ -49,6 +49,7 @@ export function buildRoadLayerSpecs(theme: MapTheme): LineLayerSpecification[] {
       id: LAYER_IDS.roadsBase,
       type: "line",
       source: SOURCE_IDS.roads,
+      filter: ["!=", ["get", "road_type"], "agricultural_road"],
       layout: { "line-join": "round", "line-cap": "round" },
       paint: {
         "line-color": [
@@ -58,8 +59,6 @@ export function buildRoadLayerSpecs(theme: MapTheme): LineLayerSpecification[] {
           isDark ? MAP_COLORS.mainRoadDark : MAP_COLORS.mainRoad,
           "bridge",
           isDark ? "#CBD5E1" : "#334155",
-          "agricultural_road",
-          MAP_COLORS.agriculturalRoad,
           "residential_lane",
           MAP_COLORS.residentialLane,
           isDark ? MAP_COLORS.secondaryRoadDark : MAP_COLORS.secondaryRoad,
@@ -93,13 +92,26 @@ export function buildRoadLayerSpecs(theme: MapTheme): LineLayerSpecification[] {
             4.8,
           ],
         ],
-        "line-dasharray": [
-          "match",
-          ["get", "road_type"],
-          "agricultural_road",
-          ["literal", [2.5, 1.5]],
-          ["literal", [1, 0]],
+      },
+    },
+    {
+      id: LAYER_IDS.roadsAgricultural,
+      type: "line",
+      source: SOURCE_IDS.roads,
+      filter: ["==", ["get", "road_type"], "agricultural_road"],
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: {
+        "line-color": MAP_COLORS.agriculturalRoad,
+        "line-width": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          13,
+          2.1,
+          17,
+          4.8,
         ],
+        "line-dasharray": [2.5, 1.5],
       },
     },
     {

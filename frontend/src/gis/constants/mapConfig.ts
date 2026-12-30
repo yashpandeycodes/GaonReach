@@ -73,7 +73,6 @@ export function createOfflineBaseStyle(theme: MapTheme): StyleSpecification {
   return {
     version: 8,
     name: isDark ? "GaonReach Offline Dark" : "GaonReach Offline Light",
-    glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
     sources: {},
     layers: [
       {

@@ -12,6 +12,7 @@ export const SOURCE_IDS = {
 export const LAYER_IDS = {
   roadsCasing: "gaonreach-roads-casing",
   roadsBase: "gaonreach-roads-base",
+  roadsAgricultural: "gaonreach-roads-agricultural",
   roadsCondition: "gaonreach-roads-condition",
   roadsCritical: "gaonreach-roads-critical",
   roadsWaterlogging: "gaonreach-roads-waterlogging",

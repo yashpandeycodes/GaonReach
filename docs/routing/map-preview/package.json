@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --port 5178",
     "typecheck": "tsc --noEmit",
+    "validate:styles": "node validate-styles.mjs",
     "build": "vite build"
   },
   "dependencies": {

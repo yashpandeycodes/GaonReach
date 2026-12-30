@@ -104,7 +104,7 @@ export function VillageMap({
     ]);
   }, [validNetwork, network]);
 
-  const { map, isLoaded, isOfflineFallback, error, styleRevision, resetView } =
+  const { map, isLoaded, isOfflineFallback, error, warning, styleRevision, resetView, retryInit } =
     useVillageMap({
       containerRef,
       bounds,
@@ -296,7 +296,12 @@ export function VillageMap({
       <div ref={containerRef} className={styles.canvas} />
 
       {!isLoaded && !error ? <MapLoadingState /> : null}
-      {error ? <MapErrorState message={error} onRetry={resetView} /> : null}
+      {error ? <MapErrorState message={error} onRetry={retryInit} /> : null}
+      {warning && !error ? (
+        <div className={styles.statusToast} style={{ position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", zIndex: 13 }} role="status">
+          Map warning: {warning}
+        </div>
+      ) : null}
 
       <div className={styles.syntheticBadge}>
         SYNTHETIC DEMO DATA • {network.village.name} ({villageId})
