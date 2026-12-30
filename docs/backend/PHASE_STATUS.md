@@ -154,28 +154,71 @@
 ---
 
 ## Phase 2C — Database ORM Models and Spatial Schema Design
-- **Status:** Pending
-- **Objective:** Design and implement SQLAlchemy 2.x + GeoAlchemy2 ORM models aligned with Phase 0B contracts and GIS mappings.
-- **Deliverables:** `backend/app/models/` ORM models and unit/integration model tests.
-- **Files created:** None yet.
-- **Files modified:** None yet.
-- **Validation performed:** None yet.
-- **Outstanding issues:** None yet.
-- **External dependencies:** Phase 2B database engine and Member 4 schema mapping confirmation.
-- **Completion criteria:** Models align with contracts and PostGIS `EPSG:4326` conventions.
+- **Status:** Completed (Offline Schema & PostgreSQL DDL Validation; No Live Database Changes)
+- **Objective:** Design and implement typed SQLAlchemy 2.x + GeoAlchemy2 ORM models, deterministic naming conventions, village-scoped composite foreign keys, check constraints, spatial GiST indexes, offline DDL compilation tests, and schema/integration audit documentation without modifying the live Supabase database or running migrations.
+- **Deliverables:**
+  - `backend/app/database/base.py` (`Base`, `NAMING_CONVENTION`)
+  - `backend/app/models/{__init__,enums,mixins,profile,village,road_node,road_segment,facility,landmark,residential_access,road_observation,report,report_media,ai_analysis,verification,route_history,simulation_history}.py`
+  - `backend/tests/integration/{test_orm_metadata,test_orm_relationships,test_orm_constraints,test_spatial_schema,test_orm_contract_compatibility,test_orm_pre_migration_audit}.py`
+  - `docs/backend/{DATABASE_SCHEMA,ORM_INTEGRATION_AUDIT}.md`
+- **ORM Schema Counts (Verified Offline on `Base.metadata`):**
+  - **ORM Tables:** `14` (`profiles`, `villages`, `road_nodes`, `road_segments`, `facilities`, `landmarks`, `residential_access_points`, `road_observations`, `reports`, `report_media`, `ai_analyses`, `verifications`, `route_history`, `simulation_history`)
+  - **Spatial Columns (`SRID 4326`):** `7` (`villages.center_geom`, `road_nodes.geom`, `road_segments.geom`, `facilities.geom`, `landmarks.geom`, `residential_access_points.geom`, `reports.gps_geom`)
+  - **Indexes:** `32` (`7` GiST spatial indexes + `25` B-tree indexes)
+  - **Foreign Key Constraints:** `33` (including `15` composite same-village and report-media FKs; all `15` composite FKs use `ON DELETE RESTRICT`)
+  - **Unique Constraints:** `13`
+  - **Check Constraints:** `55`
+- **Validation performed:**
+  - Pre-migration audit confirmed every FK target matches a PostgreSQL-compatible PK/unique key, fixed 6 composite `SET NULL` FKs onto non-nullable `village_id` -> `RESTRICT`, confirmed acyclic 14-table creation order, and verified `profiles.id` requires explicit Supabase Auth UUIDs.
+  - Database scenario storage conflict resolved cleanly: `SimulationScenarioType` and `ck_simulation_history_valid_scenario_type` updated to store all `10` distinct values (Phase 0B `4`-value HTTP contract subset + Member 4 `9`-value runtime subset) without lossy collapsing and without altering read-only Phase 0B contracts.
+  - Offline SQLAlchemy `configure_mappers()` and PostgreSQL DDL compilation (`CreateTable`, `CreateIndex`) passed with zero SQLAlchemy warnings.
+  - Offline regression suite (`.\backend\.venv\Scripts\python.exe -m pytest backend\tests\integration -v`) passed (`61 passed, 1 skipped`, `GAONREACH_RUN_LIVE_DB_TESTS` unset, `1` existing `StarletteDeprecationWarning`). *(Prior manual `GAONREACH_RUN_LIVE_DB_TESTS=1` run by user before the enum fix also passed all `62` tests including read-only PostgreSQL/PostGIS verification.)*
+  - Live database schema untouched (zero `CREATE TABLE`, `ALTER TABLE`, `create_all`, migrations, or data writes executed; Phase 2C scope is offline ORM design + validation only).
+- **Remaining database & integration decisions:**
+  - Confirm `search_path` (`public, extensions`) handling in Phase 2D Alembic `env.py`, cross-schema FK (`profiles.id -> auth.users.id`), and RLS policies.
+  - Reconcile pending public API confirmations: Member 1 (`UserRole`, `VEHICLE_CATEGORIES`, `detail || message`), Member 4 (`same_location` routing outcome, `waterlogging` vs. `localized_waterlogging`, final runtime scenario values, future public HTTP scenario expansion, Phase 7 `suitability -> passability` adapter), and Member 3 AI schemas.
+  - Git history note: shared ancestry (`d628d91`) confirmed for `origin/feature/gis-routing` (`a44373f`) and `origin/member1/frontend` (`e66bbe6`).
+- **External dependencies:** Phase 2D (Alembic migrations & DB access policies) requires `MIGRATION_DATABASE_URL` configured locally and Alembic installation; Phase 2E (GIS dataset importing) & Phase 7 (runtime routing integration) will wire `app.routing` adapters and seed scripts without claiming premature runtime compatibility.
+- **Completion criteria:** Met — offline ORM metadata, relationships, constraints, spatial indexes, contract compatibility, PostgreSQL DDL compilation, manual 62-test live-read-only run, and security/ownership checks pass.
 
 ---
 
-## Phase 2D — Alembic Migrations and Pilot Village Seed
+## Phase 2D — Alembic Migrations and Database Access Policies
 - **Status:** Pending
-- **Objective:** Configure Alembic in `backend/migrations/`, generate initial schema migration, and seed synthetic pilot village (`datasets/gis/`) via `database/seed/`.
-- **Deliverables:** `backend/migrations/` initial revision, `database/seed/` importer using `app.routing.dataset_loader`.
+- **Objective:** Configure Alembic in `backend/migrations/`, generate initial schema migration (with `SET LOCAL search_path TO public, extensions;`, `profiles.id -> auth.users(id)` FK, and excluded extension/auth schemas), and establish RLS database access policies.
+- **Deliverables:** `backend/migrations/` initial revision and reviewed SQL migration/RLS policies.
 - **Files created:** None yet.
 - **Files modified:** None yet.
 - **Validation performed:** None yet.
 - **Outstanding issues:** None yet.
-- **External dependencies:** `MIGRATION_DATABASE_URL` configured locally and Member 4 `dataset_loader` merged/available.
-- **Completion criteria:** Migrations apply cleanly and synthetic pilot village seeds without losing `is_synthetic`/`source` metadata.
+- **External dependencies:** `MIGRATION_DATABASE_URL` configured locally and Alembic installed.
+- **Completion criteria:** Migrations apply cleanly in an isolated transaction without modifying `extensions` or creating duplicate migration histories.
+
+---
+
+## Phase 2E — GIS Dataset Importing
+- **Status:** Pending
+- **Objective:** Implement idempotent dataset seeding under `database/seed/` using Member 4's `app.routing.dataset_loader` to load pilot village GIS entities (`V-001`) into PostGIS.
+- **Deliverables:** Seed scripts under `database/seed/` preserving `is_synthetic`, `provenance`, `verification_status`, and nullable widths (`NULL` never coerced to `0`).
+- **Files created:** None yet.
+- **Files modified:** None yet.
+- **Validation performed:** None yet.
+- **Outstanding issues:** None yet.
+- **External dependencies:** Phase 2D migrated tables and Member 4 `dataset_loader` available on merged branch (`d628d91` ancestry verified).
+- **Completion criteria:** Synthetic pilot village seeds cleanly without losing provenance or violating composite village FKs.
+
+---
+
+## Phase 2F — Database Integration Testing
+- **Status:** Pending
+- **Objective:** Verify repository CRUD, spatial PostGIS distance/containment queries, transaction rollback, and RLS isolation tests against migrated schema.
+- **Deliverables:** Database integration tests under `backend/tests/integration/`.
+- **Files created:** None yet.
+- **Files modified:** None yet.
+- **Validation performed:** None yet.
+- **Outstanding issues:** None yet.
+- **External dependencies:** Phases 2D and 2E completed.
+- **Completion criteria:** Live/containerized DB integration tests pass cleanly without leaking credentials or mutating seed provenance.
 
 ---
 
@@ -233,7 +276,7 @@
 
 ## Phase 7 — Routing and Simulation Integration
 - **Status:** Pending
-- **Objective:** Wire Member 4's `backend/app/routing/` engine into FastAPI services and endpoints for route calculation, monsoon simulation, handover points, and bottlenecks.
+- **Objective:** Wire Member 4's `backend/app/routing/` engine into FastAPI services and endpoints (with runtime adapters: canonical `suitability -> passability`, outcome mapping `no_supported_route -> no_feasible_route`/`insufficient_evidence`, `same_location` handling, and simulation scenario normalization).
 - **Deliverables:** Routing/simulation services, exception-to-HTTP mapping, endpoints, simulation-isolation tests.
 - **Files created:** None yet.
 - **Files modified:** None yet.
