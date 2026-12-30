@@ -9,25 +9,15 @@ import { BrandLoader } from "@/components/layout/brand-loader";
 import { ToastViewport } from "@/components/ui/toast-viewport";
 import { cn } from "@/lib/utils";
 
-const SPLASH_KEY = "gaonreach_splash_shown_v1";
-
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const sidebarCollapsed = useAppStore((state) => state.sidebarCollapsed);
-  const [showSplash, setShowSplash] = React.useState(false);
+  // Show the animated brand loader for 2s on every full page load / reload.
+  const [showSplash, setShowSplash] = React.useState(true);
 
   React.useEffect(() => {
-    try {
-      if (!window.sessionStorage.getItem(SPLASH_KEY)) {
-        window.sessionStorage.setItem(SPLASH_KEY, "1");
-        setShowSplash(true);
-        const timer = window.setTimeout(() => setShowSplash(false), 2000);
-        return () => window.clearTimeout(timer);
-      }
-    } catch {
-      // sessionStorage unavailable; skip splash safely
-    }
-    return undefined;
+    const timer = window.setTimeout(() => setShowSplash(false), 2000);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const isStandaloneRoute =
