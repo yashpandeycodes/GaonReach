@@ -23,7 +23,7 @@ export type FloodRiskLevel = "low" | "moderate" | "high" | "severe";
 export interface RainfallPreset {
   id: RainfallPresetId;
   label: string;
-  rainfallMmHr: number;
+  severity: number; // Synthetic severity index (0-100)
   description: string;
 }
 
@@ -31,32 +31,32 @@ export const RAINFALL_PRESETS: RainfallPreset[] = [
   {
     id: "dry",
     label: "Baseline",
-    rainfallMmHr: 0,
-    description: "No simulated rainfall (matches baseline demo data).",
+    severity: 0,
+    description: "No simulated monsoon stress (baseline demo data).",
   },
   {
     id: "light",
     label: "Light",
-    rainfallMmHr: 15,
-    description: "Light drizzle causing mild softening on unpaved tracks.",
+    severity: 20,
+    description: "Light synthetic stress causing mild softening on unpaved tracks.",
   },
   {
     id: "moderate",
     label: "Moderate",
-    rainfallMmHr: 40,
-    description: "Steady rain impacting gravel, mud, and low-lying crossings.",
+    severity: 45,
+    description: "Moderate synthetic stress impacting gravel, mud, and low-lying crossings.",
   },
   {
     id: "heavy",
     label: "Heavy",
-    rainfallMmHr: 75,
-    description: "Heavy monsoon downpour causing widespread waterlogging risk.",
+    severity: 70,
+    description: "Heavy synthetic stress causing widespread waterlogging risk.",
   },
   {
     id: "extreme",
     label: "Extreme",
-    rainfallMmHr: 110,
-    description: "Severe cloudburst scenario restricting vulnerable corridors.",
+    severity: 95,
+    description: "Extreme synthetic stress restricting vulnerable corridors.",
   },
 ];
 
@@ -135,53 +135,54 @@ function degradeVehicleAccess(
 
 function buildRiskReason(
   road: RoadSegment,
-  rainfallMmHr: number,
+  severity: number,
   simulatedStatus: AccessibilityStatus,
   baselineStatus: AccessibilityStatus,
 ): string {
-  if (rainfallMmHr <= 0) {
-    return "Baseline demo condition with no simulated rainfall applied.";
+  if (severity <= 0) {
+    return "Baseline demo condition with no simulated monsoon severity applied.";
   }
   const surface = road.surfaceType;
   if (simulatedStatus === "inaccessible" && baselineStatus !== "inaccessible") {
-    return `Simulated ${rainfallMmHr} mm/hr rainfall pushes ${surface.toLowerCase()} corridor past safe passability threshold.`;
+    return `Synthetic severity ${severity}/100 pushes ${surface.toLowerCase()} corridor past safe passability threshold.`;
   }
   if (simulatedStatus === "inaccessible") {
-    return `Already critical at baseline; simulated ${rainfallMmHr} mm/hr rain compounds waterlogging/damage risk.`;
+    return `Already critical at baseline; synthetic severity ${severity}/100 compounds waterlogging/damage risk.`;
   }
   if (simulatedStatus === "partial" && baselineStatus === "accessible") {
-    return `Elevated ${rainfallMmHr} mm/hr rainfall introduces surface caution on ${surface.toLowerCase()}.`;
+    return `Elevated synthetic severity (${severity}/100) introduces surface caution on ${surface.toLowerCase()}.`;
   }
   if (simulatedStatus === "partial") {
-    return `Remains partially passable with caution under ${rainfallMmHr} mm/hr rainfall.`;
+    return `Remains partially passable with caution at synthetic severity ${severity}/100.`;
   }
-  return `Durable ${surface.toLowerCase()} corridor maintains simulated passability at ${rainfallMmHr} mm/hr.`;
+  return `Durable ${surface.toLowerCase()} corridor maintains simulated passability at severity ${severity}/100.`;
 }
 
 export function simulateRoad(
   road: RoadSegment,
-  rainfallMmHr: number,
+  severity: number,
 ): SimulatedRoadResult {
   const baselineStatus = getBaselineStatus(road);
-  const clampedRain = Math.max(0, Math.min(120, rainfallMmHr));
-  const rainFactor = clampedRain / 110; // normalized ~0..1.09
+  // Genuine synthetic severity scale (0-100)
+  const clampedSeverity = Math.max(0, Math.min(100, severity));
+  const severityFactor = clampedSeverity / 100;
   const surfaceSensitivity = getSurfaceSensitivity(road.surfaceType);
   const baseRisk = getConditionBaseRisk(road.condition);
 
   const rawScore =
-    clampedRain === 0
+    clampedSeverity === 0
       ? baseRisk
-      : baseRisk + rainFactor * surfaceSensitivity * 68;
+      : baseRisk + severityFactor * surfaceSensitivity * (100 - baseRisk);
   const riskScore = Math.round(Math.max(0, Math.min(100, rawScore)));
 
   let simulatedStatus: AccessibilityStatus = baselineStatus;
-  if (clampedRain > 0) {
+  if (clampedSeverity > 0) {
     if (riskScore >= 72) simulatedStatus = "inaccessible";
     else if (riskScore >= 38) simulatedStatus = "partial";
     else simulatedStatus = "accessible";
   }
 
-  // Ensure rainfall never improves a road above baseline
+  // Ensure higher severity never improves a road above baseline
   const rank: Record<AccessibilityStatus, number> = {
     accessible: 0,
     partial: 1,
@@ -202,7 +203,7 @@ export function simulateRoad(
 
   const degradationSteps = rank[simulatedStatus] - rank[baselineStatus];
   const heavyDegrade =
-    clampedRain >= 75 && surfaceSensitivity >= 0.55 ? 1 : 0;
+    clampedSeverity >= 70 && surfaceSensitivity >= 0.55 ? 1 : 0;
 
   const simulatedVehicles: RoadVehicleAccess = {
     twoWheeler: degradeVehicleAccess(
@@ -219,7 +220,7 @@ export function simulateRoad(
     ),
     truck: degradeVehicleAccess(
       road.vehicleAccess.truck,
-      simulatedStatus === "inaccessible" ? 2 : degradationSteps + (clampedRain >= 40 ? 1 : 0),
+      simulatedStatus === "inaccessible" ? 2 : degradationSteps + (clampedSeverity >= 45 ? 1 : 0),
     ),
   };
 
@@ -232,16 +233,16 @@ export function simulateRoad(
       baselineStatus !== "inaccessible" && simulatedStatus === "inaccessible",
     floodRisk,
     riskScore,
-    riskReason: buildRiskReason(road, clampedRain, simulatedStatus, baselineStatus),
+    riskReason: buildRiskReason(road, clampedSeverity, simulatedStatus, baselineStatus),
     simulatedVehicles,
   };
 }
 
 export function runVillageSimulation(
   village: DemoVillageDataset,
-  rainfallMmHr: number,
+  severity: number,
 ): SimulatedRoadResult[] {
-  return village.roads.map((road) => simulateRoad(road, rainfallMmHr));
+  return village.roads.map((road) => simulateRoad(road, severity));
 }
 
 export function summarizeSimulation(results: SimulatedRoadResult[]) {
@@ -320,12 +321,12 @@ export function findAtRiskLandmarks(
 
 export function buildScenarioComparison(village: DemoVillageDataset) {
   return RAINFALL_PRESETS.map((preset) => {
-    const res = runVillageSimulation(village, preset.rainfallMmHr);
+    const res = runVillageSimulation(village, preset.severity);
     const sum = summarizeSimulation(res);
     return {
       presetId: preset.id,
       scenario: preset.label,
-      rainfallMmHr: preset.rainfallMmHr,
+      severity: preset.severity,
       accessible: sum.simulated.accessible,
       partial: sum.simulated.partial,
       inaccessible: sum.simulated.inaccessible,
@@ -334,10 +335,10 @@ export function buildScenarioComparison(village: DemoVillageDataset) {
   });
 }
 
-export function getRainfallLabel(rainfallMmHr: number): string {
-  if (rainfallMmHr <= 0) return "Baseline (Dry)";
-  if (rainfallMmHr < 25) return "Light Rainfall";
-  if (rainfallMmHr < 60) return "Moderate Rainfall";
-  if (rainfallMmHr < 95) return "Heavy Monsoon";
-  return "Extreme Cloudburst";
+export function getRainfallLabel(severity: number): string {
+  if (severity <= 0) return "Baseline (Dry)";
+  if (severity < 30) return "Light Severity";
+  if (severity < 60) return "Moderate Severity";
+  if (severity < 85) return "Heavy Severity";
+  return "Extreme Severity";
 }

@@ -11,11 +11,22 @@ import { cn } from "@/lib/utils";
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const sidebarCollapsed = useAppStore((state) => state.sidebarCollapsed);
+  const isStandaloneRoute =
+    pathname === "/" || pathname === "/login" || pathname === "/signup";
   const isWideMapRoute =
     pathname === "/emergency" ||
     pathname.startsWith("/emergency/") ||
     pathname === "/monsoon" ||
     pathname.startsWith("/monsoon/");
+
+  if (isStandaloneRoute) {
+    return (
+      <>
+        {children}
+        <ToastViewport />
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[var(--gr-bg)] text-[var(--gr-text-primary)]">

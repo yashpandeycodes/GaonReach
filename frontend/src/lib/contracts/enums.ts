@@ -108,8 +108,9 @@ export type VehicleMappingResult =
   | { resolved: false; frontendValue: FrontendVehicleKey; reason: string };
 
 /**
- * Intentionally does NOT map frontend `"truck"` ("Heavy / Relief Vehicle")
- * to canonical `"fire_truck"`. Pending Member 2 / Member 4 clarification.
+ * Maps frontend vehicle keys to canonical backend `VehicleCategory` values
+ * (`vehicle_profiles.json` & `ENUMS.md`):
+ *   two-wheeler <-> two_wheeler | car <-> car | ambulance <-> ambulance | truck <-> fire_truck
  */
 export function toCanonicalVehicle(
   vehicle: FrontendVehicleKey,
@@ -117,22 +118,16 @@ export function toCanonicalVehicle(
   if (vehicle === "two-wheeler") return { resolved: true, value: "two_wheeler" };
   if (vehicle === "car") return { resolved: true, value: "car" };
   if (vehicle === "ambulance") return { resolved: true, value: "ambulance" };
-  return {
-    resolved: false,
-    frontendValue: vehicle,
-    reason:
-      'Frontend "truck" (Heavy / Relief Vehicle) has no canonical backend enum. Do not silently map to "fire_truck" pending Member 2 and Member 4 confirmation.',
-  };
+  return { resolved: true, value: "fire_truck" };
 }
 
 export function fromCanonicalVehicle(
   vehicle: CanonicalVehicleCategory,
-): FrontendVehicleKey | null {
+): FrontendVehicleKey {
   if (vehicle === "two_wheeler") return "two-wheeler";
   if (vehicle === "car") return "car";
   if (vehicle === "ambulance") return "ambulance";
-  // "fire_truck" intentionally remains unresolved until UI decision is made
-  return null;
+  return "truck";
 }
 
 // ── 3. Road Condition Mappers ────────────────────────────────────────────────

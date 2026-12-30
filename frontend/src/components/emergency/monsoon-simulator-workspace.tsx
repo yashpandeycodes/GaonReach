@@ -68,7 +68,7 @@ export function MonsoonSimulatorWorkspace() {
   const { notify } = useNotifications();
 
   const [villageId, setVillageId] = useState<string>(DEMO_VILLAGES[0].id);
-  const [rainfallMmHr, setRainfallMmHr] = useState<number>(75); // Default Heavy monsoon demo
+  const [severity, setSeverity] = useState<number>(70); // Default Heavy synthetic severity (0-100)
   const [selectedRoadId, setSelectedRoadId] = useState<string | null>(
     DEMO_VILLAGES[0].roads[0]?.id ?? null,
   );
@@ -79,8 +79,8 @@ export function MonsoonSimulatorWorkspace() {
   );
 
   const results = useMemo(
-    () => runVillageSimulation(village, rainfallMmHr),
-    [village, rainfallMmHr],
+    () => runVillageSimulation(village, severity),
+    [village, severity],
   );
 
   const summary = useMemo(() => summarizeSimulation(results), [results]);
@@ -108,17 +108,17 @@ export function MonsoonSimulatorWorkspace() {
 
   const handleRunSimulation = () => {
     notify({
-      title: `Simulated ${getRainfallLabel(rainfallMmHr)} (${rainfallMmHr} mm/hr)`,
+      title: `Simulated ${getRainfallLabel(severity)} (${severity}/100)`,
       message: `${summary.simulated.inaccessible} inaccessible, ${summary.newlyInaccessible.length} newly restricted in ${village.name} (demo model).`,
       variant: summary.newlyInaccessible.length > 0 ? "warning" : "success",
     });
   };
 
   const handleReset = () => {
-    setRainfallMmHr(0);
+    setSeverity(0);
     notify({
       title: "Simulation reset to baseline",
-      message: "Showing dry baseline demo conditions (0 mm/hr).",
+      message: "Showing dry baseline demo conditions (severity 0/100).",
       variant: "info",
     });
   };
@@ -160,25 +160,25 @@ export function MonsoonSimulatorWorkspace() {
               </select>
             </label>
 
-            {/* Rainfall slider */}
+            {/* Synthetic severity slider (0-100) */}
             <div className="space-y-2 lg:col-span-5">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--gr-navy-900)]">
                   <CloudRain className="h-3.5 w-3.5 text-[var(--gr-emerald-600)]" />
-                  Simulated Rainfall Intensity
+                  Synthetic Monsoon Severity
                 </span>
                 <span className="rounded-md bg-[var(--gr-surface-muted)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--gr-forest-800)]">
-                  {rainfallMmHr} mm/hr · {getRainfallLabel(rainfallMmHr)}
+                  {severity}/100 · {getRainfallLabel(severity)}
                 </span>
               </div>
               <input
                 type="range"
                 min={0}
-                max={120}
+                max={100}
                 step={5}
-                value={rainfallMmHr}
-                aria-label="Rainfall intensity in millimeters per hour"
-                onChange={(e) => setRainfallMmHr(Number(e.target.value))}
+                value={severity}
+                aria-label="Synthetic monsoon severity (0 to 100)"
+                onChange={(e) => setSeverity(Number(e.target.value))}
                 className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-[var(--gr-surface-muted)] accent-[var(--gr-emerald-600)]"
               />
             </div>
@@ -202,13 +202,13 @@ export function MonsoonSimulatorWorkspace() {
               Presets:
             </span>
             {RAINFALL_PRESETS.map((preset) => {
-              const active = rainfallMmHr === preset.rainfallMmHr;
+              const active = severity === preset.severity;
               return (
                 <button
                   key={preset.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setRainfallMmHr(preset.rainfallMmHr)}
+                  onClick={() => setSeverity(preset.severity)}
                   className={cn(
                     "rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer",
                     active
@@ -218,7 +218,7 @@ export function MonsoonSimulatorWorkspace() {
                 >
                   {preset.label}{" "}
                   <span className={cn("font-mono text-[10.5px]", active ? "text-emerald-200" : "text-[var(--gr-text-muted)]")}>
-                    {preset.rainfallMmHr}
+                    {preset.severity}
                   </span>
                 </button>
               );
@@ -313,7 +313,7 @@ export function MonsoonSimulatorWorkspace() {
             atRiskLandmarks={atRiskLandmarks}
             selectedRoadId={selectedRoadId}
             onSelectRoad={setSelectedRoadId}
-            rainfallMmHr={rainfallMmHr}
+            severity={severity}
           />
         </div>
 
@@ -465,7 +465,7 @@ export function MonsoonSimulatorWorkspace() {
               </p>
               {summary.newlyInaccessible.length === 0 ? (
                 <p className="rounded-lg border border-dashed border-[var(--gr-border-strong)] bg-[var(--gr-bg)]/50 px-3 py-2 text-xs text-[var(--gr-text-muted)]">
-                  No additional segments become inaccessible at {rainfallMmHr} mm/hr.
+                  No additional segments become inaccessible at severity {severity}/100.
                 </p>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
@@ -492,24 +492,44 @@ export function MonsoonSimulatorWorkspace() {
                   No landmarks flagged at this intensity.
                 </p>
               ) : (
-                <ul className="space-y-1.5">
-                  {atRiskLandmarks.map((entry) => (
-                    <li
-                      key={entry.landmark.id}
-                      className={cn(
-                        "flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs",
-                        entry.severity === "critical"
-                          ? "border-[var(--gr-danger-border)] bg-[var(--gr-danger-bg)]/60 text-[var(--gr-danger-fg)]"
-                          : "border-[var(--gr-warning-border)] bg-[var(--gr-warning-bg)]/60 text-[var(--gr-warning-fg)]",
-                      )}
-                    >
-                      <span className="font-semibold">{entry.landmark.name}</span>
-                      <span className="font-mono text-[10.5px]">
-                        {entry.affectedRoads.join(", ")}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="max-h-[220px] overflow-auto rounded-lg border border-[var(--gr-border)]">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead className="sticky top-0 z-10 bg-[var(--gr-surface-muted)]/95 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--gr-text-muted)] backdrop-blur-sm">
+                      <tr>
+                        <th className="px-3 py-2">Landmark</th>
+                        <th className="w-24 px-3 py-2">Risk</th>
+                        <th className="px-3 py-2 text-right">Affected Roads</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--gr-border)]/60">
+                      {atRiskLandmarks.map((entry) => (
+                        <tr
+                          key={entry.landmark.id}
+                          className="transition-colors hover:bg-[var(--gr-surface-hover)]"
+                        >
+                          <td className="px-3 py-2 font-medium text-[var(--gr-text-primary)]">
+                            {entry.landmark.name}
+                          </td>
+                          <td className="px-3 py-2">
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize",
+                                entry.severity === "critical"
+                                  ? "border-[var(--gr-danger-border)] bg-[var(--gr-danger-bg)] text-[var(--gr-danger-fg)]"
+                                  : "border-[var(--gr-warning-border)] bg-[var(--gr-warning-bg)] text-[var(--gr-warning-fg)]",
+                              )}
+                            >
+                              {entry.severity}
+                            </span>
+                          </td>
+                          <td className="px-3 py-2 text-right font-mono text-[10.5px] text-[var(--gr-text-secondary)]">
+                            {entry.affectedRoads.join(", ")}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </div>
           </CardContent>
