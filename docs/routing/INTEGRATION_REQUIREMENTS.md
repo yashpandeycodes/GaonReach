@@ -198,4 +198,14 @@ All generated synthetic assets live in `datasets/gis/` (documented in `docs/rout
 - Isolated preview runner (does not touch `frontend/package.json`): `docs/routing/map-preview/`.
   - Launch command: `cd docs/routing/map-preview && npm run dev` (serves on `http://localhost:5178`).
 
+---
+
+## 6. Phase 3 Routing Engine Integration (Member 2)
+
+- **Facade:** `from app.routing import RoutingEngine, to_frontend_route_overlay`
+- **Build once on startup:** `engine = RoutingEngine.from_dataset()` (no FastAPI or DB dependency).
+- **Per-request call:** `engine.shortest_route(origin_node_id, destination_node_id, algorithm="dijkstra"|"astar", excluded_segment_ids=...)`.
+- **Frontend adapter:** `to_frontend_route_overlay(result)` converts snake_case backend output to `RouteOverlayItem` with `role: "reference"`.
+- Full guide & measured results: `docs/routing/ROUTING_ENGINE_GUIDE.md`, `docs/routing/PHASE3_RESULTS.md`, and `docs/routing/ROUTING_BENCHMARK.md`.
+
 

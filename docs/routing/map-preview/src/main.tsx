@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { MapPreview } from "@maps/MapPreview";
+import { MapPreview, type PrecomputedRoutesIndex } from "@maps/MapPreview";
 import { normalizeScenarioConfig, normalizeVillageNetwork } from "@gis/data/demoDataLoader";
 import type {
   FacilityCollection,
@@ -21,6 +21,7 @@ import landmarksGeoJson from "@datasets/synthetic/landmarks.geojson?raw";
 import residentialGeoJson from "@datasets/synthetic/residential_access.geojson?raw";
 import observationsJson from "@datasets/synthetic/observations.json";
 import summaryJson from "@datasets/processed/network_summary.json";
+import precomputedRoutesJson from "@datasets/processed/precomputed_routes.json";
 
 import scNormal from "@datasets/scenarios/normal.json";
 import scHeavyRain from "@datasets/scenarios/heavy_rain.json";
@@ -55,7 +56,11 @@ const rootEl = document.getElementById("root");
 if (rootEl) {
   createRoot(rootEl).render(
     <StrictMode>
-      <MapPreview network={network} scenarios={scenarios} />
+      <MapPreview
+        network={network}
+        scenarios={scenarios}
+        precomputedRoutes={precomputedRoutesJson as unknown as PrecomputedRoutesIndex}
+      />
     </StrictMode>,
   );
 }

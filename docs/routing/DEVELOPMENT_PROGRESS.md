@@ -88,14 +88,29 @@ Track only verified, completed work as `Completed`. Update this file at the end 
 - **Relevant commit references:** Phase 2 commit on `feature/gis-routing` (`feat(gis): implement interactive MapLibre village map, layers, location selection and GIS controls`).
 
 ## Phase 3 — Graph construction and shortest path
-- **Status:** Pending
-- **Implemented features:** Not started.
-- **Files created:** None.
-- **Tests executed:** None.
-- **Remaining issues:** None.
-- **Dependencies on other members:** None (can test on Phase 1 village dataset).
-- **Integration requirements:** None yet.
-- **Relevant commit references:** N/A.
+- **Status:** Completed
+- **Implemented features:**
+  - Implemented NetworkX `MultiDiGraph` builder (`graph_builder.py`) supporting bidirectional, one-way, and parallel roads keyed by `segment_id`.
+  - Implemented structural validator & physical stats (`graph_validation.py`) without double-counting bidirectional roads.
+  - Implemented PyProj local AEQD + Shapely `LineString` spatial matching (`spatial_matching.py`) with configurable `350 m` limit.
+  - Implemented exact curved GeoJSON route geometry builder (`route_geometry.py`) with reverse traversal and gap detection.
+  - Implemented route metrics (`route_metrics.py`) keeping missing widths excluded and distance separate from future routing cost.
+  - Implemented Dijkstra & admissible geodesic A* (`shortest_path.py`) with non-destructive `nx.subgraph_view` exclusions and deterministic tie-breaking.
+  - Implemented `RoutingEngine` facade (`routing_engine.py`), frontend `RouteOverlayItem` adapter (`route_serialization.py`), and precomputed index exporter (`demo_routing.py`).
+  - Connected `datasets/gis/processed/precomputed_routes.json` (`1,122` pairs, `117.1 KB`) to `MapPreview.tsx` with origin/dest selectors, calculate, swap, clear, and road-name readout.
+- **Files created:**
+  - `backend/app/routing/{graph_builder.py,graph_validation.py,spatial_matching.py,route_geometry.py,route_metrics.py,shortest_path.py,route_serialization.py,routing_engine.py,demo_routing.py}`
+  - `backend/tests/routing/{test_graph_builder.py,test_graph_validation.py,test_shortest_path.py,test_routing_engine.py}`
+  - `datasets/gis/processed/precomputed_routes.json`
+  - `docs/routing/{ROUTING_ENGINE_GUIDE.md,PHASE3_RESULTS.md,ROUTING_BENCHMARK.md}`
+- **Tests executed:**
+  - `pytest backend/tests/routing -v -p no:cacheprovider`: **34 passed** (including all-pairs 1,122 Dijkstra vs. A* equivalence).
+  - `npm run typecheck` + `npm run build` in `docs/routing/map-preview`: **0 TypeScript errors, build succeeded**.
+  - Live browser visual automation: not executed in this environment.
+- **Remaining issues:** Vehicle-aware suitability (Phase 4), alternative routes & handover points (Phase 5), and full monsoon simulator engine (Phase 6) are pending.
+- **Dependencies on other members:** Member 2 FastAPI endpoint wiring using `RoutingEngine`.
+- **Integration requirements:** Documented in `docs/routing/ROUTING_ENGINE_GUIDE.md` and `docs/routing/INTEGRATION_REQUIREMENTS.md`.
+- **Relevant commit references:** Phase 3 commit on `feature/gis-routing` (`feat(routing): implement NetworkX graph engine, Dijkstra, A-star and GeoJSON route generation`).
 
 ## Phase 4 — Vehicle-aware intelligent routing
 - **Status:** Pending
