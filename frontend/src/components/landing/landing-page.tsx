@@ -1,434 +1,552 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
+  Activity,
+  Ambulance,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   CloudRain,
-  Compass,
-  FileWarning,
-  Layers,
-  MapPin,
-  Route,
-  ShieldCheck,
+  Quote,
+  Sparkles,
 } from "lucide-react";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { Button } from "@/components/ui/button";
+import { HeroRouteVisual } from "@/components/landing/hero-route-visual";
+import { StickyVisionSection } from "@/components/landing/sticky-vision-section";
 
-const CAPABILITIES = [
+const WHY_ITEMS = [
   {
-    icon: Compass,
-    title: "Village Road Intelligence",
-    description:
-      "Understand rural road conditions, surface types, width constraints, and last-mile accessibility across village networks.",
-    href: "/emergency",
-    cta: "Open map view",
+    tag: "Monsoon Emergency Delay",
+    title: "When standing water stops an ambulance 800m from the village",
+    summary:
+      "Standard navigation apps still show a flooded village lane as open. Without real-time waterlogging intelligence, responders lose critical golden-hour minutes trying to reach patients.",
+    impact: "GaonReach reroutes responders around flooded segments before dispatch.",
+    image: "/images/incident-waterlogging.jpg",
+    alt: "Monsoon-waterlogged rural Indian road with an ambulance stopped safely before the water",
+    imageLeft: true,
   },
   {
-    icon: Route,
-    title: "Emergency Route Planning",
-    description:
-      "Identify suitable routes and alternatives to essential facilities based on vehicle clearance and observed road conditions.",
-    href: "/emergency",
-    cta: "Explore routing",
+    tag: "Single-Bridge Vulnerability",
+    title: "One submerged culvert can isolate an entire cluster of homes",
+    summary:
+      "Across rural India, hundreds of families often rely on a single bridge or narrow embankment. When it fails, schools, markets, and primary health centres become unreachable overnight.",
+    impact: "GaonReach flags single-point-of-failure corridors early for Panchayat action.",
+    image: "/images/incident-bridge.jpg",
+    alt: "Narrow concrete rural bridge over a swollen monsoon stream in eastern India",
+    imageLeft: false,
   },
   {
-    icon: FileWarning,
-    title: "Citizen Road Reports",
-    description:
-      "Enable residents to report waterlogging, potholes, muddy stretches, and obstructions with location context and photos.",
-    href: "/reports",
-    cta: "View reports",
-  },
-  {
-    icon: CloudRain,
-    title: "Monsoon Impact Simulation",
-    description:
-      "Explore how adverse weather severity scenarios affect connectivity, vulnerable corridors, and emergency access.",
-    href: "/monsoon",
-    cta: "Try simulator",
+    tag: "Unmapped Last-Mile Reality",
+    title: "A road existing on a map does not mean a vehicle can pass it",
+    summary:
+      "Mud, erosion, potholes, and narrow turns affect motorcycles, cars, ambulances, and fire tenders differently—requiring vehicle-aware passability intelligence grounded in local evidence.",
+    impact: "GaonReach combines citizen photos, voice notes, and field verification into trusted status.",
+    image: "/images/auth-rural-road.jpg",
+    alt: "Winding paved rural Indian road flanked by emerald green monsoon fields",
+    imageLeft: true,
   },
 ] as const;
 
-const WORKFLOW_STEPS = [
+const CAPABILITIES = [
   {
-    step: "01",
-    title: "Collect road-condition information",
+    title: "Emergency Route Intelligence",
     description:
-      "Combine structured village road attributes with community-submitted observations, landmarks, and photos.",
+      "Vehicle-specific routing for ambulances, cars, two-wheelers, and heavy emergency vehicles—with transparent alternative routes and handover points.",
+    image: "/images/preview-emergency.png",
+    icon: Ambulance,
   },
   {
-    step: "02",
-    title: "Analyze accessibility & connectivity",
+    title: "Monsoon Reachability Simulator",
     description:
-      "Distinguish mapped roads from practical, vehicle-specific passability while surfacing uncertainty clearly.",
+      "Test heavy rainfall, waterlogging, and bridge-closure scenarios without touching live verified data, revealing which communities risk isolation.",
+    image: "/images/preview-monsoon.png",
+    icon: CloudRain,
   },
   {
-    step: "03",
-    title: "Plan suitable emergency routes",
+    title: "Panchayat Analytics & Priority",
     description:
-      "Evaluate recommended corridors and detours tailored to two-wheelers, cars, ambulances, and fire tenders.",
+      "Turn scattered community reports into verified infrastructure insights, bottleneck rankings, and actionable maintenance priorities.",
+    image: "/images/preview-analytics.png",
+    icon: Activity,
+  },
+] as const;
+
+const PRODUCTS = [
+  {
+    title: "A. Village Mapper — citizen application",
+    description:
+      "Local residents can record village roads using their phones. They capture GPS paths, photographs, road conditions, and voice descriptions in their language.",
+    image: "/images/product-village-mapper.jpg",
+    alt: "Person holding a smartphone showing a local village street map with GPS markers",
   },
   {
-    step: "04",
-    title: "Support informed decisions",
+    title: "B. AI Road Intelligence Engine",
     description:
-      "Give residents, responders, and Panchayat administrators clear evidence for inspections and planning.",
+      "AI analyses road images, identifies road conditions, understands voice reports, and estimates whether different vehicle types can use particular road segments.",
+    image: "/images/product-ai-engine.jpg",
+    alt: "Civil engineer beside a rural road analyzing map overlays on a laptop",
+  },
+  {
+    title: "C. Emergency and Panchayat Dashboard",
+    description:
+      "Emergency-route planning, road accessibility information, recurring problem areas, and infrastructure repair prioritisation in one unified console.",
+    image: "/images/preview-emergency.png",
+    alt: "GaonReach emergency and Panchayat dashboard displaying road network status",
+  },
+] as const;
+
+const HISTORICAL_CONTEXT = [
+  {
+    date: "July 2026",
+    source: "Ministry of Panchayati Raj — Public Consultation",
+    quote:
+      "On July 10, 2026, the Ministry of Panchayati Raj published a public consultation on an Intra-Village Road Coding and Grading System. It explicitly identified undocumented village roads, ambulance navigation difficulties, emergency response delays, and poor last-mile navigation as problems. The consultation closed on July 14, 2026.",
+    category: "National Policy Context",
+  },
+  {
+    date: "Recurring Monsoon Challenge",
+    source: "Rural Emergency Accessibility Pattern",
+    quote:
+      "Every monsoon, low-lying rural approach lanes and single-span culverts across India become temporarily impassable—leaving residents to rely on word-of-mouth updates while conventional maps continue to mark the same stretches open.",
+    category: "Field Reality",
+  },
+  {
+    date: "Last-Mile Navigation Gap",
+    source: "Vehicle-Specific Rural Mobility",
+    quote:
+      "A lane navigable by a two-wheeler can halt an ambulance or fire tender. Bridging that gap requires combining local resident knowledge, structured verification, and vehicle-aware reachability intelligence.",
+    category: "Product Motivation",
   },
 ] as const;
 
 export function LandingPage() {
-  return (
-    <div className="min-h-screen bg-[var(--gr-bg)] text-[var(--gr-text-primary)]">
-      {/* Top public navigation */}
-      <header className="sticky top-0 z-30 border-b border-[var(--gr-border)] bg-[var(--gr-surface)]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="shrink-0 focus:outline-none">
-            <BrandLogo tone="dark" />
-          </Link>
+  const [activeContext, setActiveContext] = useState(0);
 
-          <nav
-            aria-label="Landing page navigation"
-            className="hidden items-center gap-6 text-sm font-medium text-[var(--gr-text-secondary)] md:flex"
-          >
-            <a href="#capabilities" className="transition-colors hover:text-[var(--gr-navy-900)]">
-              Capabilities
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setActiveContext((prev) => (prev + 1) % HISTORICAL_CONTEXT.length);
+    }, 7000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const currentContext = HISTORICAL_CONTEXT[activeContext];
+
+  return (
+    <div className="min-h-screen bg-white text-slate-900">
+      {/* Top navigation */}
+      <header className="sticky top-0 z-30 border-b border-emerald-950/10 bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="shrink-0">
+            <BrandLogo tone="dark" size="sm" />
+          </Link>
+          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-700 md:flex">
+            <a href="#why-it-matters" className="hover:text-emerald-700 transition-colors">
+              Why It Matters
             </a>
-            <a href="#how-it-works" className="transition-colors hover:text-[var(--gr-navy-900)]">
-              How it works
+            <a href="#vision" className="hover:text-emerald-700 transition-colors">
+              Our Vision
             </a>
-            <a href="#preview" className="transition-colors hover:text-[var(--gr-navy-900)]">
-              Platform preview
+            <a href="#platform" className="hover:text-emerald-700 transition-colors">
+              Platform
+            </a>
+            <a href="#products" className="hover:text-emerald-700 transition-colors">
+              Products
+            </a>
+            <a href="#context" className="hover:text-emerald-700 transition-colors">
+              Public Context
             </a>
           </nav>
-
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-              <Link href="/login">Log in</Link>
+          <div className="flex items-center gap-2.5">
+            <Button asChild variant="ghost" size="sm" className="text-slate-700">
+              <Link href="/login">Sign in</Link>
             </Button>
-            <Button asChild variant="emerald" size="sm">
-              <Link href="/signup">Create Account</Link>
+            <Button
+              asChild
+              size="sm"
+              className="rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-600 text-white hover:from-emerald-800 hover:to-emerald-700"
+            >
+              <Link href="/signup">
+                Get Started
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </Button>
           </div>
         </div>
       </header>
 
-      {/* Hero section */}
-      <section className="relative overflow-hidden border-b border-[var(--gr-emerald-500)]/25 bg-[linear-gradient(145deg,var(--gr-navy-700)_0%,var(--gr-forest-800)_55%,var(--gr-forest-700)_100%)] text-white">
+      {/* 1. HERO — Deep Forest Green with Live 3D Interactive Route Visual */}
+      <section className="relative overflow-hidden bg-[linear-gradient(145deg,#07271e_0%,#0b3b2e_55%,#065f46_100%)] text-white">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-50"
+          className="pointer-events-none absolute inset-0 opacity-20"
           style={{
             backgroundImage:
-              "linear-gradient(to right, rgba(52, 211, 153, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(52, 211, 153, 0.06) 1px, transparent 1px)",
-            backgroundSize: "36px 36px",
+              "radial-gradient(circle at 80% 20%, #fbbf24 0%, transparent 35%), radial-gradient(circle at 20% 80%, #34d399 0%, transparent 40%)",
           }}
         />
-
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:items-center lg:px-8">
-          <div className="space-y-6 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-200">
-              <MapPin className="h-3.5 w-3.5 text-[var(--gr-emerald-400)]" />
-              Civic Geospatial Intelligence · Prototype Preview
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-12 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="space-y-6 lg:col-span-6"
+          >
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-400/15 px-3.5 py-1.5 text-xs font-semibold text-amber-200">
+              <Sparkles className="h-3.5 w-3.5" />
+              AI-Powered Rural Road Reachability for India
             </div>
 
-            <h1 className="font-display text-3xl font-bold leading-[1.15] tracking-tight text-white sm:text-5xl">
-              Connecting Every Village to Critical Services.
+            <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+              Gaon<span className="text-emerald-400">Reach</span>
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-slate-300">
-              GaonReach brings rural road intelligence, emergency route planning and community-driven reporting together to help make essential services more reachable.
+            <p className="font-display text-xl font-semibold text-emerald-100 sm:text-2xl">
+              A mapped road is not always a reachable road.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button asChild variant="emerald" size="lg">
+            <p className="max-w-xl text-sm leading-relaxed text-emerald-100/85 sm:text-base">
+              GaonReach combines citizen photos, Hindi &amp; English voice reports, AI road analysis,
+              field verification, and vehicle-aware routing so ambulances, responders, and Panchayats
+              know which village roads are truly usable right now.
+            </p>
+
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Button
+                asChild
+                size="lg"
+                className="rounded-xl bg-amber-400 font-bold text-emerald-950 hover:bg-amber-300"
+              >
                 <Link href="/login">
-                  Explore Platform
+                  Open Platform
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
               <Button
                 asChild
-                variant="outline"
                 size="lg"
-                className="border-white/20 bg-white/5 text-white hover:bg-white/12 hover:text-white"
+                variant="outline"
+                className="rounded-xl border-white/25 bg-white/10 text-white hover:bg-white/20"
               >
-                <Link href="/signup">Create Account</Link>
+                <a href="#vision">Read Our Vision</a>
               </Button>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Custom geospatial hero visual */}
-          <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-[var(--gr-navy-950)] shadow-2xl">
-              <div className="relative aspect-[16/10] w-full">
-                <Image
-                  src="/images/hero-geospatial.jpg"
-                  alt="GaonReach rural geospatial connectivity and emergency route corridor concept"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 480px"
-                  className="object-cover"
-                />
-              </div>
-              <div className="flex items-center justify-between border-t border-white/10 bg-[var(--gr-navy-950)]/95 px-4 py-2.5 text-[11px] text-slate-300">
-                <span className="inline-flex items-center gap-2 font-medium text-white">
-                  <Layers className="h-3.5 w-3.5 text-[var(--gr-emerald-400)]" />
-                  Illustrative Network Visual
-                </span>
-                <span className="inline-flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full bg-[#10b981]" />
-                    Primary
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full bg-[#e9a23b]" />
-                    Alternate
-                  </span>
-                </span>
-              </div>
-            </div>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.1 }}
+            className="lg:col-span-6"
+          >
+            <HeroRouteVisual />
+          </motion.div>
         </div>
       </section>
 
-      {/* Capabilities */}
-      <section id="capabilities" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="max-w-2xl space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--gr-emerald-600)]">
-            Platform Capabilities
-          </p>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--gr-navy-900)] sm:text-3xl">
-            Built for last-mile rural accessibility
-          </h2>
-          <p className="text-sm leading-relaxed text-[var(--gr-text-secondary)]">
-            Four focused modules work together to turn scattered local road knowledge into structured geospatial intelligence.
-          </p>
-        </div>
-
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CAPABILITIES.map((cap) => {
-            const Icon = cap.icon;
-            return (
-              <div
-                key={cap.title}
-                className="flex flex-col rounded-xl border border-[var(--gr-border)] bg-[var(--gr-surface)] p-5 shadow-[var(--gr-shadow-xs)] transition-shadow hover:shadow-[var(--gr-shadow-sm)]"
-              >
-                <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-emerald-200 bg-[var(--gr-emerald-50)] text-[var(--gr-forest-800)]">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <h3 className="font-display text-base font-semibold text-[var(--gr-navy-900)]">
-                  {cap.title}
-                </h3>
-                <p className="mt-2 flex-1 text-xs leading-relaxed text-[var(--gr-text-secondary)]">
-                  {cap.description}
-                </p>
-                <Link
-                  href={cap.href}
-                  className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[var(--gr-emerald-600)] hover:underline"
-                >
-                  {cap.cta}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* How GaonReach works */}
-      <section
-        id="how-it-works"
-        className="border-y border-[var(--gr-border)] bg-[var(--gr-surface)] py-16"
-      >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--gr-emerald-600)]">
-              How GaonReach Works
+      {/* 2. WHY GAONREACH MATTERS — Clean White (3 zig-zag rows) */}
+      <section id="why-it-matters" className="bg-white py-16 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.55 }}
+            className="mx-auto mb-14 max-w-2xl text-center space-y-2"
+          >
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+              Why GaonReach Matters
             </p>
-            <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--gr-navy-900)] sm:text-3xl">
-              From local observation to route insight
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+              Last-mile failures cost lives and livelihoods
             </h2>
-          </div>
+          </motion.div>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {WORKFLOW_STEPS.map((item) => (
-              <div key={item.step} className="space-y-2">
-                <span className="font-mono text-xs font-semibold text-[var(--gr-emerald-600)]">
-                  STEP {item.step}
-                </span>
-                <h3 className="font-display text-base font-semibold text-[var(--gr-navy-900)]">
-                  {item.title}
-                </h3>
-                <p className="text-xs leading-relaxed text-[var(--gr-text-secondary)]">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Platform preview (honest demo links) */}
-      <section id="preview" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-[var(--gr-border)] bg-[var(--gr-surface)] p-6 shadow-[var(--gr-shadow-xs)] sm:p-8">
-          <div className="flex flex-col gap-4 border-b border-[var(--gr-border)] pb-6 sm:flex-row sm:items-end sm:justify-between">
-            <div className="space-y-1.5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--gr-emerald-600)]">
-                Platform Preview · Illustrative Demo Data
-              </p>
-              <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--gr-navy-900)]">
-                Explore the interactive frontend modules
-              </h2>
-              <p className="max-w-2xl text-xs leading-relaxed text-[var(--gr-text-secondary)]">
-                All preview screens currently operate in mock/demo mode using the synthetic Anandapur (V-001) village fixture while live backend endpoints are being integrated.
-              </p>
-            </div>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/dashboard">
-                Open Foundation
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
-          </div>
-
-          {/* Real application screenshots */}
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            <Link
-              href="/emergency"
-              className="group overflow-hidden rounded-xl border border-[var(--gr-border)] bg-[var(--gr-bg)] transition-shadow hover:shadow-[var(--gr-shadow-md)]"
-            >
-              <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--gr-border)] bg-[var(--gr-navy-900)]">
-                <Image
-                  src="/images/preview-emergency.png"
-                  alt="GaonReach Emergency Access dashboard showing Anandapur V-001 road network"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 360px"
-                  className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
-                />
-              </div>
-              <div className="flex items-center justify-between gap-2 px-4 py-3">
-                <div className="min-w-0">
-                  <p className="truncate font-display text-sm font-semibold text-[var(--gr-navy-900)]">
-                    Emergency Access
-                  </p>
-                  <p className="truncate text-xs text-[var(--gr-text-muted)]">
-                    /emergency · V-001 road network
-                  </p>
-                </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--gr-emerald-600)]" />
-              </div>
-            </Link>
-
-            <Link
-              href="/monsoon"
-              className="group overflow-hidden rounded-xl border border-[var(--gr-border)] bg-[var(--gr-bg)] transition-shadow hover:shadow-[var(--gr-shadow-md)]"
-            >
-              <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--gr-border)] bg-[var(--gr-navy-900)]">
-                <Image
-                  src="/images/preview-monsoon.png"
-                  alt="GaonReach Monsoon Reachability Simulator showing synthetic severity controls and map"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 360px"
-                  className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
-                />
-              </div>
-              <div className="flex items-center justify-between gap-2 px-4 py-3">
-                <div className="min-w-0">
-                  <p className="truncate font-display text-sm font-semibold text-[var(--gr-navy-900)]">
-                    Monsoon Simulator
-                  </p>
-                  <p className="truncate text-xs text-[var(--gr-text-muted)]">
-                    /monsoon · Synthetic severity map
-                  </p>
-                </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--gr-emerald-600)]" />
-              </div>
-            </Link>
-
-            <Link
-              href="/analytics"
-              className="group overflow-hidden rounded-xl border border-[var(--gr-border)] bg-[var(--gr-bg)] transition-shadow hover:shadow-[var(--gr-shadow-md)]"
-            >
-              <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--gr-border)] bg-[var(--gr-bg)]">
-                <Image
-                  src="/images/preview-analytics.png"
-                  alt="GaonReach Road Intelligence Analytics dashboard charts"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 360px"
-                  className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
-                />
-              </div>
-              <div className="flex items-center justify-between gap-2 px-4 py-3">
-                <div className="min-w-0">
-                  <p className="truncate font-display text-sm font-semibold text-[var(--gr-navy-900)]">
-                    Road Analytics
-                  </p>
-                  <p className="truncate text-xs text-[var(--gr-text-muted)]">
-                    /analytics · Recharts demo metrics
-                  </p>
-                </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--gr-emerald-600)]" />
-              </div>
-            </Link>
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { label: "Emergency Access", desc: "Map & route planner", href: "/emergency" },
-              { label: "Citizen Reports", desc: "Submit & track issues", href: "/reports" },
-              { label: "Verification", desc: "Panchayat review queue", href: "/verification" },
-              { label: "Analytics", desc: "Condition & report charts", href: "/analytics" },
-            ].map((mod) => (
-              <Link
-                key={mod.href}
-                href={mod.href}
-                className="group rounded-xl border border-[var(--gr-border)] bg-[var(--gr-bg)]/60 p-4 transition-colors hover:border-[var(--gr-emerald-500)]/50 hover:bg-[var(--gr-emerald-50)]/40"
+          <div className="space-y-14 lg:space-y-20">
+            {WHY_ITEMS.map((item, idx) => (
+              <motion.div
+                key={item.tag}
+                initial={{ opacity: 0, y: 26 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.55, delay: idx * 0.05 }}
+                className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-display text-sm font-semibold text-[var(--gr-navy-900)]">
-                    {mod.label}
-                  </span>
-                  <ShieldCheck className="h-4 w-4 text-[var(--gr-emerald-600)] transition-transform group-hover:translate-x-0.5" />
+                <div className={item.imageLeft ? "lg:col-span-6" : "lg:order-2 lg:col-span-6"}>
+                  <div className="overflow-hidden rounded-3xl border border-emerald-950/10 bg-white p-2 shadow-[0_18px_45px_-24px_rgba(6,78,59,0.28)]">
+                    <img
+                      src={item.image}
+                      alt={item.alt}
+                      className="aspect-[16/10] w-full rounded-2xl object-cover"
+                    />
+                  </div>
                 </div>
-                <p className="mt-1 text-xs text-[var(--gr-text-muted)]">{mod.desc}</p>
-              </Link>
+
+                <div
+                  className={
+                    item.imageLeft
+                      ? "space-y-4 lg:col-span-6"
+                      : "space-y-4 lg:order-1 lg:col-span-6"
+                  }
+                >
+                  <span className="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
+                    {item.tag}
+                  </span>
+                  <h3 className="font-display text-2xl font-extrabold leading-snug text-slate-900 sm:text-3xl">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+                    {item.summary}
+                  </p>
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-xs font-semibold text-emerald-900 sm:text-sm">
+                    {item.impact}
+                  </div>
+                </div>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="border-t border-[var(--gr-emerald-500)]/25 bg-[linear-gradient(135deg,var(--gr-navy-700)_0%,var(--gr-forest-800)_55%,var(--gr-forest-700)_100%)] py-16 text-white">
-        <div className="mx-auto flex max-w-4xl flex-col items-center px-4 text-center sm:px-6">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-4xl">
-            Make Every Village More Reachable.
-          </h2>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300">
-            Explore the GaonReach prototype or create a citizen account preview to experience the platform workflow.
-          </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Button asChild variant="emerald" size="lg">
-              <Link href="/login">
-                Explore the Platform
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="border-white/20 bg-white/5 text-white hover:bg-white/12 hover:text-white"
-            >
-              <Link href="/signup">Create Account</Link>
-            </Button>
+      {/* 3. OUR VISION — Deep Forest Green (Sticky Scroll-Locked Highlight) */}
+      <StickyVisionSection />
+
+      {/* 4. ONE CONNECTED PLATFORM — Clean White */}
+      <section id="platform" className="bg-white py-16 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.55 }}
+            className="mx-auto mb-12 max-w-2xl text-center space-y-2"
+          >
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+              One Connected Platform
+            </p>
+            <h2 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+              From citizen report to emergency action
+            </h2>
+          </motion.div>
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {CAPABILITIES.map(({ title, description, image, icon: Icon }, idx) => (
+              <motion.div
+                key={title}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.5, delay: idx * 0.08 }}
+                className="group overflow-hidden rounded-2xl border border-slate-200 bg-[#f9fbfa] transition hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"
+              >
+                <div className="overflow-hidden border-b border-slate-200">
+                  <img
+                    src={image}
+                    alt={title}
+                    className="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="space-y-2.5 p-5">
+                  <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                    <Icon className="h-4.5 w-4.5" />
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
+                  <p className="text-xs leading-relaxed text-slate-600">{description}</p>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-[var(--gr-border)] bg-[var(--gr-surface)] py-6 text-xs text-[var(--gr-text-muted)]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <span>GaonReach · Decision-support platform (demo/mock mode)</span>
-          <span>Not a substitute for official emergency dispatch or field verification.</span>
+      {/* 5. THREE INTERCONNECTED PRODUCTS — Deep Forest Green */}
+      <section
+        id="products"
+        className="relative overflow-hidden bg-[linear-gradient(145deg,#062c22_0%,#0b3b2e_55%,#065f46_100%)] py-16 text-white lg:py-24"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-15"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 85% 20%, #fbbf24 0%, transparent 38%), radial-gradient(circle at 15% 85%, #34d399 0%, transparent 40%)",
+          }}
+        />
+        <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.55 }}
+            className="mb-10 space-y-2"
+          >
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-300">
+              Platform Architecture
+            </p>
+            <h2 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+              Think of GaonReach as three interconnected products.
+            </h2>
+          </motion.div>
+
+          <div className="divide-y divide-white/10 rounded-3xl border border-white/15 bg-white/8 shadow-2xl shadow-black/25 backdrop-blur-sm">
+            {PRODUCTS.map((product, idx) => (
+              <motion.div
+                key={product.title}
+                initial={{ opacity: 0, x: -16 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.5, delay: idx * 0.08 }}
+                className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:gap-7 sm:p-7"
+              >
+                <div className="shrink-0 overflow-hidden rounded-2xl border border-white/20 bg-black/20 sm:h-28 sm:w-40">
+                  <img
+                    src={product.image}
+                    alt={product.alt}
+                    className="h-44 w-full object-cover sm:h-full sm:w-full"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="font-display text-lg font-extrabold text-white sm:text-xl">
+                    {product.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-emerald-100/85 sm:text-[15px]">
+                    {product.description}
+                  </p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. PUBLIC RECORD & HISTORICAL CONTEXT — Clean White */}
+      <section id="context" className="bg-white py-16 lg:py-24">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55 }}
+          className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8"
+        >
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="space-y-1.5">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+                Public Record &amp; Context
+              </p>
+              <h2 className="font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                Why India is talking about last-mile village roads
+              </h2>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Previous note"
+                onClick={() =>
+                  setActiveContext(
+                    (prev) => (prev - 1 + HISTORICAL_CONTEXT.length) % HISTORICAL_CONTEXT.length,
+                  )
+                }
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-900/15 bg-white text-slate-700 shadow-xs transition hover:border-emerald-500 hover:text-emerald-700 cursor-pointer"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next note"
+                onClick={() =>
+                  setActiveContext((prev) => (prev + 1) % HISTORICAL_CONTEXT.length)
+                }
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-900/15 bg-white text-slate-700 shadow-xs transition hover:border-emerald-500 hover:text-emerald-700 cursor-pointer"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-emerald-900/10 bg-[#f6f9f7] p-7 shadow-[0_18px_50px_-28px_rgba(6,78,59,0.22)] sm:p-10">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
+                <Quote className="h-3.5 w-3.5" />
+                {currentContext.category}
+              </span>
+              <span className="text-xs font-medium text-slate-500">{currentContext.date}</span>
+            </div>
+
+            <blockquote className="text-base leading-relaxed font-medium text-slate-800 sm:text-lg">
+              &ldquo;{currentContext.quote}&rdquo;
+            </blockquote>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-emerald-900/10 pt-4">
+              <p className="text-xs font-semibold text-emerald-800">{currentContext.source}</p>
+              <div className="flex items-center gap-2">
+                {HISTORICAL_CONTEXT.map((item, idx) => (
+                  <button
+                    key={item.source}
+                    type="button"
+                    aria-label={`View note ${idx + 1}`}
+                    onClick={() => setActiveContext(idx)}
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                      idx === activeContext ? "w-8 bg-emerald-600" : "w-3 bg-slate-300 hover:bg-slate-400"
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* 7. FOOTER — Deep Midnight Forest */}
+      <footer className="bg-[#041812] text-emerald-100/85">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4 lg:px-8">
+          <div className="space-y-3 md:col-span-2">
+            <BrandLogo tone="light" size="md" />
+            <p className="max-w-md text-xs leading-relaxed text-emerald-100/75">
+              GaonReach helps rural communities, emergency responders, and local administrators
+              turn scattered road observations into reliable, vehicle-aware reachability intelligence.
+            </p>
+          </div>
+          <div className="space-y-2.5 text-xs">
+            <h4 className="font-semibold uppercase tracking-wider text-white">Platform</h4>
+            <ul className="space-y-2">
+              <li>
+                <Link href="/login" className="hover:text-emerald-300 transition-colors">
+                  Sign in
+                </Link>
+              </li>
+              <li>
+                <Link href="/signup" className="hover:text-emerald-300 transition-colors">
+                  Create account
+                </Link>
+              </li>
+              <li>
+                <a href="#vision" className="hover:text-emerald-300 transition-colors">
+                  Our Vision
+                </a>
+              </li>
+              <li>
+                <a href="#why-it-matters" className="hover:text-emerald-300 transition-colors">
+                  Why It Matters
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div className="space-y-2.5 text-xs">
+            <h4 className="font-semibold uppercase tracking-wider text-white">Trust &amp; Safety</h4>
+            <p className="leading-relaxed text-emerald-100/70">
+              AI predictions are clearly marked and never replace local field verification before
+              critical emergency dispatch.
+            </p>
+          </div>
+        </div>
+        <div className="border-t border-white/10">
+          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 text-[11px] text-emerald-200/60 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <span>© {new Date().getFullYear()} GaonReach · Rural Last-Mile Reachability Intelligence</span>
+            <span>Built for resilient rural infrastructure across India.</span>
+          </div>
         </div>
       </footer>
     </div>

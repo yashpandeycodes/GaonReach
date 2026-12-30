@@ -342,10 +342,10 @@ export function SubmitReportForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="mx-auto max-w-4xl space-y-5">
-      <div className="flex items-start gap-2.5 rounded-xl border border-[var(--gr-warning-border)] bg-[var(--gr-warning-bg)]/75 px-4 py-3 text-xs leading-relaxed text-[var(--gr-warning-fg)]">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" />
+      <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/75 px-4 py-3 text-xs leading-relaxed text-emerald-900">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
         <span>
-          <strong>Frontend Prototype Notice:</strong> Submissions, GPS captures, and photo previews remain strictly in your local browser session (mock state). Backend integration will follow Member 2&apos;s shared API contracts.
+          Your photo, location, and description help verify current road usability for residents and emergency vehicles. AI observations are always reviewed before marking a road confirmed.
         </span>
       </div>
 

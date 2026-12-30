@@ -1,6 +1,8 @@
 "use client";
 
-import { Bell, MapPin, Menu } from "lucide-react";
+import { Bell, LogOut, MapPin, Menu } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { clearGaonReachSession } from "@/components/auth/login-form";
 import { ROLE_LABELS } from "@/lib/constants";
 import type { UserRole } from "@/lib/types";
 import { useAppStore } from "@/store/app-store";
@@ -20,9 +22,20 @@ export function Header() {
   const activeVillageName = useAppStore((state) => state.activeVillageName);
   const setActiveRole = useAppStore((state) => state.setActiveRole);
   const setMobileMenuOpen = useAppStore((state) => state.setMobileMenuOpen);
+  const router = useRouter();
   const { notify } = useNotifications();
 
   const mockActive = isMockMode();
+
+  const handleSignOut = () => {
+    clearGaonReachSession();
+    notify({
+      title: "Signed out",
+      message: "Your session has been cleared.",
+      variant: "info",
+    });
+    router.push("/login");
+  };
 
   const handleRoleChange = (role: UserRole) => {
     setActiveRole(role);
@@ -75,27 +88,27 @@ export function Header() {
           {mockActive ? (
             <Badge
               variant="warning"
-              title="Mock Mode"
+              title="Preview Mode"
               className="shrink-0 px-2 py-0.5 text-[11px] font-medium"
             >
               <span
                 aria-hidden="true"
                 className="h-1.5 w-1.5 rounded-full bg-amber-500"
               />
-              <span className="hidden sm:inline">Mock Mode</span>
-              <span className="sm:hidden">Mock</span>
+              <span className="hidden sm:inline">Preview Mode</span>
+              <span className="sm:hidden">Preview</span>
             </Badge>
           ) : (
             <Badge
               variant="emerald"
-              title="API Connected"
+              title="Live Connected"
               className="shrink-0 px-2 py-0.5 text-[11px] font-medium"
             >
               <span
                 aria-hidden="true"
                 className="h-1.5 w-1.5 rounded-full bg-[var(--gr-emerald-500)]"
               />
-              <span className="hidden sm:inline">API Connected</span>
+              <span className="hidden sm:inline">Live Connected</span>
               <span className="sm:hidden">Live</span>
             </Badge>
           )}
@@ -139,7 +152,7 @@ export function Header() {
           <Button
             variant="outline"
             size="icon"
-            aria-label="Trigger sample notification"
+            aria-label="Notifications"
             title="Notifications"
             className={cn(
               "h-9 w-9 shrink-0 border-[var(--gr-border)] bg-[var(--gr-surface)] text-[var(--gr-text-secondary)] shadow-none hover:border-[var(--gr-border-strong)] hover:bg-[var(--gr-surface-hover)] hover:text-[var(--gr-navy-900)]",
@@ -147,13 +160,28 @@ export function Header() {
             )}
             onClick={() =>
               notify({
-                title: "System ready",
-                message: "Global Zustand notification center is wired and active.",
+                title: "All systems operational",
+                message: "You're up to date with the latest road updates.",
                 variant: "info",
               })
             }
           >
             <Bell className="h-4 w-4" />
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label="Sign out"
+            title="Sign out"
+            className={cn(
+              "h-9 shrink-0 gap-1.5 border-[var(--gr-border)] bg-[var(--gr-surface)] px-2.5 text-xs font-semibold text-[var(--gr-text-secondary)] shadow-none hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700",
+              FOCUS_RING_CLASS,
+            )}
+            onClick={handleSignOut}
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Sign out</span>
           </Button>
         </div>
       </div>

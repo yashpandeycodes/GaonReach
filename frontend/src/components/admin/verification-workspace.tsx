@@ -246,10 +246,10 @@ export function VerificationWorkspace() {
       <PageHeader
         eyebrow="Panchayat Administration · Verification"
         title="Verification Workspace"
-        description="Review citizen-submitted road reports, inspect evidence, and record verification decisions (local mock workflow)."
+        description="Review citizen-submitted road reports, inspect attached evidence, and record field verification decisions."
         actions={
-          <Badge variant="warning" className="h-8 rounded-md px-2.5 text-xs font-medium">
-            Mock Mode · Local Review State
+          <Badge variant="emerald" className="h-8 rounded-md px-2.5 text-xs font-medium">
+            Review Queue Active
           </Badge>
         }
       />

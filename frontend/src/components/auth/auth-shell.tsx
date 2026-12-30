@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { APP_META } from "@/lib/constants";
+import { ArrowLeft } from "lucide-react";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { cn } from "@/lib/utils";
 
@@ -13,16 +12,19 @@ interface AuthShellProps {
 
 const SLIDES = [
   {
-    headline: APP_META.philosophy,
-    caption: "Last-mile road condition intelligence for rural India.",
+    headline: "A mapped road is not always a reachable road.",
+    caption:
+      "Real-time community reports, AI verification, and vehicle-aware routing for rural India.",
   },
   {
-    headline: "Vehicle-aware emergency access.",
-    caption: "Route planning adapted for ambulances, cars, two-wheelers, and fire tenders.",
+    headline: "Every minute counts for emergency response.",
+    caption:
+      "Guide ambulances, cars, two-wheelers, and fire tenders around waterlogging and blocked lanes.",
   },
   {
-    headline: "Monsoon reachability simulation.",
-    caption: "Identify vulnerable corridors and at-risk landmarks before heavy stress.",
+    headline: "Prepare before the monsoon cuts off a village.",
+    caption:
+      "Identify vulnerable bridges and critical corridors so Panchayats can act early.",
   },
 ] as const;
 
@@ -30,112 +32,97 @@ export function AuthShell({ children }: AuthShellProps) {
   const [activeSlide, setActiveSlide] = useState(0);
   const current = SLIDES[activeSlide];
 
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % SLIDES.length);
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, []);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--gr-bg)] px-4 py-8 sm:px-6 lg:px-8">
-      {/* Floating split-card frame inspired by modern SaaS auth layouts */}
-      <div className="grid w-full max-w-[1040px] overflow-hidden rounded-2xl border border-[var(--gr-border)] bg-[var(--gr-surface)] shadow-[var(--gr-shadow-lg)] lg:grid-cols-2">
-        {/* Inset left visual panel (desktop) */}
-        <div className="hidden p-3 lg:block">
-          <aside className="relative flex h-full min-h-[580px] flex-col justify-between overflow-hidden rounded-xl bg-[linear-gradient(160deg,var(--gr-navy-700)_0%,var(--gr-forest-800)_58%,var(--gr-forest-700)_100%)] p-7 text-white">
-            {/* Subtle geospatial coordinate grid */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-45"
-              style={{
-                backgroundImage:
-                  "linear-gradient(to right, rgba(52, 211, 153, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(52, 211, 153, 0.08) 1px, transparent 1px)",
-                backgroundSize: "30px 30px",
-              }}
-            />
+    <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top_left,#e6f4ee_0%,#f4f7f6_45%,#fdf6e9_100%)] px-4 py-8 sm:px-6 lg:px-8">
+      <div className="grid w-full max-w-[1080px] overflow-hidden rounded-3xl border border-emerald-900/10 bg-white shadow-[0_24px_70px_-20px_rgba(6,78,59,0.22)] lg:grid-cols-12">
+        {/* Left photographic editorial panel */}
+        <aside className="relative hidden min-h-[640px] flex-col justify-between overflow-hidden p-8 text-white lg:col-span-6 lg:flex">
+          <img
+            src="/images/auth-rural-road.jpg"
+            alt="Winding rural Indian road flanked by lush green monsoon fields at dawn"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(4,28,22,0.78)_0%,rgba(6,54,41,0.45)_45%,rgba(4,23,18,0.92)_100%)]"
+          />
 
-            {/* Minimal geometric terrain / route contour accent */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 400 220"
-              fill="none"
-              className="pointer-events-none absolute right-0 bottom-20 left-0 w-full opacity-35"
-            >
-              <path
-                d="M-10 165 C 60 120, 120 175, 195 110 C 265 50, 325 115, 415 65"
-                stroke="#10b981"
-                strokeWidth="2"
-              />
-              <path
-                d="M-10 185 C 75 150, 150 200, 235 138 C 300 90, 345 140, 415 100"
-                stroke="#34d399"
-                strokeWidth="1.25"
-                strokeDasharray="4 4"
-              />
-              <circle cx="195" cy="110" r="4" fill="#34d399" />
-              <circle cx="325" cy="90" r="3" fill="#f8fafc" fillOpacity="0.85" />
-            </svg>
-
-            {/* Top bar: Brand + Back to overview pill */}
-            <div className="relative flex items-center justify-between gap-3">
-              <Link href="/" className="inline-block focus:outline-none">
-                <BrandLogo tone="light" />
-              </Link>
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-medium text-slate-100 backdrop-blur-xs transition-colors hover:bg-white/18"
-              >
-                Back to app
-                <ArrowRight className="h-3 w-3" />
-              </Link>
-            </div>
-
-            {/* Bottom headline & carousel dots */}
-            <div className="relative space-y-4 text-center">
-              <div className="space-y-1.5 px-2">
-                <h2 className="font-display text-[22px] font-bold leading-snug tracking-tight text-white">
-                  {current.headline}
-                </h2>
-                <p className="text-xs leading-relaxed text-slate-300">
-                  {current.caption}
-                </p>
-              </div>
-
-              <div className="flex items-center justify-center gap-1.5 pt-1" role="tablist" aria-label="Platform highlights">
-                {SLIDES.map((slide, idx) => {
-                  const active = idx === activeSlide;
-                  return (
-                    <button
-                      key={slide.headline}
-                      role="tab"
-                      type="button"
-                      aria-selected={active}
-                      aria-label={`Highlight ${idx + 1}`}
-                      onClick={() => setActiveSlide(idx)}
-                      className={cn(
-                        "h-1 rounded-full transition-all duration-200 cursor-pointer",
-                        active
-                          ? "w-7 bg-[var(--gr-emerald-400)]"
-                          : "w-3.5 bg-white/25 hover:bg-white/45",
-                      )}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-          </aside>
-        </div>
-
-        {/* Right clean white form area */}
-        <main className="flex flex-col justify-center px-6 py-8 sm:px-10 lg:px-12 lg:py-10">
-          <div className="mb-6 flex items-center justify-between lg:hidden">
-            <Link href="/">
-              <BrandLogo tone="dark" />
+          <div className="relative flex items-center justify-between gap-3">
+            <Link href="/" className="inline-block focus:outline-none">
+              <BrandLogo tone="light" size="md" />
             </Link>
             <Link
               href="/"
-              className="inline-flex items-center gap-1 rounded-full border border-[var(--gr-border)] bg-[var(--gr-bg)] px-2.5 py-1 text-[11px] font-medium text-[var(--gr-text-secondary)]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/25 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md transition hover:bg-white/20"
             >
-              Back
-              <ArrowRight className="h-3 w-3" />
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Home
             </Link>
           </div>
 
-          <div className="mx-auto w-full max-w-[400px]">{children}</div>
+          <div className="relative space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-400/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-amber-200 uppercase backdrop-blur-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
+              India&apos;s Last-Mile Road Intelligence
+            </div>
+            <div className="space-y-2.5">
+              <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-white">
+                {current.headline}
+              </h2>
+              <p className="max-w-md text-sm leading-relaxed text-emerald-50/90">
+                {current.caption}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 pt-1" role="tablist" aria-label="Platform highlights">
+              {SLIDES.map((slide, idx) => {
+                const active = idx === activeSlide;
+                return (
+                  <button
+                    key={slide.headline}
+                    role="tab"
+                    type="button"
+                    aria-selected={active}
+                    aria-label={`Highlight ${idx + 1}`}
+                    onClick={() => setActiveSlide(idx)}
+                    className={cn(
+                      "h-1.5 rounded-full transition-all duration-300 cursor-pointer",
+                      active ? "w-9 bg-amber-400" : "w-3.5 bg-white/35 hover:bg-white/60",
+                    )}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        </aside>
+
+        {/* Right form panel */}
+        <main className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-6 lg:p-12">
+          <div className="mb-6 flex items-center justify-between lg:hidden">
+            <Link href="/" className="inline-block">
+              <BrandLogo tone="dark" size="sm" />
+            </Link>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Home
+            </Link>
+          </div>
+
+          <div className="my-auto w-full max-w-md mx-auto">{children}</div>
+
+          <p className="mt-8 text-center text-[11px] text-slate-500">
+            Secure session authentication · GaonReach Reachability Intelligence
+          </p>
         </main>
       </div>
     </div>
