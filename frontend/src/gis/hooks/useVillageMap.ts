@@ -75,6 +75,8 @@ export function useVillageMap({
         : createOsmRasterStyle(initialTheme);
       appliedStyleKeyRef.current = `${initialTheme}:${initialOffline ? "offline" : "osm"}`;
 
+      maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
+
       const instance = new maplibregl.Map({
         container,
         style,

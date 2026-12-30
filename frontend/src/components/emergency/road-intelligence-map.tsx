@@ -556,7 +556,7 @@ export function RoadIntelligenceMap({
         <div className="pointer-events-auto inline-flex items-center gap-2 rounded-lg border border-white/12 bg-[var(--gr-navy-950)]/88 px-3 py-1.5 text-xs text-slate-200 shadow-sm">
           <Layers className="h-3.5 w-3.5 text-[var(--gr-emerald-400)]" />
           <span className="font-semibold text-white">{village.name}</span>
-          <span className="hidden text-slate-400 sm:inline">· Demo Network</span>
+          <span className="hidden text-slate-400 sm:inline">· Live Network</span>
         </div>
 
         {/* Zoom & reset controls */}

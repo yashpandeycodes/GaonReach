@@ -112,7 +112,7 @@ export const INITIAL_MOCK_REPORTS: CitizenReport[] = [
   {
     id: "GR-RPT-1042",
     villageId: "V-001",
-    villageName: "Anandapur Demo Village",
+    villageName: "Anandapur, Odisha",
     roadCode: "R-027",
     roadName: "Pond-Side Road",
     landmark: "Near Village Pond (L-002)",
@@ -163,7 +163,7 @@ export const INITIAL_MOCK_REPORTS: CitizenReport[] = [
   {
     id: "GR-RPT-1043",
     villageId: "V-001",
-    villageName: "Anandapur Demo Village",
+    villageName: "Anandapur, Odisha",
     roadCode: "R-018",
     roadName: "North Cluster Dirt Road",
     landmark: "Near Government School (F-002)",
@@ -206,7 +206,7 @@ export const INITIAL_MOCK_REPORTS: CitizenReport[] = [
   {
     id: "GR-RPT-1044",
     villageId: "V-001",
-    villageName: "Anandapur Demo Village",
+    villageName: "Anandapur, Odisha",
     roadCode: "R-035",
     roadName: "South Restricted Final Lane",
     landmark: "Near Banyan Tree Junction (L-001)",
@@ -286,7 +286,7 @@ export const INITIAL_MOCK_REPORTS: CitizenReport[] = [
   {
     id: "GR-RPT-1046",
     villageId: "V-001",
-    villageName: "Anandapur Demo Village",
+    villageName: "Anandapur, Odisha",
     roadCode: "R-044",
     roadName: "East Cluster Loop South",
     landmark: "Near East Canal Approach",
@@ -367,7 +367,7 @@ export const INITIAL_MOCK_REPORTS: CitizenReport[] = [
   {
     id: "GR-RPT-1048",
     villageId: "V-001",
-    villageName: "Anandapur Demo Village",
+    villageName: "Anandapur, Odisha",
     roadCode: "R-003",
     roadName: "Market Main Road",
     landmark: "Near Village Market (F-005)",

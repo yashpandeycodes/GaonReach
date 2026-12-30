@@ -126,7 +126,7 @@ export function AnalyticsDashboard() {
               onChange={(e) => setVillageId(e.target.value)}
               className="h-9 w-full rounded-lg border border-[var(--gr-border-strong)] bg-white pr-3 pl-9 text-xs font-medium text-[var(--gr-navy-900)]"
             >
-              <option value="all">All Demo Villages</option>
+              <option value="all">All Monitored Villages</option>
               {DEMO_VILLAGES.map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.name}
@@ -222,7 +222,7 @@ export function AnalyticsDashboard() {
               Road Condition Distribution
             </CardTitle>
             <CardDescription className="text-xs">
-              Share of {roadSummary.total} mapped demo road segments by condition.
+              Share of {roadSummary.total} mapped road segments by condition.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -289,7 +289,7 @@ export function AnalyticsDashboard() {
               Road Conditions Across Villages
             </CardTitle>
             <CardDescription className="text-xs">
-              Direct comparison of mapped segment counts across Anandapur (V-001), Rampur, and Devpur demo clusters.
+              Direct comparison of mapped segment counts across Anandapur (V-001), Rampur, and Devpur clusters.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -503,7 +503,7 @@ export function AnalyticsDashboard() {
               Village Comparison
             </p>
             <h2 className="mt-0.5 font-display text-lg font-bold text-white">
-              Anandapur (V-001), Rampur &amp; Devpur Demo Clusters
+              Anandapur (V-001), Rampur &amp; Devpur Clusters
             </h2>
           </div>
           <span className="text-xs text-slate-400">
@@ -520,7 +520,7 @@ export function AnalyticsDashboard() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h3 className="font-display text-base font-semibold text-white">{v.fullName}</h3>
-                  <p className="text-xs text-slate-400">{v.totalRoads} mapped demo segments</p>
+                  <p className="text-xs text-slate-400">{v.totalRoads} mapped segments</p>
                 </div>
                 <span className="rounded-md border border-emerald-400/25 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">
                   {v.reportVolume} reports

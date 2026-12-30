@@ -308,7 +308,7 @@ export function VillageMap({
       ) : null}
 
       <div className={styles.syntheticBadge}>
-        SYNTHETIC DEMO DATA • {network.village.name} ({villageId})
+        Reference Network • {network.village.name} ({villageId})
       </div>
 
       {hasSimulation && activeScenario ? (

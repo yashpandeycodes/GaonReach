@@ -94,7 +94,7 @@ export function RoadDetailPanel({
                 <div className="rounded-lg border border-[var(--gr-border)] bg-[var(--gr-bg)]/60 p-2.5">
                   <dt className="flex items-center gap-1 text-[10.5px] font-medium uppercase tracking-wider text-[var(--gr-text-muted)]">
                     <Ruler className="h-3 w-3" />
-                    Length (Demo)
+                    Length
                   </dt>
                   <dd className="mt-1 font-mono text-sm font-semibold text-[var(--gr-navy-900)]">
                     {selectedRoad.lengthKm.toFixed(1)} km
@@ -122,7 +122,7 @@ export function RoadDetailPanel({
                 <div className="col-span-2 flex items-center justify-between rounded-lg border border-[var(--gr-border)] bg-[var(--gr-bg)]/60 px-3 py-2">
                   <dt className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--gr-text-muted)]">
                     <Calendar className="h-3.5 w-3.5" />
-                    Last Inspected (Demo)
+                    Last Inspected
                   </dt>
                   <dd className="font-mono text-[11px] font-medium text-[var(--gr-text-secondary)]">
                     {selectedRoad.lastInspected}
@@ -143,7 +143,7 @@ export function RoadDetailPanel({
               {/* Vehicle accessibility matrix */}
               <div className="space-y-2">
                 <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--gr-text-muted)]">
-                  Vehicle Accessibility (Demo)
+                  Vehicle Accessibility
                 </h4>
                 <div className="grid grid-cols-2 gap-2">
                   {[

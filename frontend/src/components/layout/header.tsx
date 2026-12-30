@@ -1,7 +1,7 @@
 "use client";
 
 import { Bell, LogOut, MapPin, Menu } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { clearGaonReachSession } from "@/components/auth/login-form";
 import { ROLE_LABELS } from "@/lib/constants";
 import type { UserRole } from "@/lib/types";
@@ -22,8 +22,15 @@ export function Header() {
   const activeVillageName = useAppStore((state) => state.activeVillageName);
   const setActiveRole = useAppStore((state) => state.setActiveRole);
   const setMobileMenuOpen = useAppStore((state) => state.setMobileMenuOpen);
+  const pathname = usePathname();
   const router = useRouter();
   const { notify } = useNotifications();
+  const headerLocationLabel =
+    pathname?.startsWith("/live-map") ||
+    pathname?.startsWith("/emergency") ||
+    pathname?.startsWith("/monsoon")
+      ? "India Live Map"
+      : activeVillageName;
 
   const mockActive = isMockMode();
 
@@ -74,9 +81,9 @@ export function Header() {
             </span>
             <span
               className="truncate text-sm font-semibold tracking-tight text-[var(--gr-navy-900)]"
-              title={activeVillageName}
+              title={headerLocationLabel}
             >
-              {activeVillageName}
+              {headerLocationLabel}
             </span>
           </div>
 

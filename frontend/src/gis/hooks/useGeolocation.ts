@@ -53,7 +53,7 @@ export function useGeolocation(villageBounds: BoundingBox | null) {
         }
         if (outsideVillage) {
           message =
-            "Your current location is outside the Anandapur Demo Village area. It was not snapped to the synthetic network.";
+            "Your current location is outside the current village coverage area.";
         }
 
         setState({
@@ -69,7 +69,7 @@ export function useGeolocation(villageBounds: BoundingBox | null) {
           setState({
             ...INITIAL_STATE,
             status: "denied",
-            message: "Location permission was denied. You can still use the demo village entrance.",
+            message: "Location permission was denied. You can still select a village entrance manually.",
           });
         } else if (err.code === err.TIMEOUT) {
           setState({

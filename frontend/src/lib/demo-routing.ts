@@ -510,7 +510,7 @@ export function calculateDemoRoutes(request: RouteRequest): DemoRouteResult {
       status: "unreachable",
       reason: avoidRestricted
         ? `No passable demo route exists for ${vehicle.replace("-", " ")} while avoiding restricted segments. Disable "Avoid restricted" to inspect fallback paths.`
-        : "No connected path exists between the selected locations in this demo network.",
+        : "No connected path exists between the selected locations in this network.",
       origin,
       destination,
       vehicle,
