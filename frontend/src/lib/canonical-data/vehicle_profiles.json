@@ -1,0 +1,52 @@
+{
+  "config_id": "gaonreach-demo-vehicle-profiles-v1",
+  "is_demo_profile": true,
+  "configuration_source": "synthetic_demo_config",
+  "disclaimer": "Illustrative hackathon demonstration clearance thresholds only. Not engineering standards or operational safety recommendations.",
+  "profiles": [
+    {
+      "vehicle_id": "veh_two_wheeler",
+      "display_name": "Two-Wheeler",
+      "vehicle_category": "two_wheeler",
+      "required_clearance_width_m": 1.2,
+      "supported_surface_categories": ["paved", "concrete", "gravel", "dirt", "mixed"],
+      "restriction_policy": "standard_demo",
+      "description": "Light two-wheeled motorcycle/scooter demonstration profile.",
+      "configuration_source": "synthetic_demo_config",
+      "is_demo_profile": true
+    },
+    {
+      "vehicle_id": "veh_car",
+      "display_name": "Passenger Car",
+      "vehicle_category": "car",
+      "required_clearance_width_m": 2.3,
+      "supported_surface_categories": ["paved", "concrete", "gravel", "mixed"],
+      "restriction_policy": "standard_demo",
+      "description": "Standard four-wheel passenger car demonstration profile.",
+      "configuration_source": "synthetic_demo_config",
+      "is_demo_profile": true
+    },
+    {
+      "vehicle_id": "veh_ambulance",
+      "display_name": "Emergency Ambulance",
+      "vehicle_category": "ambulance",
+      "required_clearance_width_m": 2.5,
+      "supported_surface_categories": ["paved", "concrete", "gravel", "mixed"],
+      "restriction_policy": "emergency_clearance_demo",
+      "description": "Rural emergency medical ambulance demonstration profile.",
+      "configuration_source": "synthetic_demo_config",
+      "is_demo_profile": true
+    },
+    {
+      "vehicle_id": "veh_fire_truck",
+      "display_name": "Fire Tender",
+      "vehicle_category": "fire_truck",
+      "required_clearance_width_m": 3.5,
+      "supported_surface_categories": ["paved", "concrete", "gravel"],
+      "restriction_policy": "heavy_vehicle_demo",
+      "description": "Heavy fire response tender demonstration profile.",
+      "configuration_source": "synthetic_demo_config",
+      "is_demo_profile": true
+    }
+  ]
+}
