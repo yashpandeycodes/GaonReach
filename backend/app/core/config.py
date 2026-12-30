@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     """
 
     model_config = SettingsConfigDict(
-        env_file=DEFAULT_ENV_FILE,
+        env_file=(REPO_ROOT / ".env", DEFAULT_ENV_FILE),
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,
@@ -66,9 +66,9 @@ class Settings(BaseSettings):
 
     # Phase 6 AI provider configuration (Member 3 env var names)
     gemini_api_key: SecretStr | None = Field(default=None)
-    gaonreach_vision_model: str = Field(default="gemini-2.5-flash", min_length=1, max_length=100)
+    gaonreach_vision_model: str = Field(default="gemini-3-flash-preview", min_length=1, max_length=100)
     gaonreach_vision_timeout_seconds: float = Field(default=30.0, ge=1.0, le=120.0)
-    gaonreach_speech_model: str = Field(default="gemini-2.5-flash", min_length=1, max_length=100)
+    gaonreach_speech_model: str = Field(default="gemini-3-flash-preview", min_length=1, max_length=100)
     gaonreach_speech_timeout_seconds: float = Field(default=45.0, ge=1.0, le=180.0)
     fire_truck_allow_provisional_profile: bool = Field(default=False)
 

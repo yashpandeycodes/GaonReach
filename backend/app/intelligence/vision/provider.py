@@ -18,7 +18,7 @@ from urllib import request as urllib_request
 from ..interfaces import IntelligenceModuleError
 from .validation import ValidatedImage
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3-flash-preview"
 DEFAULT_TIMEOUT_SECONDS = 30.0
 DEFAULT_PROMPT_PATH = (
     Path(__file__).resolve().parents[1] / "prompts" / "road_condition_vision.txt"

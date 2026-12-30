@@ -81,7 +81,7 @@ _SOURCE_TO_PROVENANCE: dict[str, DataProvenance] = {
     "community_reported": DataProvenance.OBSERVED,
     "ai_inferred": DataProvenance.AI_INFERRED,
     "field_verified": DataProvenance.VERIFIED,
-    "admin_reviewed": DataProvenance.VERIFIED,
+    "admin_reviewed": DataProvenance.OBSERVED,
     "system_derived": DataProvenance.AI_INFERRED,
     "observed": DataProvenance.OBSERVED,
     "verified": DataProvenance.VERIFIED,

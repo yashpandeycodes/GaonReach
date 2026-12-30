@@ -111,6 +111,13 @@ class SeverityLevel(StrEnum):
     UNKNOWN = "unknown"
 
 
+class EvidenceFreshness(StrEnum):
+    FRESH = "fresh"
+    AGING = "aging"
+    STALE = "stale"
+    UNKNOWN = "unknown"
+
+
 class ObservationSourceType(StrEnum):
     COMMUNITY_REPORT = "community_report"
     VOICE_REPORT = "voice_report"
