@@ -11,12 +11,13 @@ on top of real mapped road geometry.
 
 from __future__ import annotations
 
+import asyncio
 import math
 from typing import Any, Literal
 
 import httpx
 import networkx as nx
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/live-map", tags=["Live Real-World Map"])
@@ -365,14 +366,140 @@ class OSRMRouteRequest(BaseModel):
     flood_level: float = Field(default=0.0, ge=0.0, le=100.0)
 
 
-@router.post("/osrm-route")
-async def compute_osrm_route(body: OSRMRouteRequest) -> dict[str, Any]:
-    """Compute real point-to-point road routing anywhere in India via OSRM,
-    enriched with live Open-Meteo weather and Member 3's passability engine.
+def _distance_to_polyline_m(
+    lon: float, lat: float, coords: list[list[float]]
+) -> float:
+    """Fast minimum distance (meters) from a point to a GeoJSON LineString."""
+    if not coords:
+        return float("inf")
+    step = max(1, len(coords) // 80)
+    sampled = coords[::step]
+    if sampled[-1] != coords[-1]:
+        sampled.append(coords[-1])
+    return min(_haversine_m(lon, lat, float(c[0]), float(c[1])) for c in sampled)
+
+
+def _route_midpoint(coords: list[list[float]]) -> tuple[float, float]:
+    mid = coords[len(coords) // 2]
+    return float(mid[0]), float(mid[1])
+
+
+async def _fetch_db_reports_in_bbox(
+    request: Request,
+    min_lon: float,
+    min_lat: float,
+    max_lon: float,
+    max_lat: float,
+) -> tuple[list[dict[str, Any]], bool]:
+    """Query active citizen road reports from Supabase/PostGIS within bbox.
+
+    Gracefully returns ([], False) if DB is unavailable or unconfigured.
     """
+    sessionmaker = getattr(request.app.state, "db_sessionmaker", None)
+    if sessionmaker is None:
+        return [], False
+
+    try:
+        from sqlalchemy import text
+
+        sql = text(
+            """
+            SELECT
+                id::text AS id,
+                issue_category,
+                description,
+                landmark_text,
+                verification_status,
+                observed_at,
+                ST_X(gps_geom) AS lon,
+                ST_Y(gps_geom) AS lat
+            FROM reports
+            WHERE workflow_status NOT IN ('rejected', 'archived', 'resolved')
+              AND ST_X(gps_geom) BETWEEN :min_lon AND :max_lon
+              AND ST_Y(gps_geom) BETWEEN :min_lat AND :max_lat
+            ORDER BY observed_at DESC
+            LIMIT 60
+            """
+        )
+        async with sessionmaker() as session:
+            result = await session.execute(
+                sql,
+                {
+                    "min_lon": min_lon,
+                    "min_lat": min_lat,
+                    "max_lon": max_lon,
+                    "max_lat": max_lat,
+                },
+            )
+            rows = [
+                {
+                    "id": str(row["id"]),
+                    "issue_category": str(row["issue_category"]),
+                    "description": str(row["description"] or "")[:140],
+                    "landmark_text": row["landmark_text"],
+                    "verification_status": str(row["verification_status"]),
+                    "observed_at": (
+                        row["observed_at"].isoformat() if row["observed_at"] else None
+                    ),
+                    "lon": float(row["lon"]),
+                    "lat": float(row["lat"]),
+                }
+                for row in result.mappings().all()
+            ]
+        return rows, True
+    except Exception:
+        return [], False
+
+
+async def _fetch_osrm_candidate(
+    client: httpx.AsyncClient,
+    coords_param: str,
+    label: str,
+    corridor_kind: str,
+    alternatives: bool = False,
+) -> list[dict[str, Any]]:
+    """Fetch one OSRM route (plus optional alternatives) with timeout protection."""
+    alt_flag = "true" if alternatives else "false"
+    url = (
+        f"https://router.project-osrm.org/route/v1/driving/"
+        f"{coords_param}?overview=full&geometries=geojson&alternatives={alt_flag}"
+    )
+    try:
+        r = await client.get(url)
+        r.raise_for_status()
+        data = r.json()
+        out: list[dict[str, Any]] = []
+        for idx, rt in enumerate(data.get("routes") or []):
+            out.append(
+                {
+                    "label": label if idx == 0 else f"{label} (Alt {idx})",
+                    "corridor_kind": corridor_kind if idx == 0 else "native_alt",
+                    "distance_m": float(rt["distance"]),
+                    "duration_s": float(rt["duration"]),
+                    "geometry": rt["geometry"],
+                }
+            )
+        return out
+    except Exception:
+        return []
+
+
+@router.post("/osrm-route")
+async def compute_osrm_route(body: OSRMRouteRequest, request: Request) -> dict[str, Any]:
+    """Compute real vehicle- & flood-aware routing anywhere in India via OSRM.
+
+    Generates real road-following bypass candidates (left/right perpendicular
+    detours) in addition to OSRM's direct route, matches real citizen reports
+    from Supabase/PostGIS, evaluates EVERY candidate with Member 3's
+    RuleBasedPassabilityAssessor, and picks the best route for the selected
+    vehicle and flood level.
+    """
+    from app.intelligence.evidence import RuleBasedEvidenceEvaluator
     from app.intelligence.passability import RuleBasedPassabilityAssessor
     from app.intelligence.schemas import (
+        EvidenceAssessmentRequest,
         EvidenceFreshness,
+        EvidenceItem,
         RoadConditionLabel,
         SeverityLevel,
         SourceType,
@@ -382,106 +509,418 @@ async def compute_osrm_route(body: OSRMRouteRequest) -> dict[str, Any]:
 
     lon1, lat1 = float(body.origin[0]), float(body.origin[1])
     lon2, lat2 = float(body.destination[0]), float(body.destination[1])
-    osrm_url = (
-        f"https://router.project-osrm.org/route/v1/driving/"
-        f"{lon1},{lat1};{lon2},{lat2}?overview=full&geometries=geojson&alternatives=true"
-    )
 
-    try:
-        async with httpx.AsyncClient(timeout=15.0, headers={"User-Agent": _USER_AGENT}) as client:
-            r = await client.get(osrm_url)
-            r.raise_for_status()
-            osrm_data = r.json()
-    except Exception as exc:
+    # Build perpendicular left/right detour waypoints for real road-following alternatives
+    dx = lon2 - lon1
+    dy = lat2 - lat1
+    chord_deg = math.hypot(dx, dy)
+    mid_lon = (lon1 + lon2) / 2.0
+    mid_lat = (lat1 + lat2) / 2.0
+
+    # Offset proportional to trip length (clamped ~0.9 km – ~9 km)
+    offset_deg = max(0.008, min(0.08, chord_deg * 0.22)) if chord_deg > 0.001 else 0.01
+    nx_u = -dy / chord_deg if chord_deg > 1e-6 else 0.0
+    ny_u = dx / chord_deg if chord_deg > 1e-6 else 1.0
+
+    wp_left = (mid_lon + nx_u * offset_deg, mid_lat + ny_u * offset_deg)
+    wp_right = (mid_lon - nx_u * offset_deg, mid_lat - ny_u * offset_deg)
+
+    async with httpx.AsyncClient(timeout=12.0, headers={"User-Agent": _USER_AGENT}) as client:
+        results = await asyncio.gather(
+            _fetch_osrm_candidate(
+                client,
+                f"{lon1},{lat1};{lon2},{lat2}",
+                "Direct Spine Corridor",
+                "direct",
+                alternatives=True,
+            ),
+            _fetch_osrm_candidate(
+                client,
+                f"{lon1},{lat1};{wp_left[0]:.5f},{wp_left[1]:.5f};{lon2},{lat2}",
+                "Outer Bypass A (North/West)",
+                "bypass_a",
+            ),
+            _fetch_osrm_candidate(
+                client,
+                f"{lon1},{lat1};{wp_right[0]:.5f},{wp_right[1]:.5f};{lon2},{lat2}",
+                "Outer Bypass B (South/East)",
+                "bypass_b",
+            ),
+        )
+
+    raw_candidates = [item for group in results for item in group]
+    if not raw_candidates:
         raise HTTPException(
             status_code=503,
-            detail=f"Real-time routing service is temporarily unavailable ({type(exc).__name__}).",
-        ) from exc
+            detail="Real-time routing service is temporarily unavailable.",
+        )
 
-    routes = osrm_data.get("routes") or []
-    if not routes:
-        return {
-            "data": {
-                "status": "no_route",
-                "message": "No driving route found between the selected locations.",
-                "primary_route": None,
-                "alternatives": [],
-                "weather": {"available": False},
-            }
-        }
+    # Deduplicate candidates whose geometry/distance is effectively identical
+    candidates: list[dict[str, Any]] = []
+    for cand in raw_candidates:
+        coords = cand["geometry"].get("coordinates") or []
+        if len(coords) < 2:
+            continue
+        c_mid = _route_midpoint(coords)
+        is_dup = False
+        for existing in candidates:
+            e_mid = _route_midpoint(existing["geometry"]["coordinates"])
+            mid_sep = _haversine_m(c_mid[0], c_mid[1], e_mid[0], e_mid[1])
+            dist_ratio = abs(cand["distance_m"] - existing["distance_m"]) / max(
+                1.0, existing["distance_m"]
+            )
+            if mid_sep < 350.0 and dist_ratio < 0.04:
+                is_dup = True
+                break
+        if not is_dup:
+            candidates.append(cand)
 
-    mid_lat = (lat1 + lat2) / 2.0
-    mid_lon = (lon1 + lon2) / 2.0
+    # Gather bounding box for live Supabase/PostGIS citizen report lookup
+    all_lons = [c[0] for cand in candidates for c in cand["geometry"]["coordinates"]]
+    all_lats = [c[1] for cand in candidates for c in cand["geometry"]["coordinates"]]
+    pad = 0.02
+    db_reports, db_reports_loaded = await _fetch_db_reports_in_bbox(
+        request,
+        min(all_lons) - pad,
+        min(all_lats) - pad,
+        max(all_lons) + pad,
+        max(all_lats) + pad,
+    )
+
     weather = await _fetch_weather(mid_lat, mid_lon)
+    live_rain = (
+        float(weather.get("precipitation_mm") or 0.0) if weather.get("available") else 0.0
+    )
 
-    primary = routes[0]
-    distance_km = round(float(primary["distance"]) / 1000.0, 2)
-    base_duration_min = float(primary["duration"]) / 60.0
-
-    # Vehicle speed & monsoon flood delay factors (explicitly estimated/simulated)
     vehicle_factor = {
         "two_wheeler": 0.95,
         "car": 1.0,
         "ambulance": 0.92,
         "fire_truck": 1.28,
     }[body.vehicle]
-    flood_delay_factor = 1.0 + (body.flood_level / 100.0) * 0.85
-    eta_minutes = round(base_duration_min * vehicle_factor * flood_delay_factor, 1)
 
-    # Invoke REAL Member 3 Passability Engine!
     m3_vehicle_map = {
         "two_wheeler": VehicleType.TWO_WHEELER,
         "car": VehicleType.CAR,
         "ambulance": VehicleType.AMBULANCE,
         "fire_truck": VehicleType.TRUCK,
     }
-    conditions: list[RoadConditionLabel] = []
-    severity = SeverityLevel.NONE
-    est_water_cm: float | None = None
+    category_map = {
+        "waterlogging": RoadConditionLabel.WATERLOGGING,
+        "muddy": RoadConditionLabel.MUD,
+        "potholes": RoadConditionLabel.POTHOLE,
+        "damaged": RoadConditionLabel.DAMAGED_SURFACE,
+        "obstruction": RoadConditionLabel.OBSTRUCTION,
+        "normal": RoadConditionLabel.NORMAL,
+    }
 
-    if body.flood_level >= 70:
-        conditions.append(RoadConditionLabel.WATERLOGGING)
-        severity = SeverityLevel.HIGH
-        est_water_cm = round(body.flood_level * 0.35, 1)
-    elif body.flood_level >= 30:
-        conditions.append(RoadConditionLabel.WATERLOGGING)
-        severity = SeverityLevel.MODERATE
-        est_water_cm = round(body.flood_level * 0.25, 1)
-    else:
-        conditions.append(RoadConditionLabel.NORMAL)
-
-    live_rain = float(weather.get("precipitation_mm") or 0.0) if weather.get("available") else 0.0
-    if live_rain >= 5.0 and RoadConditionLabel.WATERLOGGING not in conditions:
-        conditions.append(RoadConditionLabel.WATERLOGGING)
-        severity = SeverityLevel.MODERATE
+    # Vehicle-specific detour tolerance & simulated monsoon corridor exposure
+    # Direct low-lying village/town spines accumulate water faster than wider outer bypasses.
+    corridor_flood_exposure = {
+        "direct": 1.0,
+        "native_alt": 0.72,
+        "bypass_a": 0.42,
+        "bypass_b": 0.58,
+    }
+    vehicle_flood_sensitivity = {
+        "two_wheeler": 0.65,
+        "car": 0.95,
+        "ambulance": 1.25,
+        "fire_truck": 1.45,
+    }[body.vehicle]
 
     assessor = RuleBasedPassabilityAssessor()
-    pass_res = assessor.assess(
-        VehiclePassabilityRequest(
-            road_segment_id="live-osrm-corridor",
-            vehicle_type=m3_vehicle_map[body.vehicle],
-            observed_conditions=conditions,
-            severity=severity,
-            water_depth_cm=est_water_cm,
-            road_width_meters=None,  # Unknown width on general OSM corridor — kept honest!
-            evidence_freshness=EvidenceFreshness.FRESH if weather.get("available") else EvidenceFreshness.UNKNOWN,
-            evidence_sources=[SourceType.SYSTEM_DERIVED],
-            has_field_verification=False,
+    scored_candidates: list[dict[str, Any]] = []
+
+    for cand in candidates:
+        coords = cand["geometry"]["coordinates"]
+        dist_km = round(cand["distance_m"] / 1000.0, 2)
+        base_min = cand["duration_s"] / 60.0
+        exposure = corridor_flood_exposure.get(cand["corridor_kind"], 0.65)
+        effective_flood = min(100.0, body.flood_level * exposure)
+
+        # Match REAL citizen reports within 600 m of this candidate polyline
+        matched: list[dict[str, Any]] = []
+        report_penalty = 0.0
+        conditions: list[RoadConditionLabel] = []
+        has_verified = False
+
+        for rep in db_reports:
+            d_m = _distance_to_polyline_m(rep["lon"], rep["lat"], coords)
+            if d_m <= 600.0:
+                matched.append({**rep, "distance_m": round(d_m)})
+                cat = category_map.get(rep["issue_category"], RoadConditionLabel.UNKNOWN)
+                if cat not in conditions and cat != RoadConditionLabel.UNKNOWN:
+                    conditions.append(cat)
+                is_conf = rep["verification_status"] in ("confirmed", "verified")
+                if is_conf:
+                    has_verified = True
+                if rep["issue_category"] in ("waterlogging", "obstruction"):
+                    report_penalty += 26.0 if is_conf else 14.0
+                elif rep["issue_category"] in ("muddy", "damaged"):
+                    report_penalty += 14.0 if is_conf else 8.0
+                elif rep["issue_category"] == "potholes":
+                    report_penalty += 6.0 if is_conf else 3.0
+
+        severity = SeverityLevel.NONE
+        est_water_cm: float | None = None
+        if effective_flood >= 65:
+            if RoadConditionLabel.WATERLOGGING not in conditions:
+                conditions.append(RoadConditionLabel.WATERLOGGING)
+            severity = SeverityLevel.HIGH
+            est_water_cm = round(effective_flood * 0.35, 1)
+        elif effective_flood >= 28:
+            if RoadConditionLabel.WATERLOGGING not in conditions:
+                conditions.append(RoadConditionLabel.WATERLOGGING)
+            severity = SeverityLevel.MODERATE
+            est_water_cm = round(effective_flood * 0.24, 1)
+
+        if live_rain >= 5.0 and RoadConditionLabel.WATERLOGGING not in conditions:
+            conditions.append(RoadConditionLabel.WATERLOGGING)
+            if severity == SeverityLevel.NONE:
+                severity = SeverityLevel.MODERATE
+
+        if not conditions:
+            conditions.append(RoadConditionLabel.NORMAL)
+
+        if any(c in (RoadConditionLabel.OBSTRUCTION, RoadConditionLabel.WATERLOGGING) for c in conditions):
+            if severity == SeverityLevel.NONE and matched:
+                severity = SeverityLevel.MODERATE
+
+        # Adjust ETA by vehicle speed, simulated corridor flood delay, and matched hazards
+        flood_delay_factor = 1.0 + (effective_flood / 100.0) * 0.9
+        report_delay_min = min(15.0, report_penalty * 0.15)
+        eta_minutes = round(base_min * vehicle_factor * flood_delay_factor + report_delay_min, 1)
+
+        # Total routing cost balances travel time, vehicle flood sensitivity, and real DB reports
+        flood_cost = (effective_flood * 0.32) * vehicle_flood_sensitivity
+        # Fire trucks and ambulances prefer slightly longer reliable corridors over narrow direct spines
+        distance_detour_bias = 0.0
+        if body.vehicle == "fire_truck" and cand["corridor_kind"] == "bypass_a":
+            distance_detour_bias = -12.0
+        elif body.vehicle == "two_wheeler" and cand["corridor_kind"] == "direct":
+            distance_detour_bias = -8.0
+
+        total_score = eta_minutes + flood_cost + (report_penalty * 0.65) + distance_detour_bias
+
+        sources: list[SourceType] = [SourceType.SYSTEM_DERIVED]
+        if matched:
+            sources.append(SourceType.COMMUNITY_REPORTED)
+        if has_verified:
+            sources.append(SourceType.FIELD_VERIFIED)
+
+        pass_res = assessor.assess(
+            VehiclePassabilityRequest(
+                road_segment_id=f"live-{cand['corridor_kind']}",
+                vehicle_type=m3_vehicle_map[body.vehicle],
+                observed_conditions=conditions,
+                severity=severity,
+                water_depth_cm=est_water_cm,
+                road_width_meters=None,
+                evidence_freshness=(
+                    EvidenceFreshness.FRESH
+                    if (weather.get("available") or matched)
+                    else EvidenceFreshness.UNKNOWN
+                ),
+                evidence_sources=sources,
+                has_field_verification=has_verified,
+            )
+        )
+
+        scored_candidates.append(
+            {
+                **cand,
+                "distance_km": dist_km,
+                "eta_minutes": eta_minutes,
+                "effective_flood_pct": round(effective_flood),
+                "total_score": round(total_score, 2),
+                "matched_reports": matched,
+                "assessment": pass_res,
+            }
+        )
+
+    scored_candidates.sort(key=lambda c: c["total_score"])
+    best = scored_candidates[0]
+    switched_from_direct = best["corridor_kind"] != "direct"
+
+    # Build Member 3 Evidence Intelligence assessment for the selected route
+    from datetime import datetime, timezone
+
+    ev_items: list[EvidenceItem] = []
+    for rep in best["matched_reports"]:
+        rep_dt: datetime | None = None
+        if rep.get("observed_at"):
+            try:
+                rep_dt = datetime.fromisoformat(str(rep["observed_at"]).replace("Z", "+00:00"))
+            except ValueError:
+                rep_dt = None
+        ev_source = (
+            SourceType.FIELD_VERIFIED
+            if rep["verification_status"] in ("confirmed", "verified")
+            else SourceType.COMMUNITY_REPORTED
+        )
+        rep_cond = category_map.get(rep["issue_category"], RoadConditionLabel.UNKNOWN)
+        ev_items.append(
+            EvidenceItem(
+                evidence_id=f"rep-{rep['id']}",
+                report_id=rep["id"],
+                source_type=ev_source,
+                observed_at=rep_dt,
+                condition_labels=[rep_cond],
+                severity=(
+                    SeverityLevel.HIGH
+                    if rep["issue_category"] in ("waterlogging", "obstruction")
+                    else SeverityLevel.MODERATE
+                ),
+            )
+        )
+
+    if weather.get("available"):
+        ev_items.append(
+            EvidenceItem(
+                evidence_id="live-weather-open-meteo",
+                source_type=SourceType.SYSTEM_DERIVED,
+                observed_at=datetime.now(timezone.utc),
+                condition_labels=(
+                    [RoadConditionLabel.WATERLOGGING]
+                    if live_rain >= 5.0
+                    else [RoadConditionLabel.NORMAL]
+                ),
+                severity=SeverityLevel.MODERATE if live_rain >= 5.0 else SeverityLevel.NONE,
+            )
+        )
+
+    ev_evaluator = RuleBasedEvidenceEvaluator(monsoon_mode=body.flood_level >= 30)
+    ev_res = ev_evaluator.evaluate(
+        EvidenceAssessmentRequest(
+            road_segment_id=f"live-{best['corridor_kind']}",
+            items=ev_items,
         )
     )
+
+    # Structured Road Restrictions (what Google Maps does NOT show)
+    road_restrictions: list[dict[str, str]] = []
+    if best["effective_flood_pct"] >= 65:
+        road_restrictions.append(
+            {
+                "type": "waterlogging",
+                "severity": "high",
+                "label": f"Severe waterlogging risk ({best['effective_flood_pct']}% simulated exposure)",
+                "source": "Simulated Monsoon",
+            }
+        )
+    elif best["effective_flood_pct"] >= 28:
+        road_restrictions.append(
+            {
+                "type": "waterlogging",
+                "severity": "moderate",
+                "label": f"Moderate waterlogging risk ({best['effective_flood_pct']}% simulated exposure)",
+                "source": "Simulated Monsoon",
+            }
+        )
+
+    if live_rain >= 5.0:
+        road_restrictions.append(
+            {
+                "type": "live_rain",
+                "severity": "moderate",
+                "label": f"Active rainfall detected ({live_rain} mm/hr)",
+                "source": "Open-Meteo Live",
+            }
+        )
+
+    for rep in best["matched_reports"][:4]:
+        road_restrictions.append(
+            {
+                "type": rep["issue_category"],
+                "severity": (
+                    "high"
+                    if rep["issue_category"] in ("waterlogging", "obstruction")
+                    else "moderate"
+                ),
+                "label": (
+                    f"{rep['issue_category'].replace('_', ' ').title()} reported"
+                    + (f" near {rep['landmark_text']}" if rep.get("landmark_text") else "")
+                    + f" ({rep['distance_m']} m from route)"
+                ),
+                "source": (
+                    "Field Verified"
+                    if rep["verification_status"] in ("confirmed", "verified")
+                    else "Community Report"
+                ),
+            }
+        )
+
+    if body.vehicle == "fire_truck":
+        road_restrictions.append(
+            {
+                "type": "width_unverified",
+                "severity": "caution",
+                "label": "Road width & bridge clearance unverified on general OSM corridor",
+                "source": "Safety Rule",
+            }
+        )
+    elif not road_restrictions:
+        road_restrictions.append(
+            {
+                "type": "unverified_surface",
+                "severity": "info",
+                "label": "No active closures reported — local road width remains unverified",
+                "source": "OSM Baseline",
+            }
+        )
+
+    # Provenance & uncertainty summary
+    uncertainty_level = ev_res.uncertainty.level.value if ev_res.uncertainty else "high"
+    uncertainty_reasons: list[str] = []
+    if not best["matched_reports"]:
+        uncertainty_reasons.append("No recent citizen reports near this corridor.")
+    if not ev_res.is_verified:
+        uncertainty_reasons.append("No field-verified inspection on this route.")
+    if best["assessment"].missing_information:
+        uncertainty_reasons.extend(best["assessment"].missing_information[:2])
+    if ev_res.has_conflict:
+        uncertainty_reasons.append("Conflicting road reports detected on this corridor.")
+    if body.flood_level > 0:
+        uncertainty_reasons.append("Monsoon flood impact is simulated, not sensor-measured.")
+
+    if switched_from_direct:
+        if best["matched_reports"]:
+            route_reason = (
+                f"Rerouted via {best['label']} for {body.vehicle.replace('_', ' ')} "
+                f"to reduce hazard exposure from reported road issues and "
+                f"{int(body.flood_level)}% monsoon level."
+            )
+        elif body.vehicle == "fire_truck":
+            route_reason = (
+                f"Selected {best['label']} as the preferred arterial corridor for a fire truck "
+                f"({int(body.flood_level)}% simulated rain)."
+            )
+        else:
+            route_reason = (
+                f"Rerouted via {best['label']} for {body.vehicle.replace('_', ' ')} due to "
+                f"higher simulated waterlogging exposure on the direct spine ({int(body.flood_level)}%)."
+            )
+    else:
+        route_reason = (
+            f"Direct corridor selected as best option for {body.vehicle.replace('_', ' ')} "
+            f"at {int(body.flood_level)}% simulated monsoon level."
+        )
 
     alternatives = [
         {
             "type": "Feature",
             "geometry": alt["geometry"],
             "properties": {
-                "distance_km": round(float(alt["distance"]) / 1000.0, 2),
-                "eta_minutes": round(
-                    (float(alt["duration"]) / 60.0) * vehicle_factor * flood_delay_factor, 1
-                ),
+                "label": alt["label"],
+                "distance_km": alt["distance_km"],
+                "eta_minutes": alt["eta_minutes"],
+                "passability": alt["assessment"].passability.value,
+                "effective_flood_pct": alt["effective_flood_pct"],
+                "report_count": len(alt["matched_reports"]),
             },
         }
-        for alt in routes[1:]
+        for alt in scored_candidates[1:]
     ]
 
     return {
@@ -489,26 +928,61 @@ async def compute_osrm_route(body: OSRMRouteRequest) -> dict[str, Any]:
             "status": "route_found",
             "vehicle": body.vehicle,
             "flood_level": body.flood_level,
-            "distance_km": distance_km,
-            "eta_minutes": eta_minutes,
+            "route_label": best["label"],
+            "route_reason": route_reason,
+            "switched_from_direct": switched_from_direct,
+            "distance_km": best["distance_km"],
+            "eta_minutes": best["eta_minutes"],
             "primary_route": {
                 "type": "Feature",
-                "geometry": primary["geometry"],
+                "geometry": best["geometry"],
                 "properties": {
-                    "distance_km": distance_km,
-                    "eta_minutes": eta_minutes,
+                    "label": best["label"],
+                    "distance_km": best["distance_km"],
+                    "eta_minutes": best["eta_minutes"],
                     "vehicle": body.vehicle,
+                    "passability": best["assessment"].passability.value,
                 },
             },
             "alternatives": alternatives,
+            "reports_checked": len(db_reports),
+            "db_reports_loaded": db_reports_loaded,
+            "matched_reports": best["matched_reports"][:10],
             "weather": weather,
             "vehicle_assessment": {
-                "passability": pass_res.passability.value,
-                "status": pass_res.status.value,
-                "reasons": pass_res.reasons,
-                "missing_information": pass_res.missing_information,
-                "warnings": pass_res.warnings,
+                "passability": best["assessment"].passability.value,
+                "status": best["assessment"].status.value,
+                "reasons": best["assessment"].reasons,
+                "missing_information": best["assessment"].missing_information,
+                "warnings": best["assessment"].warnings,
             },
-            "note": "Real road geometry via OpenStreetMap/OSRM · Weather via Open-Meteo · Flood impact is simulated.",
+            "road_restrictions": road_restrictions,
+            "evidence_summary": {
+                "freshness": ev_res.freshness.value,
+                "evidence_quality": ev_res.evidence_quality,
+                "verification_status": ev_res.verification_status,
+                "is_verified": ev_res.is_verified,
+                "has_conflict": ev_res.has_conflict,
+                "duplicate_count": ev_res.duplicate_count,
+                "independent_source_count": ev_res.independent_source_count,
+                "review_recommended": ev_res.review_recommended,
+                "uncertainty_level": uncertainty_level,
+                "uncertainty_reasons": uncertainty_reasons,
+                "provenance": [
+                    "OpenStreetMap / OSRM",
+                    "Open-Meteo Weather" if weather.get("available") else "Weather Offline",
+                    (
+                        f"Supabase Reports ({len(best['matched_reports'])} matched)"
+                        if db_reports_loaded
+                        else "Reports DB Offline"
+                    ),
+                    "Simulated Flood Overlay" if body.flood_level > 0 else "Dry Baseline",
+                ],
+            },
+            "note": (
+                "Real OpenStreetMap/OSRM road geometries (direct + bypass detours) · "
+                "Live Supabase/PostGIS citizen reports checked · Weather via Open-Meteo · "
+                "Simulated monsoon corridor exposure."
+            ),
         }
     }
