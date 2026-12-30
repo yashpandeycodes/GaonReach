@@ -15,6 +15,8 @@ from app.core.exception_handlers import (
     register_exception_handlers,
 )
 from app.core.logging import configure_logging
+from app.database.engine import create_db_engine
+from app.database.session import create_session_factory
 from app.middleware.request_id import RequestIdMiddleware
 from app.schemas.errors import ErrorResponse
 
@@ -26,20 +28,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        db_configured = resolved_settings.database_url is not None
+        db_engine = create_db_engine(resolved_settings)
+        app.state.db_engine = db_engine
+        app.state.db_sessionmaker = (
+            create_session_factory(db_engine) if db_engine is not None else None
+        )
         logger.info(
             "Starting GaonReach backend",
             extra={
                 "event": "startup",
                 "environment": resolved_settings.app_env,
-                "database_configured": db_configured,
+                "database_configured": db_engine is not None,
             },
         )
-        yield
-        logger.info(
-            "Shutting down GaonReach backend",
-            extra={"event": "shutdown"},
-        )
+        try:
+            yield
+        finally:
+            if db_engine is not None:
+                await db_engine.dispose()
+            app.state.db_engine = None
+            app.state.db_sessionmaker = None
+            logger.info(
+                "Shutting down GaonReach backend",
+                extra={"event": "shutdown"},
+            )
 
     app = FastAPI(
         title=resolved_settings.app_name,
@@ -60,6 +72,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         },
     )
     app.state.settings = resolved_settings
+    app.state.db_engine = None
+    app.state.db_sessionmaker = None
 
     register_exception_handlers(app)
 

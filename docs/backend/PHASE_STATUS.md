@@ -115,15 +115,66 @@
 
 ---
 
-## Phase 2 — Supabase, PostgreSQL and PostGIS
+## Phase 2A — Supabase Project and PostGIS Configuration
+- **Status:** Completed (Manual Infrastructure Setup)
+- **Objective:** Provision Supabase PostgreSQL project (Mumbai region), verify Session pooler connectivity with `sslmode=verify-full` and local CA certificate, and confirm PostGIS `3.3.7` in schema `extensions`.
+- **Deliverables:**
+  - Supabase project (`GaonReach`, Mumbai) with PostGIS `3.3.7` enabled in `extensions`
+  - Local `backend/.env` and `backend/prod-ca-2021.crt` configured and gitignored (`.gitignore` updated by user)
+- **Validation performed:**
+  - Manual Supabase SQL Editor verification of `extensions.ST_AsText(extensions.ST_SetSRID(extensions.ST_MakePoint(85.8259, 20.2938), 4326))` -> `POINT(85.8259 20.2938)`
+  - `git check-ignore -v backend/.env backend/prod-ca-2021.crt` verified both files are ignored
+
+---
+
+## Phase 2B — PostgreSQL, PostGIS and SQLAlchemy Connection Infrastructure
+- **Status:** Implementation Completed & Live Connectivity Verified
+- **Objective:** Install SQLAlchemy 2.x async (`psycopg[binary]` + `geoalchemy2`), implement lazy application-scoped `AsyncEngine`, conservative Session-pooler pooling, request-scoped `AsyncSession` dependency, bounded `SELECT 1` health checks, and read-only PostGIS diagnostics without creating tables or migrations.
+- **Deliverables:**
+  - `backend/app/database/{__init__,engine,session,health,diagnostics}.py`
+  - Updated `backend/app/core/config.py`, `backend/app/main.py`, `backend/app/api/v1/endpoints/health.py`, `backend/.env.example`, `backend/requirements.txt`
+  - `backend/tests/integration/{test_database_engine,test_database_session,test_database_health,test_postgis_connectivity}.py` and updated `test_health.py`
+  - `docs/backend/DATABASE_SETUP.md`, updated `docs/backend/LOCAL_DEVELOPMENT.md` and `docs/backend/PHASE_STATUS.md`
+- **Files created:**
+  - `backend/app/database/{engine,session,health,diagnostics}.py`
+  - `backend/tests/integration/{test_database_engine,test_database_session,test_database_health,test_postgis_connectivity}.py`
+  - `docs/backend/DATABASE_SETUP.md`
+- **Files modified:**
+  - `backend/app/database/__init__.py`, `backend/app/core/config.py`, `backend/app/main.py`, `backend/app/api/v1/endpoints/health.py`, `backend/.env.example`, `backend/requirements.txt`, `backend/tests/integration/test_health.py`, `docs/backend/LOCAL_DEVELOPMENT.md`, `docs/backend/PHASE_STATUS.md`
+- **Validation performed:**
+  - **Implementation completed:** `compileall` and `pip check` clean; no tables, models, or migrations created.
+  - **Offline tests passed:** `42 passed, 1 skipped` (opt-in live DB test skipped by default in offline runs).
+  - **Live PostgreSQL connection verified:** `diagnostics.py`, live `uvicorn` (`GET /api/v1/health` -> `200`, `database_status: "connected"`), and opt-in `GAONREACH_RUN_LIVE_DB_TESTS=1` pytest (`2 passed`).
+  - **Live PostGIS verified:** PostGIS `3.3.7` in schema `extensions`, spatial query `POINT(85.8259 20.2938)` passed (`ssl_in_use=True`).
+- **Outstanding issues:**
+  - On Windows without `--reload`, Uvicorn defaults to `ProactorEventLoop`; use `--loop app.database.engine:selector_loop_factory` or `--reload` for `psycopg` 3 async compatibility.
+- **External dependencies:** `MIGRATION_DATABASE_URL` and Supabase Auth/Storage keys intentionally unconfigured until Phases 2D / 3.
+- **Completion criteria:** Met — offline suite, contract regression, live read-only PostgreSQL/PostGIS diagnostics, live HTTP `/api/v1/health`, and credential protection checks pass.
+
+---
+
+## Phase 2C — Database ORM Models and Spatial Schema Design
 - **Status:** Pending
-- **Objective:** Configure SQLAlchemy 2.x + GeoAlchemy2 engine/session management, ORM models, canonical Alembic migrations (`backend/migrations/`), and pilot village seed pipeline (`database/seed/`).
-- **Deliverables:** `backend/app/database/`, `backend/app/models/`, `backend/migrations/` initial revision, `database/seed/` importer using `app.routing.dataset_loader`.
+- **Objective:** Design and implement SQLAlchemy 2.x + GeoAlchemy2 ORM models aligned with Phase 0B contracts and GIS mappings.
+- **Deliverables:** `backend/app/models/` ORM models and unit/integration model tests.
 - **Files created:** None yet.
 - **Files modified:** None yet.
 - **Validation performed:** None yet.
 - **Outstanding issues:** None yet.
-- **External dependencies:** Supabase/PostgreSQL + PostGIS instance credentials (local env) and Member 4 `dataset_loader` availability on merged/synced branch.
+- **External dependencies:** Phase 2B database engine and Member 4 schema mapping confirmation.
+- **Completion criteria:** Models align with contracts and PostGIS `EPSG:4326` conventions.
+
+---
+
+## Phase 2D — Alembic Migrations and Pilot Village Seed
+- **Status:** Pending
+- **Objective:** Configure Alembic in `backend/migrations/`, generate initial schema migration, and seed synthetic pilot village (`datasets/gis/`) via `database/seed/`.
+- **Deliverables:** `backend/migrations/` initial revision, `database/seed/` importer using `app.routing.dataset_loader`.
+- **Files created:** None yet.
+- **Files modified:** None yet.
+- **Validation performed:** None yet.
+- **Outstanding issues:** None yet.
+- **External dependencies:** `MIGRATION_DATABASE_URL` configured locally and Member 4 `dataset_loader` merged/available.
 - **Completion criteria:** Migrations apply cleanly and synthetic pilot village seeds without losing `is_synthetic`/`source` metadata.
 
 ---

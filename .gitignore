@@ -58,6 +58,7 @@ temp/
 uploads/
 tmp_uploads/
 backend/uploads/
+backend/prod-ca-2021.crt
 
 # --- Operating system files ---
 .DS_Store

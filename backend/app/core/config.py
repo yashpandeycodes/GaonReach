@@ -32,6 +32,7 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,
+        hide_input_in_errors=True,
     )
 
     app_name: str = Field(default="GaonReach", min_length=1, max_length=100)
@@ -42,6 +43,13 @@ class Settings(BaseSettings):
 
     database_url: SecretStr | None = Field(default=None)
     migration_database_url: SecretStr | None = Field(default=None)
+
+    db_pool_size: int = Field(default=3, ge=1, le=20)
+    db_max_overflow: int = Field(default=2, ge=0, le=20)
+    db_pool_timeout: int = Field(default=10, ge=1, le=60)
+    db_pool_recycle: int = Field(default=900, ge=60, le=7200)
+    db_connect_timeout: int = Field(default=10, ge=1, le=60)
+    db_health_timeout: int = Field(default=5, ge=1, le=30)
 
     supabase_url: AnyHttpUrl | None = Field(default=None)
     supabase_publishable_key: SecretStr | None = Field(default=None)
@@ -63,6 +71,22 @@ class Settings(BaseSettings):
     def _empty_string_to_none(cls, value: Any) -> Any:
         if isinstance(value, str) and value.strip() == "":
             return None
+        return value
+
+    @field_validator("database_url", "migration_database_url", mode="after")
+    @classmethod
+    def _validate_database_url_scheme(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is None:
+            return None
+        raw = value.get_secret_value().strip()
+        if not (
+            raw.startswith("postgresql+psycopg://")
+            or raw.startswith("postgresql://")
+        ):
+            # Never include the secret URL value in validation error messages.
+            raise ValueError(
+                "Database URL must use the 'postgresql+psycopg://' or 'postgresql://' scheme."
+            )
         return value
 
     @field_validator("app_env", mode="before")

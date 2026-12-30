@@ -7,6 +7,8 @@ import re
 import sys
 from pathlib import Path
 
+from unittest.mock import AsyncMock, patch
+
 import yaml
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator
@@ -17,6 +19,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from app.core.config import Settings  # noqa: E402
+from app.database.health import DatabaseCheckResult  # noqa: E402
 from app.main import create_app  # noqa: E402
 from validate_contracts import build_format_checker, load_schema_registry  # noqa: E402
 
@@ -38,18 +41,27 @@ def test_health_endpoint_returns_truthful_contract_response(client: TestClient) 
     assert body["meta"]["request_id"] == response.headers["x-request-id"]
 
 
-def test_health_reports_unavailable_when_database_url_set_without_phase2_engine() -> None:
+def test_health_reports_unavailable_when_database_check_fails() -> None:
     settings = Settings(
         _env_file=None,
         app_env="development",
-        database_url="postgresql://user:secret@localhost:5432/gaonreach",
+        database_url="postgresql+psycopg://user:secret@localhost:5432/gaonreach",
     )
     app = create_app(settings=settings)
-    with TestClient(app) as c:
-        resp = c.get("/api/v1/health")
+    with patch(
+        "app.api.v1.endpoints.health.check_database_connectivity",
+        new=AsyncMock(
+            return_value=DatabaseCheckResult(
+                status="unavailable", category="unavailable"
+            )
+        ),
+    ):
+        with TestClient(app) as c:
+            resp = c.get("/api/v1/health")
     assert resp.status_code == 200
     body = resp.json()
-    # Must never report "connected" without an actual live database query
+    # Never report connected when real query fails; never leak credentials
+    assert body["data"]["status"] == "degraded"
     assert body["data"]["database_status"] == "unavailable"
     assert "secret" not in resp.text
 

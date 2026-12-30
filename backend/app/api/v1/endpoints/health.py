@@ -5,19 +5,12 @@ from __future__ import annotations
 from fastapi import APIRouter, Request
 
 from app.core.config import Settings, get_settings
+from app.database.health import check_database_connectivity
 from app.schemas.common import build_response_meta, format_utc_timestamp
 from app.schemas.errors import ErrorResponse
-from app.schemas.health import DatabaseStatus, HealthPayload, HealthResponse
+from app.schemas.health import HealthPayload, HealthResponse, HealthStatus
 
 router = APIRouter(tags=["System"])
-
-
-def _determine_database_status(settings: Settings) -> DatabaseStatus:
-    """Report truthful database connectivity status without fabricating connections."""
-    if settings.database_url is None:
-        return "unconfigured"
-    # Phase 1 does not initialize SQLAlchemy/PostGIS connections yet; never claim connected.
-    return "unavailable"
 
 
 @router.get(
@@ -25,8 +18,8 @@ def _determine_database_status(settings: Settings) -> DatabaseStatus:
     operation_id="getHealth",
     summary="Backend health check",
     description=(
-        "Verify backend process readiness and truthful dependency configuration status. "
-        "Publicly accessible without authentication."
+        "Verify backend process readiness and truthful database connectivity via a bounded "
+        "SELECT 1 check. Publicly accessible without authentication."
     ),
     response_model=HealthResponse,
     responses={
@@ -37,16 +30,23 @@ def _determine_database_status(settings: Settings) -> DatabaseStatus:
     },
 )
 async def get_health(request: Request) -> HealthResponse:
-    """Return service availability and truthful dependency status."""
+    """Return service availability and real, bounded database connectivity status."""
     settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
-    db_status = _determine_database_status(settings)
+    db_engine = getattr(request.app.state, "db_engine", None)
+    db_check = await check_database_connectivity(
+        db_engine,
+        timeout_seconds=float(settings.db_health_timeout),
+    )
+    overall_status: HealthStatus = (
+        "degraded" if db_check.status == "unavailable" else "ok"
+    )
     now_utc = format_utc_timestamp()
     payload = HealthPayload(
-        status="ok",
+        status=overall_status,
         service=settings.app_name,
         version=settings.app_version,
         environment=settings.app_env,
-        database_status=db_status,
+        database_status=db_check.status,
         timestamp=now_utc,
     )
     return HealthResponse(

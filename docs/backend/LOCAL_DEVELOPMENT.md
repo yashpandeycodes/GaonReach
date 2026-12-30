@@ -1,6 +1,6 @@
 # GaonReach — Backend Local Development Guide
 
-> **Current Phase:** Phase 1 — FastAPI Application Foundation (`0.1.0`)
+> **Current Phase:** Phase 2B — PostgreSQL, PostGIS, and SQLAlchemy Async Infrastructure (`0.1.0`)
 > **Shell:** Windows PowerShell 5.1 (do not use `&&`; separate sequential commands with `;`).
 
 ---
@@ -52,6 +52,8 @@ Or from the repository root (`D:\GaonReach`):
 .\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload --port 8000
 ```
 
+*(Note: When running Uvicorn on Windows without `--reload`, pass `--loop app.database.engine:selector_loop_factory` so `psycopg` 3 async receives a `SelectorEventLoop`.)*
+
 ---
 
 ## 5. Key Local URLs (Phase 1)
@@ -84,7 +86,7 @@ From `D:\GaonReach`:
 
 ---
 
-## 8. Current Implementation Limitations (Phase 1)
+## 8. Current Implementation Limitations (Phase 2B)
 
-- Only `GET /api/v1/health` is registered on `/api/v1`.
-- PostgreSQL/PostGIS, Alembic migrations, Supabase Auth/Storage, Member 3 AI (`app.intelligence`), and Member 4 Routing (`app.routing`) are **not** integrated yet (`database_status` truthfully reports `"unconfigured"` or `"unavailable"`, never `"connected"`).
+- Only `GET /api/v1/health` is registered on `/api/v1` (with live bounded `SELECT 1` database health checks).
+- ORM models, Alembic migrations, Supabase Auth/Storage, Member 3 AI (`app.intelligence`), and Member 4 Routing (`app.routing`) remain deferred to Phases 2C–7.
