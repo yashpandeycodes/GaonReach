@@ -66,4 +66,49 @@
   --gr-sidebar-width: 16.5rem;
   --gr-sidebar-collapsed-width: 4.75rem;
   --gr-header-height: 4rem;
+
+    /* Map and road intelligence */
+  --gr-road-good: #10b981;
+  --gr-road-warning: #e9a23b;
+  --gr-road-critical: #ef4444;
+  --gr-road-unknown: #94a3b8;
+
+  --gr-map-background: #101b2b;
+  --gr-map-surface: #172438;
+
+  /* Interaction and surfaces */
+  --gr-surface-hover: #f0f5f2;
+  --gr-focus-ring: #34d399;
+
+  /* Extended radius scale */
+  --gr-radius-xl: 1.25rem;
+  --gr-radius-2xl: 1.5rem;
+
+  /* Typography — Font Families */
+  --gr-font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --gr-font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --gr-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Typography — Scale */
+  --gr-text-page-title: 1.875rem;      /* 30px */
+  --gr-text-page-title-lg: 2rem;       /* 32px */
+  --gr-text-section: 1.25rem;          /* 20px */
+  --gr-text-card-title: 1rem;          /* 16px */
+  --gr-text-body: 0.875rem;            /* 14px */
+  --gr-text-nav: 0.875rem;             /* 14px */
+  --gr-text-meta: 0.75rem;             /* 12px */
+  --gr-text-stat: 1.75rem;             /* 28px */
+  --gr-text-tech: 0.75rem;             /* 12px */
+
+  /* Typography — Line Heights */
+  --gr-leading-tight: 1.2;
+  --gr-leading-snug: 1.35;
+  --gr-leading-normal: 1.5;
+  --gr-leading-relaxed: 1.6;
+
+  /* Typography — Weights */
+  --gr-weight-regular: 400;
+  --gr-weight-medium: 500;
+  --gr-weight-semibold: 600;
+  --gr-weight-bold: 700;
 }

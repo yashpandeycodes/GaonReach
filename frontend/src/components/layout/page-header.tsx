@@ -25,15 +25,15 @@ export function PageHeader({
     >
       <div className="space-y-1.5">
         {eyebrow ? (
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--gr-emerald-600)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--gr-emerald-600)]">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--gr-navy-900)] sm:text-3xl">
+        <h1 className="font-display text-[1.75rem] font-bold leading-[var(--gr-leading-tight)] tracking-tight text-[var(--gr-navy-900)] sm:text-[var(--gr-text-page-title-lg)]">
           {title}
         </h1>
         {description ? (
-          <p className="max-w-2xl text-sm leading-relaxed text-[var(--gr-text-secondary)]">
+          <p className="max-w-2xl text-sm leading-[var(--gr-leading-relaxed)] text-[var(--gr-text-secondary)]">
             {description}
           </p>
         ) : null}

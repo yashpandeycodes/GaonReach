@@ -47,7 +47,7 @@ export function BrandLogo({
         <div className="flex flex-col leading-none">
           <span
             className={cn(
-              "text-base font-bold tracking-tight",
+              "font-display text-base font-bold tracking-tight",
               isLight ? "text-white" : "text-[var(--gr-navy-900)]",
             )}
           >

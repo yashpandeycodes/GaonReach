@@ -26,8 +26,9 @@
   --color-emerald-100: var(--gr-emerald-100);
   --color-emerald-50: var(--gr-emerald-50);
 
-  --font-sans: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: var(--gr-font-body);
+  --font-display: var(--gr-font-display);
+  --font-mono: var(--gr-font-mono);
 
   --shadow-card: var(--gr-shadow-sm);
   --shadow-card-hover: var(--gr-shadow-md);
@@ -44,7 +45,9 @@
   body {
     background-color: var(--gr-bg);
     color: var(--gr-text-primary);
-    font-family: var(--font-sans);
+    font-family: var(--gr-font-body);
+    font-size: var(--gr-text-body);
+    line-height: var(--gr-leading-normal);
     min-height: 100vh;
   }
 
