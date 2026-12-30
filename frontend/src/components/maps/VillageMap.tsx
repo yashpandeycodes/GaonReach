@@ -143,7 +143,11 @@ export function VillageMap({
     controlledDestination !== undefined ? controlledDestination : selection.destination;
 
   useEffect(() => {
-    if (!map || !isLoaded || scaleControlAddedRef.current) return;
+    if (!map) {
+      scaleControlAddedRef.current = false;
+      return;
+    }
+    if (!isLoaded || scaleControlAddedRef.current) return;
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: "metric" }), "bottom-left");
     scaleControlAddedRef.current = true;
   }, [map, isLoaded]);

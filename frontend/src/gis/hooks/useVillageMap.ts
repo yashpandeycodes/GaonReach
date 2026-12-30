@@ -41,8 +41,10 @@ export function useVillageMap({
   const mapRef = useRef<MapLibreMap | null>(null);
   const boundsRef = useRef<BoundingBox | null>(bounds);
   const onMapReadyRef = useRef(onMapReady);
+  const themeRef = useRef<MapTheme>(theme);
   const tileErrorCountRef = useRef(0);
   const switchedToOfflineRef = useRef(useOfflineBasemap);
+  const appliedStyleKeyRef = useRef<string | null>(null);
 
   const [map, setMap] = useState<MapLibreMap | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -54,6 +56,7 @@ export function useVillageMap({
 
   boundsRef.current = bounds;
   onMapReadyRef.current = onMapReady;
+  themeRef.current = theme;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -64,9 +67,12 @@ export function useVillageMap({
       : [85.8259, 20.2938];
 
     try {
-      const style = switchedToOfflineRef.current
-        ? createOfflineBaseStyle(theme)
-        : createOsmRasterStyle(theme);
+      const initialOffline = switchedToOfflineRef.current;
+      const initialTheme = themeRef.current;
+      const style = initialOffline
+        ? createOfflineBaseStyle(initialTheme)
+        : createOsmRasterStyle(initialTheme);
+      appliedStyleKeyRef.current = `${initialTheme}:${initialOffline ? "offline" : "osm"}`;
 
       const instance = new maplibregl.Map({
         container,
@@ -96,10 +102,11 @@ export function useVillageMap({
         onMapReadyRef.current?.(instance);
       };
 
-      const handleStyleData = () => {
-        if (instance.isStyleLoaded()) {
-          setStyleRevision((r) => r + 1);
-        }
+      const handleStyleLoad = () => {
+        // Unconditionally notify all GIS layer components that a style has
+        // finished parsing so custom sources/layers are restored even while
+        // external raster tiles are still loading.
+        setStyleRevision((r) => r + 1);
       };
 
       const handleError = (evt: { error?: { message?: string }; sourceId?: string }) => {
@@ -110,9 +117,11 @@ export function useVillageMap({
           if (!switchedToOfflineRef.current) {
             tileErrorCountRef.current += 1;
             if (tileErrorCountRef.current >= 2) {
+              const currentTheme = themeRef.current;
               switchedToOfflineRef.current = true;
+              appliedStyleKeyRef.current = `${currentTheme}:offline`;
               setIsOfflineFallback(true);
-              instance.setStyle(createOfflineBaseStyle(theme));
+              instance.setStyle(createOfflineBaseStyle(currentTheme));
             }
           }
           return;
@@ -134,7 +143,7 @@ export function useVillageMap({
       };
 
       instance.on("load", handleLoad);
-      instance.on("style.load", handleStyleData);
+      instance.on("style.load", handleStyleLoad);
       instance.on("error", handleError);
 
       const resizeObserver =
@@ -148,10 +157,11 @@ export function useVillageMap({
       return () => {
         resizeObserver?.disconnect();
         instance.off("load", handleLoad);
-        instance.off("style.load", handleStyleData);
+        instance.off("style.load", handleStyleLoad);
         instance.off("error", handleError);
         instance.remove();
         mapRef.current = null;
+        appliedStyleKeyRef.current = null;
         setMap(null);
         setIsLoaded(false);
       };
@@ -170,8 +180,20 @@ export function useVillageMap({
   useEffect(() => {
     const instance = mapRef.current;
     if (!instance || !isLoaded) return;
-    switchedToOfflineRef.current = useOfflineBasemap || switchedToOfflineRef.current;
-    const nextStyle = switchedToOfflineRef.current
+
+    const nextOffline = useOfflineBasemap || switchedToOfflineRef.current;
+    const nextKey = `${theme}:${nextOffline ? "offline" : "osm"}`;
+    // Avoid redundantly calling setStyle() immediately after initial load,
+    // which wipes out custom GIS sources and layers.
+    if (appliedStyleKeyRef.current === nextKey) return;
+
+    switchedToOfflineRef.current = nextOffline;
+    appliedStyleKeyRef.current = nextKey;
+    if (nextOffline) {
+      setIsOfflineFallback(true);
+    }
+
+    const nextStyle = nextOffline
       ? createOfflineBaseStyle(theme)
       : createOsmRasterStyle(theme);
     instance.setStyle(nextStyle);
