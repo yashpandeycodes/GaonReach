@@ -6,6 +6,7 @@ import { LAYER_IDS, SOURCE_IDS } from "../../gis/constants/layerIds";
 import { buildRouteLayerSpecs } from "../../gis/layers/routeStyles";
 import type { RouteOverlayItem } from "../../gis/types/route.types";
 import { buildRoutesGeoJSON } from "../../gis/utils/geojsonUtils";
+import { hasLoadedStyle, runWhenStyleReady } from "../../gis/utils/styleLifecycle";
 
 export interface RouteLayerProps {
   map: MapLibreMap | null;
@@ -23,36 +24,39 @@ export function RouteLayer({
   onSelectRoute,
 }: RouteLayerProps) {
   useEffect(() => {
-    if (!map || !map.isStyleLoaded()) return;
-    const data = buildRoutesGeoJSON(routes);
-    const existing = map.getSource(SOURCE_IDS.routes) as GeoJSONSource | undefined;
-    if (existing) {
-      existing.setData(data);
-    } else {
-      map.addSource(SOURCE_IDS.routes, { type: "geojson", data });
-    }
+    if (!map) return;
 
-    for (const spec of buildRouteLayerSpecs()) {
-      if (!map.getLayer(spec.id)) {
-        map.addLayer(spec);
+    return runWhenStyleReady(map, () => {
+      const data = buildRoutesGeoJSON(routes);
+      const existing = map.getSource(SOURCE_IDS.routes) as GeoJSONSource | undefined;
+      if (existing) {
+        existing.setData(data);
+      } else {
+        map.addSource(SOURCE_IDS.routes, { type: "geojson", data });
       }
-    }
 
-    const handleClick = (e: MapLayerMouseEvent) => {
-      const id = e.features?.[0]?.properties?.id;
-      if (id && onSelectRoute) onSelectRoute(String(id));
-    };
+      for (const spec of buildRouteLayerSpecs()) {
+        if (!map.getLayer(spec.id)) {
+          map.addLayer(spec);
+        }
+      }
 
-    map.on("click", LAYER_IDS.routesAlternative, handleClick);
-    map.on("click", LAYER_IDS.routesPrimary, handleClick);
-    return () => {
-      map.off("click", LAYER_IDS.routesAlternative, handleClick);
-      map.off("click", LAYER_IDS.routesPrimary, handleClick);
-    };
+      const handleClick = (e: MapLayerMouseEvent) => {
+        const id = e.features?.[0]?.properties?.id;
+        if (id && onSelectRoute) onSelectRoute(String(id));
+      };
+
+      map.on("click", LAYER_IDS.routesAlternative, handleClick);
+      map.on("click", LAYER_IDS.routesPrimary, handleClick);
+      return () => {
+        map.off("click", LAYER_IDS.routesAlternative, handleClick);
+        map.off("click", LAYER_IDS.routesPrimary, handleClick);
+      };
+    });
   }, [map, styleRevision, routes, onSelectRoute]);
 
   useEffect(() => {
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !hasLoadedStyle(map)) return;
     for (const id of [
       LAYER_IDS.routesCasing,
       LAYER_IDS.routesReference,

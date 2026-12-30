@@ -7,6 +7,7 @@ import { buildRoadLayerSpecs } from "../../gis/layers/roadStyles";
 import type { LayerVisibility, MapTheme } from "../../gis/types/map.types";
 import type { RoadObservation, RoadSegmentCollection } from "../../gis/types/road.types";
 import { buildEnrichedRoadsGeoJSON } from "../../gis/utils/geojsonUtils";
+import { hasLoadedStyle, runWhenStyleReady } from "../../gis/utils/styleLifecycle";
 
 export interface RoadLayerProps {
   map: MapLibreMap | null;
@@ -36,74 +37,76 @@ export function RoadLayer({
   onSelectRoad,
 }: RoadLayerProps) {
   useEffect(() => {
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map) return;
 
-    const data = buildEnrichedRoadsGeoJSON(roads, observations, criticalSegmentIds);
-    const existing = map.getSource(SOURCE_IDS.roads) as GeoJSONSource | undefined;
-    if (existing) {
-      existing.setData(data);
-    } else {
-      map.addSource(SOURCE_IDS.roads, { type: "geojson", data });
-    }
-
-    const specs = buildRoadLayerSpecs(theme);
-    for (const spec of specs) {
-      if (!map.getLayer(spec.id)) {
-        map.addLayer(spec);
+    return runWhenStyleReady(map, () => {
+      const data = buildEnrichedRoadsGeoJSON(roads, observations, criticalSegmentIds);
+      const existing = map.getSource(SOURCE_IDS.roads) as GeoJSONSource | undefined;
+      if (existing) {
+        existing.setData(data);
+      } else {
+        map.addSource(SOURCE_IDS.roads, { type: "geojson", data });
       }
-    }
 
-    if (!map.getLayer(LAYER_IDS.roadLabels) && map.getStyle()?.glyphs) {
-      map.addLayer({
-        id: LAYER_IDS.roadLabels,
-        type: "symbol",
-        source: SOURCE_IDS.roads,
-        layout: {
-          "symbol-placement": "line",
-          "text-field": ["get", "id"],
-          "text-size": 10,
-          visibility: visibility.roadLabels ? "visible" : "none",
-        },
-        paint: {
-          "text-color": theme === "dark" ? "#f8fafc" : "#0f172a",
-          "text-halo-color": theme === "dark" ? "#0f172a" : "#ffffff",
-          "text-halo-width": 1.5,
-        },
-      });
-    }
+      const specs = buildRoadLayerSpecs(theme);
+      for (const spec of specs) {
+        if (!map.getLayer(spec.id)) {
+          map.addLayer(spec);
+        }
+      }
 
-    const handleMove = (e: MapLayerMouseEvent) => {
-      const feat = e.features?.[0];
-      if (!feat) return;
-      map.getCanvas().style.cursor = "pointer";
-      onHoverRoad(String(feat.properties?.id ?? ""), String(feat.properties?.name ?? ""));
-    };
+      if (!map.getLayer(LAYER_IDS.roadLabels) && map.getStyle()?.glyphs) {
+        map.addLayer({
+          id: LAYER_IDS.roadLabels,
+          type: "symbol",
+          source: SOURCE_IDS.roads,
+          layout: {
+            "symbol-placement": "line",
+            "text-field": ["get", "id"],
+            "text-size": 10,
+            visibility: visibility.roadLabels ? "visible" : "none",
+          },
+          paint: {
+            "text-color": theme === "dark" ? "#f8fafc" : "#0f172a",
+            "text-halo-color": theme === "dark" ? "#0f172a" : "#ffffff",
+            "text-halo-width": 1.5,
+          },
+        });
+      }
 
-    const handleLeave = () => {
-      map.getCanvas().style.cursor = "";
-      onHoverRoad(null, null);
-    };
+      const handleMove = (e: MapLayerMouseEvent) => {
+        const feat = e.features?.[0];
+        if (!feat) return;
+        map.getCanvas().style.cursor = "pointer";
+        onHoverRoad(String(feat.properties?.id ?? ""), String(feat.properties?.name ?? ""));
+      };
 
-    const handleClick = (e: MapLayerMouseEvent) => {
-      const feat = e.features?.[0];
-      const id = feat?.properties?.id;
-      if (id) onSelectRoad(String(id));
-    };
+      const handleLeave = () => {
+        map.getCanvas().style.cursor = "";
+        onHoverRoad(null, null);
+      };
 
-    map.on("mousemove", LAYER_IDS.roadsHit, handleMove);
-    map.on("mouseleave", LAYER_IDS.roadsHit, handleLeave);
-    map.on("click", LAYER_IDS.roadsHit, handleClick);
+      const handleClick = (e: MapLayerMouseEvent) => {
+        const feat = e.features?.[0];
+        const id = feat?.properties?.id;
+        if (id) onSelectRoad(String(id));
+      };
 
-    return () => {
-      map.off("mousemove", LAYER_IDS.roadsHit, handleMove);
-      map.off("mouseleave", LAYER_IDS.roadsHit, handleLeave);
-      map.off("click", LAYER_IDS.roadsHit, handleClick);
-    };
+      map.on("mousemove", LAYER_IDS.roadsHit, handleMove);
+      map.on("mouseleave", LAYER_IDS.roadsHit, handleLeave);
+      map.on("click", LAYER_IDS.roadsHit, handleClick);
+
+      return () => {
+        map.off("mousemove", LAYER_IDS.roadsHit, handleMove);
+        map.off("mouseleave", LAYER_IDS.roadsHit, handleLeave);
+        map.off("click", LAYER_IDS.roadsHit, handleClick);
+      };
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, styleRevision, roads, observations, criticalSegmentIds, theme]);
 
   useEffect(() => {
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !hasLoadedStyle(map)) return;
     const setVis = (id: string, show: boolean) => {
       if (map.getLayer(id)) {
         map.setLayoutProperty(id, "visibility", show ? "visible" : "none");
@@ -151,7 +154,7 @@ export function RoadLayer({
   }, [map, styleRevision, visibility]);
 
   useEffect(() => {
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !hasLoadedStyle(map)) return;
     if (map.getLayer(LAYER_IDS.roadsSelected)) {
       map.setFilter(LAYER_IDS.roadsSelected, ["==", ["get", "id"], selectedRoadId ?? ""]);
     }
