@@ -1,0 +1,40 @@
+{
+  "scenario_id": "SC-008",
+  "village_id": "V-001",
+  "name": "Extreme Rainfall",
+  "scenario_type": "extreme_rain",
+  "severity_index": 100,
+  "is_simulation": true,
+  "provenance": "simulated",
+  "model_version": "1.0.0-synthetic",
+  "reference_timestamp": "2026-12-30T10:00:00+05:30",
+  "description": "Synthetic extreme rainfall scenario (severity index 100/100) causing widespread waterlogging closures on vulnerable low-lying and poorly drained segments.",
+  "explanation": "Illustrative peak monsoon stress test isolating vulnerable peripheral links while main concrete/paved arteries remain passable.",
+  "parameters": {
+    "rainfall_intensity_index": 100,
+    "seed": 42
+  },
+  "affected_segments": [
+    {
+      "segment_id": "R-026",
+      "condition": "waterlogging",
+      "closed": true,
+      "severity": "critical",
+      "reason": "Simulated extreme overflow near Pond West Bank."
+    },
+    {
+      "segment_id": "R-027",
+      "condition": "waterlogging",
+      "closed": true,
+      "severity": "critical",
+      "reason": "Simulated extreme waterlogging along Pond-Side Road."
+    },
+    {
+      "segment_id": "R-031",
+      "condition": "waterlogging",
+      "closed": true,
+      "severity": "high",
+      "reason": "Simulated extreme waterlogging on South-East Canal Edge Road."
+    }
+  ]
+}

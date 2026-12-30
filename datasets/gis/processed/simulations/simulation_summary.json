@@ -1,0 +1,317 @@
+{
+  "village_id": "V-001",
+  "is_simulation": true,
+  "provenance": "simulated",
+  "heavy_rain_impact": {
+    "affected_segment_ids": [
+      "R-010",
+      "R-011",
+      "R-016",
+      "R-018",
+      "R-019",
+      "R-021",
+      "R-026",
+      "R-027",
+      "R-028",
+      "R-031",
+      "R-035",
+      "R-038",
+      "R-040",
+      "R-044",
+      "R-046",
+      "R-047"
+    ],
+    "closed_segment_ids": [
+      "R-026",
+      "R-027",
+      "R-031"
+    ],
+    "newly_isolated_households": [],
+    "newly_inaccessible_facilities": [],
+    "additional_distance_m": 0.0,
+    "distance_increase_percent": 0.0,
+    "accessibility_change_percentage_points": 0.0,
+    "isolated_clusters": [],
+    "facility_impact": [
+      {
+        "facility_id": "F-001",
+        "name": "Primary Health Centre",
+        "category": "health_centre",
+        "access_node_id": "N-011",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1269.2,
+        "simulated_distance_m": 1269.2,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-002",
+        "name": "Government School",
+        "category": "school",
+        "access_node_id": "N-012",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1064.94,
+        "simulated_distance_m": 1064.94,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-003",
+        "name": "Gram Panchayat Office",
+        "category": "government_office",
+        "access_node_id": "N-005",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 783.02,
+        "simulated_distance_m": 783.02,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-004",
+        "name": "Community Centre",
+        "category": "community_centre",
+        "access_node_id": "N-022",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1021.25,
+        "simulated_distance_m": 1045.26,
+        "distance_change_m": 24.01
+      },
+      {
+        "facility_id": "F-005",
+        "name": "Village Market",
+        "category": "market",
+        "access_node_id": "N-003",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 400.54,
+        "simulated_distance_m": 400.54,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-006",
+        "name": "Anganwadi Centre",
+        "category": "child_care",
+        "access_node_id": "N-022",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1021.25,
+        "simulated_distance_m": 1045.26,
+        "distance_change_m": 24.01
+      },
+      {
+        "facility_id": "F-007",
+        "name": "Emergency Assembly Point",
+        "category": "emergency_assembly",
+        "access_node_id": "N-030",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1554.63,
+        "simulated_distance_m": 1554.63,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-008",
+        "name": "Water Supply Station",
+        "category": "water_supply",
+        "access_node_id": "N-013",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1209.28,
+        "simulated_distance_m": 1209.28,
+        "distance_change_m": 0.0
+      }
+    ]
+  },
+  "heavy_rain_metrics": {
+    "baseline_residential_accessibility_pct": 58.33,
+    "simulated_residential_accessibility_pct": 58.33,
+    "baseline_facility_accessibility_pct": 100.0,
+    "simulated_facility_accessibility_pct": 100.0,
+    "baseline_overall_destination_accessibility_pct": 75.0,
+    "simulated_overall_destination_accessibility_pct": 75.0,
+    "accessibility_change_percentage_points": 0.0,
+    "overall_destination_categories": [
+      "residential_access",
+      "essential_facilities"
+    ],
+    "newly_isolated_residential_count": 0,
+    "newly_inaccessible_facility_count": 0,
+    "physical_road_restriction_pct": 6.25,
+    "additional_distance_m": 0.0,
+    "distance_increase_pct": 0.0
+  },
+  "bridge_closure_impact": {
+    "affected_segment_ids": [
+      "R-007"
+    ],
+    "closed_segment_ids": [
+      "R-007"
+    ],
+    "newly_isolated_households": [
+      "H-009",
+      "H-011"
+    ],
+    "newly_inaccessible_facilities": [
+      "F-007"
+    ],
+    "additional_distance_m": null,
+    "distance_increase_percent": null,
+    "accessibility_change_percentage_points": -15.0,
+    "isolated_clusters": [
+      {
+        "cluster_id": "ISO-001",
+        "node_ids": [
+          "N-008",
+          "N-029",
+          "N-030",
+          "N-032"
+        ],
+        "residential_ids": [
+          "H-009",
+          "H-011"
+        ],
+        "facility_ids": [
+          "F-007"
+        ],
+        "boundary_segment_ids": [
+          "R-007"
+        ]
+      }
+    ],
+    "facility_impact": [
+      {
+        "facility_id": "F-001",
+        "name": "Primary Health Centre",
+        "category": "health_centre",
+        "access_node_id": "N-011",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1269.2,
+        "simulated_distance_m": 1269.2,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-002",
+        "name": "Government School",
+        "category": "school",
+        "access_node_id": "N-012",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1064.94,
+        "simulated_distance_m": 1064.94,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-003",
+        "name": "Gram Panchayat Office",
+        "category": "government_office",
+        "access_node_id": "N-005",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 783.02,
+        "simulated_distance_m": 783.02,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-004",
+        "name": "Community Centre",
+        "category": "community_centre",
+        "access_node_id": "N-022",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1021.25,
+        "simulated_distance_m": 1021.25,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-005",
+        "name": "Village Market",
+        "category": "market",
+        "access_node_id": "N-003",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 400.54,
+        "simulated_distance_m": 400.54,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-006",
+        "name": "Anganwadi Centre",
+        "category": "child_care",
+        "access_node_id": "N-022",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1021.25,
+        "simulated_distance_m": 1021.25,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-007",
+        "name": "Emergency Assembly Point",
+        "category": "emergency_assembly",
+        "access_node_id": "N-030",
+        "baseline_reachable": true,
+        "simulated_reachable": false,
+        "newly_inaccessible": true,
+        "baseline_distance_m": 1554.63,
+        "simulated_distance_m": null,
+        "distance_change_m": null
+      },
+      {
+        "facility_id": "F-008",
+        "name": "Water Supply Station",
+        "category": "water_supply",
+        "access_node_id": "N-013",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1209.28,
+        "simulated_distance_m": 1209.28,
+        "distance_change_m": 0.0
+      }
+    ]
+  },
+  "benchmark": {
+    "python_version": "3.13.7",
+    "networkx_version": "3.7",
+    "node_count": 34,
+    "physical_road_count": 48,
+    "iterations_single": 20,
+    "iterations_matrix": 5,
+    "scenario_config_loading": {
+      "mean_ms": 1.281,
+      "median_ms": 1.171
+    },
+    "vulnerability_evaluation_48_segments": {
+      "mean_ms": 0.269,
+      "median_ms": 0.236
+    },
+    "complete_simulation_request": {
+      "mean_ms": 36.711,
+      "median_ms": 34.885
+    },
+    "four_vehicle_comparison": {
+      "mean_ms": 152.195,
+      "median_ms": 156.918
+    },
+    "five_intensity_comparison": {
+      "mean_ms": 193.137,
+      "median_ms": 174.953
+    }
+  }
+}

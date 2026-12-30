@@ -1,0 +1,18 @@
+{
+  "scenario_id": "SC-006",
+  "village_id": "V-001",
+  "name": "Light Rainfall",
+  "scenario_type": "light_rain",
+  "severity_index": 25,
+  "is_simulation": true,
+  "provenance": "simulated",
+  "model_version": "1.0.0-synthetic",
+  "reference_timestamp": "2026-12-30T10:00:00+05:30",
+  "description": "Synthetic light rainfall scenario (severity index 25/100) introducing mild caution on poorly drained earthen links.",
+  "explanation": "Illustrative low-severity monsoon onset; major paved and concrete corridors remain unaffected.",
+  "parameters": {
+    "rainfall_intensity_index": 25,
+    "seed": 42
+  },
+  "affected_segments": []
+}

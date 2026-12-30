@@ -1,0 +1,2733 @@
+{
+  "simulation_id": "SIM-009",
+  "village_id": "V-001",
+  "is_simulation": true,
+  "provenance": "simulated",
+  "scenario": "bridge_closure",
+  "scenario_id": "SC-004",
+  "scenario_name": "Canal Bridge Closure",
+  "rainfall_intensity": 0.0,
+  "vehicle": "ambulance",
+  "policy": "vehicle_aware",
+  "origin_node_id": "N-001",
+  "destination_node_id": "N-030",
+  "baseline": {
+    "route": {
+      "status": "route_found",
+      "vehicle": "ambulance",
+      "policy": "vehicle_aware",
+      "algorithm": "dijkstra",
+      "origin_node_id": "N-001",
+      "destination_node_id": "N-030",
+      "node_ids": [
+        "N-001",
+        "N-002",
+        "N-003",
+        "N-004",
+        "N-005",
+        "N-006",
+        "N-007",
+        "N-008",
+        "N-030"
+      ],
+      "segment_ids": [
+        "R-001",
+        "R-002",
+        "R-003",
+        "R-004",
+        "R-005",
+        "R-006",
+        "R-007",
+        "R-042"
+      ],
+      "directed_edges": [
+        {
+          "from_node_id": "N-001",
+          "to_node_id": "N-002",
+          "segment_id": "R-001",
+          "name": "West Approach Road",
+          "length_m": 204.26,
+          "routing_cost": 204.26,
+          "is_reverse": false
+        },
+        {
+          "from_node_id": "N-002",
+          "to_node_id": "N-003",
+          "segment_id": "R-002",
+          "name": "Village Main Road West",
+          "length_m": 196.28,
+          "routing_cost": 196.28,
+          "is_reverse": false
+        },
+        {
+          "from_node_id": "N-003",
+          "to_node_id": "N-004",
+          "segment_id": "R-003",
+          "name": "Market Main Road",
+          "length_m": 191.24,
+          "routing_cost": 239.05,
+          "is_reverse": false
+        },
+        {
+          "from_node_id": "N-004",
+          "to_node_id": "N-005",
+          "segment_id": "R-004",
+          "name": "Central Village Road",
+          "length_m": 191.24,
+          "routing_cost": 191.24,
+          "is_reverse": false
+        },
+        {
+          "from_node_id": "N-005",
+          "to_node_id": "N-006",
+          "segment_id": "R-005",
+          "name": "Panchayat East Road",
+          "length_m": 189.31,
+          "routing_cost": 189.31,
+          "is_reverse": false
+        },
+        {
+          "from_node_id": "N-006",
+          "to_node_id": "N-007",
+          "segment_id": "R-006",
+          "name": "Canal Approach Road",
+          "length_m": 203.35,
+          "routing_cost": 203.35,
+          "is_reverse": false
+        },
+        {
+          "from_node_id": "N-007",
+          "to_node_id": "N-008",
+          "segment_id": "R-007",
+          "name": "Canal Bridge",
+          "length_m": 136.24,
+          "routing_cost": 136.24,
+          "is_reverse": false
+        },
+        {
+          "from_node_id": "N-008",
+          "to_node_id": "N-030",
+          "segment_id": "R-042",
+          "name": "East Cluster Main Road",
+          "length_m": 242.71,
+          "routing_cost": 242.71,
+          "is_reverse": false
+        }
+      ],
+      "total_distance_m": 1554.63,
+      "total_distance_km": 1.5546,
+      "routing_cost": 1602.44,
+      "segment_count": 8,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            85.8185,
+            20.2922
+          ],
+          [
+            85.8194,
+            20.2923
+          ],
+          [
+            85.8204,
+            20.2926
+          ],
+          [
+            85.8213,
+            20.2929
+          ],
+          [
+            85.8222,
+            20.2931
+          ],
+          [
+            85.8231,
+            20.2932
+          ],
+          [
+            85.824,
+            20.2934
+          ],
+          [
+            85.8249,
+            20.2936
+          ],
+          [
+            85.8258,
+            20.2937
+          ],
+          [
+            85.8267,
+            20.2936
+          ],
+          [
+            85.8276,
+            20.2935
+          ],
+          [
+            85.8286,
+            20.2933
+          ],
+          [
+            85.8295,
+            20.2931
+          ],
+          [
+            85.8308,
+            20.2932
+          ],
+          [
+            85.832,
+            20.293
+          ],
+          [
+            85.8331,
+            20.2929
+          ]
+        ]
+      },
+      "excluded_segments": [
+        {
+          "segment_id": "R-010",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "INSUFFICIENT_WIDTH"
+          ],
+          "explanations": [
+            "Segment R-010 width (2.1 m) is below configured ambulance demonstration clearance (2.5 m)."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-010"
+          ]
+        },
+        {
+          "segment_id": "R-011",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "INSUFFICIENT_WIDTH"
+          ],
+          "explanations": [
+            "Segment R-011 width (2.2 m) is below configured ambulance demonstration clearance (2.5 m)."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-011"
+          ]
+        },
+        {
+          "segment_id": "R-018",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-018 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-018"
+          ]
+        },
+        {
+          "segment_id": "R-019",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-019 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "unknown_condition:R-019",
+            "missing_suitability_assessment:R-019"
+          ]
+        },
+        {
+          "segment_id": "R-021",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-021 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "unknown_condition:R-021",
+            "missing_suitability_assessment:R-021"
+          ]
+        },
+        {
+          "segment_id": "R-028",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-028 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-028"
+          ]
+        },
+        {
+          "segment_id": "R-035",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "INSUFFICIENT_WIDTH",
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-035 width (1.9 m) is below configured ambulance demonstration clearance (2.5 m).",
+            "Segment R-035 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-035"
+          ]
+        },
+        {
+          "segment_id": "R-038",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-038 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-038"
+          ]
+        },
+        {
+          "segment_id": "R-039",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "INSUFFICIENT_WIDTH"
+          ],
+          "explanations": [
+            "Segment R-039 width (2.3 m) is below configured ambulance demonstration clearance (2.5 m)."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-039"
+          ]
+        },
+        {
+          "segment_id": "R-040",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "INSUFFICIENT_WIDTH"
+          ],
+          "explanations": [
+            "Segment R-040 width (2.4 m) is below configured ambulance demonstration clearance (2.5 m)."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-040"
+          ]
+        },
+        {
+          "segment_id": "R-044",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "OBSTRUCTION_REPORTED"
+          ],
+          "explanations": [
+            "Segment R-044 has a reported physical obstruction."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-044"
+          ]
+        },
+        {
+          "segment_id": "R-046",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "INSUFFICIENT_WIDTH",
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-046 width (2.2 m) is below configured ambulance demonstration clearance (2.5 m).",
+            "Segment R-046 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "unknown_condition:R-046",
+            "missing_suitability_assessment:R-046"
+          ]
+        },
+        {
+          "segment_id": "R-047",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "INSUFFICIENT_WIDTH",
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-047 width (2.4 m) is below configured ambulance demonstration clearance (2.5 m).",
+            "Segment R-047 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "unknown_condition:R-047",
+            "missing_suitability_assessment:R-047"
+          ]
+        }
+      ],
+      "cost_breakdown": [
+        {
+          "segment_id": "R-001",
+          "distance_m": 204.26,
+          "condition_penalty_m": 0.0,
+          "surface_penalty_m": 0.0,
+          "uncertainty_penalty_m": 0.0,
+          "freshness_penalty_m": 0.0,
+          "total_cost": 204.26
+        },
+        {
+          "segment_id": "R-002",
+          "distance_m": 196.28,
+          "condition_penalty_m": 0.0,
+          "surface_penalty_m": 0.0,
+          "uncertainty_penalty_m": 0.0,
+          "freshness_penalty_m": 0.0,
+          "total_cost": 196.28
+        },
+        {
+          "segment_id": "R-003",
+          "distance_m": 191.24,
+          "condition_penalty_m": 47.81,
+          "surface_penalty_m": 0.0,
+          "uncertainty_penalty_m": 0.0,
+          "freshness_penalty_m": 0.0,
+          "total_cost": 239.05
+        },
+        {
+          "segment_id": "R-004",
+          "distance_m": 191.24,
+          "condition_penalty_m": 0.0,
+          "surface_penalty_m": 0.0,
+          "uncertainty_penalty_m": 0.0,
+          "freshness_penalty_m": 0.0,
+          "total_cost": 191.24
+        },
+        {
+          "segment_id": "R-005",
+          "distance_m": 189.31,
+          "condition_penalty_m": 0.0,
+          "surface_penalty_m": 0.0,
+          "uncertainty_penalty_m": 0.0,
+          "freshness_penalty_m": 0.0,
+          "total_cost": 189.31
+        },
+        {
+          "segment_id": "R-006",
+          "distance_m": 203.35,
+          "condition_penalty_m": 0.0,
+          "surface_penalty_m": 0.0,
+          "uncertainty_penalty_m": 0.0,
+          "freshness_penalty_m": 0.0,
+          "total_cost": 203.35
+        },
+        {
+          "segment_id": "R-007",
+          "distance_m": 136.24,
+          "condition_penalty_m": 0.0,
+          "surface_penalty_m": 0.0,
+          "uncertainty_penalty_m": 0.0,
+          "freshness_penalty_m": 0.0,
+          "total_cost": 136.24
+        },
+        {
+          "segment_id": "R-042",
+          "distance_m": 242.71,
+          "condition_penalty_m": 0.0,
+          "surface_penalty_m": 0.0,
+          "uncertainty_penalty_m": 0.0,
+          "freshness_penalty_m": 0.0,
+          "total_cost": 242.71
+        }
+      ],
+      "metrics": {
+        "total_distance_m": 1554.63,
+        "total_distance_km": 1.5546,
+        "routing_cost": 1602.44,
+        "segment_count": 8,
+        "junction_count": 9,
+        "min_known_width_m": 3.6,
+        "max_known_width_m": 5.5,
+        "weighted_avg_known_width_m": 4.52,
+        "surface_distribution": {
+          "concrete": 3,
+          "paved": 5
+        },
+        "road_type_distribution": {
+          "approach_road": 1,
+          "bridge": 1,
+          "main_road": 4,
+          "secondary_road": 2
+        },
+        "bridge_count": 1,
+        "waterlogging_prone_count": 0,
+        "unknown_condition_count": 0,
+        "restriction_reasons": [],
+        "uncertainty_flags": [
+          "missing_suitability_assessment:R-001",
+          "missing_suitability_assessment:R-002",
+          "missing_suitability_assessment:R-003",
+          "missing_suitability_assessment:R-004",
+          "missing_suitability_assessment:R-005",
+          "missing_suitability_assessment:R-006",
+          "missing_suitability_assessment:R-007",
+          "missing_suitability_assessment:R-042"
+        ]
+      },
+      "uncertainty_flags": [
+        "missing_suitability_assessment:R-001",
+        "missing_suitability_assessment:R-002",
+        "missing_suitability_assessment:R-003",
+        "missing_suitability_assessment:R-004",
+        "missing_suitability_assessment:R-005",
+        "missing_suitability_assessment:R-006",
+        "missing_suitability_assessment:R-007",
+        "missing_suitability_assessment:R-042"
+      ],
+      "evidence_limitations": [
+        "Route includes segments with unverified, missing, or stale evidence."
+      ],
+      "provenance": "synthetic",
+      "is_vehicle_aware": true,
+      "explanation": "Selected ambulance route (1554.63 m across 8 segments, cost 1602.44) under 'vehicle_aware'. Condition/surface/uncertainty penalties applied on: R-003. 8 traversed segment(s) carry caution or uncertainty flags.",
+      "explanation_details": {
+        "summary": "Selected ambulance route (1554.63 m across 8 segments, cost 1602.44) under 'vehicle_aware'. Condition/surface/uncertainty penalties applied on: R-003. 8 traversed segment(s) carry caution or uncertainty flags.",
+        "avoided_on_reference_route": [],
+        "selected_route_penalties": [
+          {
+            "segment_id": "R-003",
+            "distance_m": 191.24,
+            "condition_penalty_m": 47.81,
+            "surface_penalty_m": 0.0,
+            "uncertainty_penalty_m": 0.0,
+            "freshness_penalty_m": 0.0,
+            "total_cost": 239.05
+          }
+        ],
+        "other_excluded_segments_count": 13,
+        "machine_reasons": []
+      }
+    },
+    "alternatives": [
+      {
+        "route_id": "ALT-001",
+        "rank": 1,
+        "label": "Alternative 1",
+        "vehicle": "ambulance",
+        "policy": "vehicle_aware",
+        "node_ids": [
+          "N-001",
+          "N-002",
+          "N-003",
+          "N-004",
+          "N-005",
+          "N-022",
+          "N-023",
+          "N-024",
+          "N-007",
+          "N-008",
+          "N-030"
+        ],
+        "segment_ids": [
+          "R-001",
+          "R-002",
+          "R-003",
+          "R-004",
+          "R-029",
+          "R-030",
+          "R-031",
+          "R-033",
+          "R-007",
+          "R-042"
+        ],
+        "directed_edges": [
+          {
+            "from_node_id": "N-001",
+            "to_node_id": "N-002",
+            "segment_id": "R-001",
+            "name": "West Approach Road",
+            "length_m": 204.26,
+            "routing_cost": 204.26,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-002",
+            "to_node_id": "N-003",
+            "segment_id": "R-002",
+            "name": "Village Main Road West",
+            "length_m": 196.28,
+            "routing_cost": 196.28,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-003",
+            "to_node_id": "N-004",
+            "segment_id": "R-003",
+            "name": "Market Main Road",
+            "length_m": 191.24,
+            "routing_cost": 239.05,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-004",
+            "to_node_id": "N-005",
+            "segment_id": "R-004",
+            "name": "Central Village Road",
+            "length_m": 191.24,
+            "routing_cost": 191.24,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-005",
+            "to_node_id": "N-022",
+            "segment_id": "R-029",
+            "name": "Panchayat-Community Road",
+            "length_m": 262.24,
+            "routing_cost": 262.24,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-022",
+            "to_node_id": "N-023",
+            "segment_id": "R-030",
+            "name": "Community-Post Office Road",
+            "length_m": 178.3,
+            "routing_cost": 178.3,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-023",
+            "to_node_id": "N-024",
+            "segment_id": "R-031",
+            "name": "South-East Canal Edge Road",
+            "length_m": 136.62,
+            "routing_cost": 362.04,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-024",
+            "to_node_id": "N-007",
+            "segment_id": "R-033",
+            "name": "Canal West South Link",
+            "length_m": 210.84,
+            "routing_cost": 242.47,
+            "is_reverse": true
+          },
+          {
+            "from_node_id": "N-007",
+            "to_node_id": "N-008",
+            "segment_id": "R-007",
+            "name": "Canal Bridge",
+            "length_m": 136.24,
+            "routing_cost": 136.24,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-008",
+            "to_node_id": "N-030",
+            "segment_id": "R-042",
+            "name": "East Cluster Main Road",
+            "length_m": 242.71,
+            "routing_cost": 242.71,
+            "is_reverse": false
+          }
+        ],
+        "total_distance_m": 1949.97,
+        "cost_score": 2254.83,
+        "routing_cost": 2254.83,
+        "additional_distance_m": 395.34,
+        "additional_distance_percent": 25.43,
+        "shared_length_m": 1161.97,
+        "overlap_ratio": 0.7474,
+        "overlap_percent": 74.7,
+        "diversity_score": 0.2526,
+        "diversity_percent": 25.3,
+        "segment_count": 10,
+        "min_known_width_m": 3.1,
+        "bridge_count": 1,
+        "waterlogging_prone_count": 1,
+        "unknown_condition_count": 0,
+        "uncertainty_flags": [
+          "missing_suitability_assessment:R-001",
+          "missing_suitability_assessment:R-002",
+          "missing_suitability_assessment:R-003",
+          "missing_suitability_assessment:R-004",
+          "missing_suitability_assessment:R-007",
+          "missing_suitability_assessment:R-029",
+          "missing_suitability_assessment:R-030",
+          "missing_suitability_assessment:R-031",
+          "missing_suitability_assessment:R-033",
+          "missing_suitability_assessment:R-042"
+        ],
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              85.8185,
+              20.2922
+            ],
+            [
+              85.8194,
+              20.2923
+            ],
+            [
+              85.8204,
+              20.2926
+            ],
+            [
+              85.8213,
+              20.2929
+            ],
+            [
+              85.8222,
+              20.2931
+            ],
+            [
+              85.8231,
+              20.2932
+            ],
+            [
+              85.824,
+              20.2934
+            ],
+            [
+              85.8249,
+              20.2936
+            ],
+            [
+              85.8258,
+              20.2937
+            ],
+            [
+              85.8261,
+              20.2926
+            ],
+            [
+              85.8264,
+              20.2914
+            ],
+            [
+              85.8273,
+              20.2914
+            ],
+            [
+              85.8281,
+              20.2913
+            ],
+            [
+              85.8288,
+              20.2912
+            ],
+            [
+              85.8294,
+              20.2912
+            ],
+            [
+              85.8295,
+              20.2922
+            ],
+            [
+              85.8295,
+              20.2931
+            ],
+            [
+              85.8308,
+              20.2932
+            ],
+            [
+              85.832,
+              20.293
+            ],
+            [
+              85.8331,
+              20.2929
+            ]
+          ]
+        },
+        "explanation": "Alternative 1 avoids Panchayat East Road (R-005), Canal Approach Road (R-006) and uses Panchayat-Community Road (R-029), Community-Post Office Road (R-030). It adds +395.34 m and shares 74.7% of its road length with the primary route.",
+        "is_vehicle_aware": true,
+        "provenance": "synthetic"
+      },
+      {
+        "route_id": "ALT-002",
+        "rank": 2,
+        "label": "Alternative 2",
+        "vehicle": "ambulance",
+        "policy": "vehicle_aware",
+        "node_ids": [
+          "N-001",
+          "N-002",
+          "N-003",
+          "N-004",
+          "N-005",
+          "N-022",
+          "N-023",
+          "N-006",
+          "N-007",
+          "N-008",
+          "N-029",
+          "N-030"
+        ],
+        "segment_ids": [
+          "R-001",
+          "R-002",
+          "R-003",
+          "R-004",
+          "R-029",
+          "R-030",
+          "R-032",
+          "R-006",
+          "R-007",
+          "R-041",
+          "R-043"
+        ],
+        "directed_edges": [
+          {
+            "from_node_id": "N-001",
+            "to_node_id": "N-002",
+            "segment_id": "R-001",
+            "name": "West Approach Road",
+            "length_m": 204.26,
+            "routing_cost": 204.26,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-002",
+            "to_node_id": "N-003",
+            "segment_id": "R-002",
+            "name": "Village Main Road West",
+            "length_m": 196.28,
+            "routing_cost": 196.28,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-003",
+            "to_node_id": "N-004",
+            "segment_id": "R-003",
+            "name": "Market Main Road",
+            "length_m": 191.24,
+            "routing_cost": 239.05,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-004",
+            "to_node_id": "N-005",
+            "segment_id": "R-004",
+            "name": "Central Village Road",
+            "length_m": 191.24,
+            "routing_cost": 191.24,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-005",
+            "to_node_id": "N-022",
+            "segment_id": "R-029",
+            "name": "Panchayat-Community Road",
+            "length_m": 262.24,
+            "routing_cost": 262.24,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-022",
+            "to_node_id": "N-023",
+            "segment_id": "R-030",
+            "name": "Community-Post Office Road",
+            "length_m": 178.3,
+            "routing_cost": 178.3,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-023",
+            "to_node_id": "N-006",
+            "segment_id": "R-032",
+            "name": "East Chowk-Post Office Road",
+            "length_m": 249.3,
+            "routing_cost": 249.3,
+            "is_reverse": true
+          },
+          {
+            "from_node_id": "N-006",
+            "to_node_id": "N-007",
+            "segment_id": "R-006",
+            "name": "Canal Approach Road",
+            "length_m": 203.35,
+            "routing_cost": 203.35,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-007",
+            "to_node_id": "N-008",
+            "segment_id": "R-007",
+            "name": "Canal Bridge",
+            "length_m": 136.24,
+            "routing_cost": 136.24,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-008",
+            "to_node_id": "N-029",
+            "segment_id": "R-041",
+            "name": "East Cluster North Road",
+            "length_m": 183.03,
+            "routing_cost": 210.48,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-029",
+            "to_node_id": "N-030",
+            "segment_id": "R-043",
+            "name": "East Cluster Loop North",
+            "length_m": 187.71,
+            "routing_cost": 215.87,
+            "is_reverse": false
+          }
+        ],
+        "total_distance_m": 2183.19,
+        "cost_score": 2286.61,
+        "routing_cost": 2286.61,
+        "additional_distance_m": 628.56,
+        "additional_distance_percent": 40.43,
+        "shared_length_m": 1122.61,
+        "overlap_ratio": 0.7221,
+        "overlap_percent": 72.2,
+        "diversity_score": 0.2779,
+        "diversity_percent": 27.8,
+        "segment_count": 11,
+        "min_known_width_m": 3.2,
+        "bridge_count": 1,
+        "waterlogging_prone_count": 0,
+        "unknown_condition_count": 0,
+        "uncertainty_flags": [
+          "missing_suitability_assessment:R-001",
+          "missing_suitability_assessment:R-002",
+          "missing_suitability_assessment:R-003",
+          "missing_suitability_assessment:R-004",
+          "missing_suitability_assessment:R-006",
+          "missing_suitability_assessment:R-007",
+          "missing_suitability_assessment:R-029",
+          "missing_suitability_assessment:R-030",
+          "missing_suitability_assessment:R-032",
+          "missing_suitability_assessment:R-041",
+          "missing_suitability_assessment:R-043"
+        ],
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              85.8185,
+              20.2922
+            ],
+            [
+              85.8194,
+              20.2923
+            ],
+            [
+              85.8204,
+              20.2926
+            ],
+            [
+              85.8213,
+              20.2929
+            ],
+            [
+              85.8222,
+              20.2931
+            ],
+            [
+              85.8231,
+              20.2932
+            ],
+            [
+              85.824,
+              20.2934
+            ],
+            [
+              85.8249,
+              20.2936
+            ],
+            [
+              85.8258,
+              20.2937
+            ],
+            [
+              85.8261,
+              20.2926
+            ],
+            [
+              85.8264,
+              20.2914
+            ],
+            [
+              85.8273,
+              20.2914
+            ],
+            [
+              85.8281,
+              20.2913
+            ],
+            [
+              85.8279,
+              20.2924
+            ],
+            [
+              85.8276,
+              20.2935
+            ],
+            [
+              85.8286,
+              20.2933
+            ],
+            [
+              85.8295,
+              20.2931
+            ],
+            [
+              85.8308,
+              20.2932
+            ],
+            [
+              85.8314,
+              20.2938
+            ],
+            [
+              85.8321,
+              20.2943
+            ],
+            [
+              85.8327,
+              20.2936
+            ],
+            [
+              85.8331,
+              20.2929
+            ]
+          ]
+        },
+        "explanation": "Alternative 2 avoids Panchayat East Road (R-005), East Cluster Main Road (R-042) and uses Panchayat-Community Road (R-029), Community-Post Office Road (R-030). It adds +628.56 m and shares 72.2% of its road length with the primary route.",
+        "is_vehicle_aware": true,
+        "provenance": "synthetic"
+      },
+      {
+        "route_id": "ALT-003",
+        "rank": 3,
+        "label": "Alternative 3",
+        "vehicle": "ambulance",
+        "policy": "vehicle_aware",
+        "node_ids": [
+          "N-001",
+          "N-002",
+          "N-019",
+          "N-020",
+          "N-003",
+          "N-004",
+          "N-005",
+          "N-006",
+          "N-007",
+          "N-008",
+          "N-029",
+          "N-030"
+        ],
+        "segment_ids": [
+          "R-001",
+          "R-023",
+          "R-024",
+          "R-025",
+          "R-003",
+          "R-004",
+          "R-005",
+          "R-006",
+          "R-007",
+          "R-041",
+          "R-043"
+        ],
+        "directed_edges": [
+          {
+            "from_node_id": "N-001",
+            "to_node_id": "N-002",
+            "segment_id": "R-001",
+            "name": "West Approach Road",
+            "length_m": 204.26,
+            "routing_cost": 204.26,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-002",
+            "to_node_id": "N-019",
+            "segment_id": "R-023",
+            "name": "South Approach Road",
+            "length_m": 212.49,
+            "routing_cost": 212.49,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-019",
+            "to_node_id": "N-020",
+            "segment_id": "R-024",
+            "name": "Mill Approach Road",
+            "length_m": 203.35,
+            "routing_cost": 203.35,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-020",
+            "to_node_id": "N-003",
+            "segment_id": "R-025",
+            "name": "Market-Mill Link",
+            "length_m": 226.37,
+            "routing_cost": 282.96,
+            "is_reverse": true
+          },
+          {
+            "from_node_id": "N-003",
+            "to_node_id": "N-004",
+            "segment_id": "R-003",
+            "name": "Market Main Road",
+            "length_m": 191.24,
+            "routing_cost": 239.05,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-004",
+            "to_node_id": "N-005",
+            "segment_id": "R-004",
+            "name": "Central Village Road",
+            "length_m": 191.24,
+            "routing_cost": 191.24,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-005",
+            "to_node_id": "N-006",
+            "segment_id": "R-005",
+            "name": "Panchayat East Road",
+            "length_m": 189.31,
+            "routing_cost": 189.31,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-006",
+            "to_node_id": "N-007",
+            "segment_id": "R-006",
+            "name": "Canal Approach Road",
+            "length_m": 203.35,
+            "routing_cost": 203.35,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-007",
+            "to_node_id": "N-008",
+            "segment_id": "R-007",
+            "name": "Canal Bridge",
+            "length_m": 136.24,
+            "routing_cost": 136.24,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-008",
+            "to_node_id": "N-029",
+            "segment_id": "R-041",
+            "name": "East Cluster North Road",
+            "length_m": 183.03,
+            "routing_cost": 210.48,
+            "is_reverse": false
+          },
+          {
+            "from_node_id": "N-029",
+            "to_node_id": "N-030",
+            "segment_id": "R-043",
+            "name": "East Cluster Loop North",
+            "length_m": 187.71,
+            "routing_cost": 215.87,
+            "is_reverse": false
+          }
+        ],
+        "total_distance_m": 2128.59,
+        "cost_score": 2288.6,
+        "routing_cost": 2288.6,
+        "additional_distance_m": 573.96,
+        "additional_distance_percent": 36.92,
+        "shared_length_m": 1115.64,
+        "overlap_ratio": 0.7176,
+        "overlap_percent": 71.8,
+        "diversity_score": 0.2824,
+        "diversity_percent": 28.2,
+        "segment_count": 11,
+        "min_known_width_m": 3.2,
+        "bridge_count": 1,
+        "waterlogging_prone_count": 0,
+        "unknown_condition_count": 0,
+        "uncertainty_flags": [
+          "missing_suitability_assessment:R-001",
+          "missing_suitability_assessment:R-003",
+          "missing_suitability_assessment:R-004",
+          "missing_suitability_assessment:R-005",
+          "missing_suitability_assessment:R-006",
+          "missing_suitability_assessment:R-007",
+          "missing_suitability_assessment:R-023",
+          "missing_suitability_assessment:R-024",
+          "missing_suitability_assessment:R-025",
+          "missing_suitability_assessment:R-041",
+          "missing_suitability_assessment:R-043"
+        ],
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              85.8185,
+              20.2922
+            ],
+            [
+              85.8194,
+              20.2923
+            ],
+            [
+              85.8204,
+              20.2926
+            ],
+            [
+              85.8207,
+              20.2917
+            ],
+            [
+              85.8211,
+              20.2908
+            ],
+            [
+              85.822,
+              20.291
+            ],
+            [
+              85.823,
+              20.2912
+            ],
+            [
+              85.8226,
+              20.2921
+            ],
+            [
+              85.8222,
+              20.2931
+            ],
+            [
+              85.8231,
+              20.2932
+            ],
+            [
+              85.824,
+              20.2934
+            ],
+            [
+              85.8249,
+              20.2936
+            ],
+            [
+              85.8258,
+              20.2937
+            ],
+            [
+              85.8267,
+              20.2936
+            ],
+            [
+              85.8276,
+              20.2935
+            ],
+            [
+              85.8286,
+              20.2933
+            ],
+            [
+              85.8295,
+              20.2931
+            ],
+            [
+              85.8308,
+              20.2932
+            ],
+            [
+              85.8314,
+              20.2938
+            ],
+            [
+              85.8321,
+              20.2943
+            ],
+            [
+              85.8327,
+              20.2936
+            ],
+            [
+              85.8331,
+              20.2929
+            ]
+          ]
+        },
+        "explanation": "Alternative 3 avoids Village Main Road West (R-002), East Cluster Main Road (R-042) and uses South Approach Road (R-023), Mill Approach Road (R-024). It adds +573.96 m and shares 71.8% of its road length with the primary route.",
+        "is_vehicle_aware": true,
+        "provenance": "synthetic"
+      }
+    ],
+    "accessible_households": 7,
+    "accessible_facilities": 8
+  },
+  "simulated": {
+    "route": {
+      "status": "no_supported_route",
+      "no_route_reason": "scenario_disconnection",
+      "vehicle": "ambulance",
+      "policy": "vehicle_aware",
+      "algorithm": "dijkstra",
+      "origin_node_id": "N-001",
+      "destination_node_id": "N-030",
+      "node_ids": [],
+      "segment_ids": [],
+      "directed_edges": [],
+      "total_distance_m": null,
+      "total_distance_km": null,
+      "routing_cost": null,
+      "segment_count": 0,
+      "geometry": null,
+      "excluded_segments": [
+        {
+          "segment_id": "R-007",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "SCENARIO_RESTRICTION",
+            "OBSTRUCTION_REPORTED"
+          ],
+          "explanations": [
+            "Simulated canal bridge closure isolating East Canal Cluster.",
+            "Segment R-007 has a reported physical obstruction."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-007"
+          ]
+        },
+        {
+          "segment_id": "R-010",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "INSUFFICIENT_WIDTH"
+          ],
+          "explanations": [
+            "Segment R-010 width (2.1 m) is below configured ambulance demonstration clearance (2.5 m)."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-010"
+          ]
+        },
+        {
+          "segment_id": "R-011",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "INSUFFICIENT_WIDTH"
+          ],
+          "explanations": [
+            "Segment R-011 width (2.2 m) is below configured ambulance demonstration clearance (2.5 m)."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-011"
+          ]
+        },
+        {
+          "segment_id": "R-018",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-018 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-018"
+          ]
+        },
+        {
+          "segment_id": "R-019",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-019 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "unknown_condition:R-019",
+            "missing_suitability_assessment:R-019"
+          ]
+        },
+        {
+          "segment_id": "R-021",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-021 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "unknown_condition:R-021",
+            "missing_suitability_assessment:R-021"
+          ]
+        },
+        {
+          "segment_id": "R-028",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-028 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-028"
+          ]
+        },
+        {
+          "segment_id": "R-035",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "INSUFFICIENT_WIDTH",
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-035 width (1.9 m) is below configured ambulance demonstration clearance (2.5 m).",
+            "Segment R-035 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-035"
+          ]
+        },
+        {
+          "segment_id": "R-038",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-038 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-038"
+          ]
+        },
+        {
+          "segment_id": "R-039",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "INSUFFICIENT_WIDTH"
+          ],
+          "explanations": [
+            "Segment R-039 width (2.3 m) is below configured ambulance demonstration clearance (2.5 m)."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-039"
+          ]
+        },
+        {
+          "segment_id": "R-040",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "INSUFFICIENT_WIDTH"
+          ],
+          "explanations": [
+            "Segment R-040 width (2.4 m) is below configured ambulance demonstration clearance (2.5 m)."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-040"
+          ]
+        },
+        {
+          "segment_id": "R-044",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "OBSTRUCTION_REPORTED"
+          ],
+          "explanations": [
+            "Segment R-044 has a reported physical obstruction."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-044"
+          ]
+        },
+        {
+          "segment_id": "R-046",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "INSUFFICIENT_WIDTH",
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-046 width (2.2 m) is below configured ambulance demonstration clearance (2.5 m).",
+            "Segment R-046 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "unknown_condition:R-046",
+            "missing_suitability_assessment:R-046"
+          ]
+        },
+        {
+          "segment_id": "R-047",
+          "classification": "excluded",
+          "is_traversable": false,
+          "reason_codes": [
+            "INSUFFICIENT_WIDTH",
+            "UNSUITABLE_SURFACE"
+          ],
+          "explanations": [
+            "Segment R-047 width (2.4 m) is below configured ambulance demonstration clearance (2.5 m).",
+            "Segment R-047 surface 'dirt' is not supported by ambulance profile."
+          ],
+          "uncertainty_flags": [
+            "unknown_condition:R-047",
+            "missing_suitability_assessment:R-047"
+          ]
+        }
+      ],
+      "cost_breakdown": [],
+      "uncertainty_flags": [],
+      "evidence_limitations": [
+        "Human field verification required before dispatching vehicle."
+      ],
+      "requires_human_verification": true,
+      "provenance": "synthetic",
+      "is_vehicle_aware": true,
+      "explanation": "Destination is unreachable for ambulance.",
+      "explanation_details": {
+        "summary": "Destination is unreachable for ambulance.",
+        "avoided_on_reference_route": [],
+        "selected_route_penalties": [],
+        "other_excluded_segments_count": 14,
+        "machine_reasons": []
+      }
+    },
+    "alternatives": [],
+    "search_metadata": {
+      "requested_alternatives": 3,
+      "returned_alternatives": 0,
+      "candidates_examined": 0,
+      "search_limit_reached": false,
+      "rejected_overlap_count": 0,
+      "filtered_detour_count": 0,
+      "limited_diversity_reason": "Primary route unavailable."
+    },
+    "accessible_households": 5,
+    "accessible_facilities": 7
+  },
+  "impact": {
+    "affected_segment_ids": [
+      "R-007"
+    ],
+    "closed_segment_ids": [
+      "R-007"
+    ],
+    "newly_isolated_households": [
+      "H-009",
+      "H-011"
+    ],
+    "newly_inaccessible_facilities": [
+      "F-007"
+    ],
+    "additional_distance_m": null,
+    "distance_increase_percent": null,
+    "accessibility_change_percentage_points": -15.0,
+    "isolated_clusters": [
+      {
+        "cluster_id": "ISO-001",
+        "node_ids": [
+          "N-008",
+          "N-029",
+          "N-030",
+          "N-032"
+        ],
+        "residential_ids": [
+          "H-009",
+          "H-011"
+        ],
+        "facility_ids": [
+          "F-007"
+        ],
+        "boundary_segment_ids": [
+          "R-007"
+        ]
+      }
+    ],
+    "facility_impact": [
+      {
+        "facility_id": "F-001",
+        "name": "Primary Health Centre",
+        "category": "health_centre",
+        "access_node_id": "N-011",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1269.2,
+        "simulated_distance_m": 1269.2,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-002",
+        "name": "Government School",
+        "category": "school",
+        "access_node_id": "N-012",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1064.94,
+        "simulated_distance_m": 1064.94,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-003",
+        "name": "Gram Panchayat Office",
+        "category": "government_office",
+        "access_node_id": "N-005",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 783.02,
+        "simulated_distance_m": 783.02,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-004",
+        "name": "Community Centre",
+        "category": "community_centre",
+        "access_node_id": "N-022",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1021.25,
+        "simulated_distance_m": 1021.25,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-005",
+        "name": "Village Market",
+        "category": "market",
+        "access_node_id": "N-003",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 400.54,
+        "simulated_distance_m": 400.54,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-006",
+        "name": "Anganwadi Centre",
+        "category": "child_care",
+        "access_node_id": "N-022",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1021.25,
+        "simulated_distance_m": 1021.25,
+        "distance_change_m": 0.0
+      },
+      {
+        "facility_id": "F-007",
+        "name": "Emergency Assembly Point",
+        "category": "emergency_assembly",
+        "access_node_id": "N-030",
+        "baseline_reachable": true,
+        "simulated_reachable": false,
+        "newly_inaccessible": true,
+        "baseline_distance_m": 1554.63,
+        "simulated_distance_m": null,
+        "distance_change_m": null
+      },
+      {
+        "facility_id": "F-008",
+        "name": "Water Supply Station",
+        "category": "water_supply",
+        "access_node_id": "N-013",
+        "baseline_reachable": true,
+        "simulated_reachable": true,
+        "newly_inaccessible": false,
+        "baseline_distance_m": 1209.28,
+        "simulated_distance_m": 1209.28,
+        "distance_change_m": 0.0
+      }
+    ]
+  },
+  "route_comparison": {
+    "classifications": [
+      "DESTINATION_DISCONNECTED"
+    ],
+    "rerouted": false,
+    "access_lost": true,
+    "baseline_already_unreachable": false,
+    "baseline_distance_m": 1554.63,
+    "simulated_distance_m": null,
+    "additional_distance_m": null,
+    "distance_increase_percent": null,
+    "baseline_routing_cost": 1602.44,
+    "simulated_routing_cost": null,
+    "removed_segments": [
+      "R-001",
+      "R-002",
+      "R-003",
+      "R-004",
+      "R-005",
+      "R-006",
+      "R-007",
+      "R-042"
+    ],
+    "added_segments": [],
+    "shared_segments": []
+  },
+  "accessibility_metrics": {
+    "baseline_residential_accessibility_pct": 58.33,
+    "simulated_residential_accessibility_pct": 41.67,
+    "baseline_facility_accessibility_pct": 100.0,
+    "simulated_facility_accessibility_pct": 87.5,
+    "baseline_overall_destination_accessibility_pct": 75.0,
+    "simulated_overall_destination_accessibility_pct": 60.0,
+    "accessibility_change_percentage_points": -15.0,
+    "overall_destination_categories": [
+      "residential_access",
+      "essential_facilities"
+    ],
+    "newly_isolated_residential_count": 2,
+    "newly_inaccessible_facility_count": 1,
+    "physical_road_restriction_pct": 2.08,
+    "additional_distance_m": null,
+    "distance_increase_pct": null
+  },
+  "segment_states": {
+    "R-001": {
+      "segment_id": "R-001",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 0.0,
+      "impact_index": 0.0,
+      "contributing_factors": [],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-002": {
+      "segment_id": "R-002",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 0.0,
+      "impact_index": 0.0,
+      "contributing_factors": [],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-003": {
+      "segment_id": "R-003",
+      "original_condition": "potholes",
+      "simulated_condition": "potholes",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 20.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage",
+        "Baseline potholes reported"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-004": {
+      "segment_id": "R-004",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 0.0,
+      "impact_index": 0.0,
+      "contributing_factors": [],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-005": {
+      "segment_id": "R-005",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 0.0,
+      "impact_index": 0.0,
+      "contributing_factors": [],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-006": {
+      "segment_id": "R-006",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 10.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-007": {
+      "segment_id": "R-007",
+      "original_condition": "normal",
+      "simulated_condition": "obstruction",
+      "temporary_state": "closed",
+      "closed": true,
+      "vulnerability_index": 0.0,
+      "impact_index": 0.0,
+      "contributing_factors": [],
+      "restriction_reason": "Simulated canal bridge closure isolating East Canal Cluster.",
+      "is_simulated": true
+    },
+    "R-008": {
+      "segment_id": "R-008",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 10.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-009": {
+      "segment_id": "R-009",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 10.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-010": {
+      "segment_id": "R-010",
+      "original_condition": "potholes",
+      "simulated_condition": "potholes",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 45.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Poor drainage",
+        "Semi-permeable mixed surface",
+        "Baseline potholes reported"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-011": {
+      "segment_id": "R-011",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 35.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Poor drainage",
+        "Semi-permeable mixed surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-012": {
+      "segment_id": "R-012",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 0.0,
+      "impact_index": 0.0,
+      "contributing_factors": [],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-013": {
+      "segment_id": "R-013",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 0.0,
+      "impact_index": 0.0,
+      "contributing_factors": [],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-014": {
+      "segment_id": "R-014",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 10.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-015": {
+      "segment_id": "R-015",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 10.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-016": {
+      "segment_id": "R-016",
+      "original_condition": "unknown",
+      "simulated_condition": "unknown",
+      "temporary_state": "insufficient_information",
+      "closed": false,
+      "vulnerability_index": 35.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Poor drainage",
+        "Semi-permeable gravel surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-017": {
+      "segment_id": "R-017",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 20.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage",
+        "Semi-permeable gravel surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-018": {
+      "segment_id": "R-018",
+      "original_condition": "muddy",
+      "simulated_condition": "muddy",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 95.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Waterlogging-prone segment",
+        "Poor drainage",
+        "Unpaved dirt surface",
+        "Baseline muddy surface condition"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-019": {
+      "segment_id": "R-019",
+      "original_condition": "unknown",
+      "simulated_condition": "unknown",
+      "temporary_state": "insufficient_information",
+      "closed": false,
+      "vulnerability_index": 45.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Poor drainage",
+        "Unpaved dirt surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-020": {
+      "segment_id": "R-020",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 20.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage",
+        "Semi-permeable gravel surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-021": {
+      "segment_id": "R-021",
+      "original_condition": "unknown",
+      "simulated_condition": "unknown",
+      "temporary_state": "insufficient_information",
+      "closed": false,
+      "vulnerability_index": 45.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Poor drainage",
+        "Unpaved dirt surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-022": {
+      "segment_id": "R-022",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 20.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage",
+        "Semi-permeable gravel surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-023": {
+      "segment_id": "R-023",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 0.0,
+      "impact_index": 0.0,
+      "contributing_factors": [],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-024": {
+      "segment_id": "R-024",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 10.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-025": {
+      "segment_id": "R-025",
+      "original_condition": "potholes",
+      "simulated_condition": "potholes",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 20.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage",
+        "Baseline potholes reported"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-026": {
+      "segment_id": "R-026",
+      "original_condition": "damaged",
+      "simulated_condition": "damaged",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 85.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Waterlogging-prone segment",
+        "Poor drainage",
+        "Semi-permeable gravel surface",
+        "Baseline damaged surface condition"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-027": {
+      "segment_id": "R-027",
+      "original_condition": "waterlogging",
+      "simulated_condition": "waterlogging",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 70.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Waterlogging-prone segment",
+        "Poor drainage",
+        "Semi-permeable gravel surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-028": {
+      "segment_id": "R-028",
+      "original_condition": "muddy",
+      "simulated_condition": "muddy",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 95.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Waterlogging-prone segment",
+        "Poor drainage",
+        "Unpaved dirt surface",
+        "Baseline muddy surface condition"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-029": {
+      "segment_id": "R-029",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 0.0,
+      "impact_index": 0.0,
+      "contributing_factors": [],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-030": {
+      "segment_id": "R-030",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 10.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-031": {
+      "segment_id": "R-031",
+      "original_condition": "waterlogging",
+      "simulated_condition": "waterlogging",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 70.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Waterlogging-prone segment",
+        "Poor drainage",
+        "Semi-permeable gravel surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-032": {
+      "segment_id": "R-032",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 10.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-033": {
+      "segment_id": "R-033",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 20.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage",
+        "Semi-permeable gravel surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-034": {
+      "segment_id": "R-034",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 20.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage",
+        "Semi-permeable gravel surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-035": {
+      "segment_id": "R-035",
+      "original_condition": "damaged",
+      "simulated_condition": "damaged",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 60.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Poor drainage",
+        "Unpaved dirt surface",
+        "Baseline damaged surface condition"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-036": {
+      "segment_id": "R-036",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 20.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage",
+        "Semi-permeable gravel surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-037": {
+      "segment_id": "R-037",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 10.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-038": {
+      "segment_id": "R-038",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 80.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Waterlogging-prone segment",
+        "Poor drainage",
+        "Unpaved dirt surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-039": {
+      "segment_id": "R-039",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 20.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage",
+        "Semi-permeable mixed surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-040": {
+      "segment_id": "R-040",
+      "original_condition": "potholes",
+      "simulated_condition": "potholes",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 45.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Poor drainage",
+        "Semi-permeable mixed surface",
+        "Baseline potholes reported"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-041": {
+      "segment_id": "R-041",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 20.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage",
+        "Semi-permeable gravel surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-042": {
+      "segment_id": "R-042",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 0.0,
+      "impact_index": 0.0,
+      "contributing_factors": [],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-043": {
+      "segment_id": "R-043",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 20.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage",
+        "Semi-permeable gravel surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-044": {
+      "segment_id": "R-044",
+      "original_condition": "obstruction",
+      "simulated_condition": "obstruction",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 35.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Poor drainage",
+        "Semi-permeable gravel surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-045": {
+      "segment_id": "R-045",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 20.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage",
+        "Semi-permeable gravel surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-046": {
+      "segment_id": "R-046",
+      "original_condition": "unknown",
+      "simulated_condition": "unknown",
+      "temporary_state": "insufficient_information",
+      "closed": false,
+      "vulnerability_index": 45.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Poor drainage",
+        "Unpaved dirt surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-047": {
+      "segment_id": "R-047",
+      "original_condition": "unknown",
+      "simulated_condition": "unknown",
+      "temporary_state": "insufficient_information",
+      "closed": false,
+      "vulnerability_index": 45.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Poor drainage",
+        "Unpaved dirt surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    },
+    "R-048": {
+      "segment_id": "R-048",
+      "original_condition": "normal",
+      "simulated_condition": "normal",
+      "temporary_state": "unaffected",
+      "closed": false,
+      "vulnerability_index": 20.0,
+      "impact_index": 0.0,
+      "contributing_factors": [
+        "Fair drainage",
+        "Semi-permeable gravel surface"
+      ],
+      "restriction_reason": null,
+      "is_simulated": false
+    }
+  },
+  "handover": {
+    "status": "no_eligible_handover",
+    "vehicle": "ambulance",
+    "policy": "vehicle_aware",
+    "origin_node_id": "N-001",
+    "destination_node_id": "N-030",
+    "direct_access": false,
+    "handover_required": true,
+    "restriction_reason": "scenario_disconnection",
+    "handover_candidate": null,
+    "alternative_candidates": [],
+    "unverified_candidates_requiring_confirmation": [],
+    "rejected_candidates": [
+      {
+        "candidate_id": "HP-001",
+        "node_id": "N-026",
+        "reason": "no_mapped_network_connection_to_destination"
+      },
+      {
+        "candidate_id": "HP-002",
+        "node_id": "N-007",
+        "reason": "no_mapped_network_connection_to_destination"
+      },
+      {
+        "candidate_id": "HP-003",
+        "node_id": "N-013",
+        "reason": "no_mapped_network_connection_to_destination"
+      },
+      {
+        "candidate_id": "HP-004",
+        "node_id": "N-025",
+        "reason": "no_mapped_network_connection_to_destination"
+      }
+    ],
+    "remaining_network_distance_m": null,
+    "remaining_access_verified": false,
+    "requires_human_confirmation": true,
+    "boundary": {
+      "origin_node_id": "N-001",
+      "destination_node_id": "N-030",
+      "vehicle": "ambulance",
+      "policy": "vehicle_aware",
+      "destination_reachable": false,
+      "reachable_node_count": 24,
+      "unreachable_node_count": 10,
+      "boundary_edges": [
+        {
+          "reachable_boundary_node_id": "N-007",
+          "reachable_boundary_node_name": "Canal West Bank Junction",
+          "coordinates": [
+            85.8295,
+            20.2931
+          ],
+          "restricted_segment_id": "R-007",
+          "restricted_segment_name": "Canal Bridge",
+          "unreachable_neighbor_node_id": "N-008",
+          "reason_codes": [
+            "SCENARIO_RESTRICTION",
+            "OBSTRUCTION_REPORTED"
+          ],
+          "explanations": [
+            "Simulated canal bridge closure isolating East Canal Cluster.",
+            "Segment R-007 has a reported physical obstruction."
+          ],
+          "uncertainty_flags": [
+            "missing_suitability_assessment:R-007"
+          ],
+          "relevant_to_destination": true
+        }
+      ],
+      "is_unique_bottleneck": true,
+      "boundary_node_ids": [
+        "N-007"
+      ]
+    },
+    "explanation": "Direct ambulance access to N-030 is unavailable (scenario_disconnection), and no verified handover candidate is reachable with a connected remaining path."
+  },
+  "map_overlays": {
+    "route_overlays": [
+      {
+        "id": "sim_baseline_primary",
+        "label": "Baseline route",
+        "role": "reference",
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              85.8185,
+              20.2922
+            ],
+            [
+              85.8194,
+              20.2923
+            ],
+            [
+              85.8204,
+              20.2926
+            ],
+            [
+              85.8213,
+              20.2929
+            ],
+            [
+              85.8222,
+              20.2931
+            ],
+            [
+              85.8231,
+              20.2932
+            ],
+            [
+              85.824,
+              20.2934
+            ],
+            [
+              85.8249,
+              20.2936
+            ],
+            [
+              85.8258,
+              20.2937
+            ],
+            [
+              85.8267,
+              20.2936
+            ],
+            [
+              85.8276,
+              20.2935
+            ],
+            [
+              85.8286,
+              20.2933
+            ],
+            [
+              85.8295,
+              20.2931
+            ],
+            [
+              85.8308,
+              20.2932
+            ],
+            [
+              85.832,
+              20.293
+            ],
+            [
+              85.8331,
+              20.2929
+            ]
+          ]
+        },
+        "segmentIds": [
+          "R-001",
+          "R-002",
+          "R-003",
+          "R-004",
+          "R-005",
+          "R-006",
+          "R-007",
+          "R-042"
+        ],
+        "totalDistanceM": 1554.63,
+        "isFixture": false,
+        "isSimulated": false,
+        "explanation": "Selected ambulance route (1554.63 m across 8 segments, cost 1602.44) under 'vehicle_aware'. Condition/surface/uncertainty penalties applied on: R-003. 8 traversed segment(s) carry caution or uncertainty flags.",
+        "uncertaintyFlags": [
+          "missing_suitability_assessment:R-001",
+          "missing_suitability_assessment:R-002",
+          "missing_suitability_assessment:R-003",
+          "missing_suitability_assessment:R-004",
+          "missing_suitability_assessment:R-005",
+          "missing_suitability_assessment:R-006",
+          "missing_suitability_assessment:R-007",
+          "missing_suitability_assessment:R-042"
+        ]
+      }
+    ],
+    "baseline_alternative_count": 3,
+    "simulated_alternative_count": 0,
+    "affected_segments_geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                85.8295,
+                20.2931
+              ],
+              [
+                85.8308,
+                20.2932
+              ]
+            ]
+          },
+          "properties": {
+            "segment_id": "R-007",
+            "name": "Canal Bridge",
+            "original_condition": "normal",
+            "simulated_condition": "obstruction",
+            "temporary_state": "closed",
+            "closed": true,
+            "vulnerability_index": 0.0,
+            "impact_index": 0.0,
+            "restriction_reason": "Simulated canal bridge closure isolating East Canal Cluster.",
+            "is_simulated": true,
+            "scenario_id": "SC-004"
+          }
+        }
+      ]
+    },
+    "isolated_residential_geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              85.8321,
+              20.2943
+            ]
+          },
+          "properties": {
+            "id": "H-009",
+            "village_id": "V-001",
+            "name": "Household Access I",
+            "node_id": "N-029",
+            "cluster": "Residential Cluster East",
+            "source": "synthetic",
+            "verification_status": "unverified",
+            "is_simulated": true,
+            "newly_isolated": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              85.8309,
+              20.2915
+            ]
+          },
+          "properties": {
+            "id": "H-011",
+            "village_id": "V-001",
+            "name": "Household Access K",
+            "node_id": "N-032",
+            "cluster": "Residential Cluster East",
+            "source": "synthetic",
+            "verification_status": "unverified",
+            "is_simulated": true,
+            "newly_isolated": true
+          }
+        }
+      ]
+    },
+    "isolated_facilities_geojson": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              85.8333,
+              20.29305
+            ]
+          },
+          "properties": {
+            "id": "F-007",
+            "village_id": "V-001",
+            "name": "Emergency Assembly Point",
+            "category": "emergency_assembly",
+            "access_node_id": "N-030",
+            "description": "Elevated open assembly ground east of the canal (synthetic).",
+            "accessibility_metadata": {
+              "emergency_priority": true,
+              "shelter_capable": true
+            },
+            "source": "synthetic",
+            "verification_status": "unverified",
+            "is_simulated": true,
+            "newly_inaccessible": true
+          }
+        }
+      ]
+    },
+    "handover_marker_geojson": null
+  },
+  "explanations": [
+    "Scenario 'Canal Bridge Closure' (synthetic intensity 0/100) affected 1 segment(s) (1 closed/restricted), including R-007 (Canal Bridge).",
+    "Direct ambulance access to the destination was lost under 'Canal Bridge Closure'.",
+    "2 previously reachable residential access point(s) and 1 essential facility/facilities became newly unreachable.",
+    "No verified handover candidate with a connected remaining path is available."
+  ],
+  "reason_codes": [
+    "NEWLY_ISOLATED_DESTINATIONS",
+    "NO_ELIGIBLE_HANDOVER",
+    "SCENARIO_SEGMENTS_AFFECTED",
+    "SIMULATED_ACCESS_LOST"
+  ],
+  "limitations": [
+    "Synthetic scenario model for hackathon demonstration only.",
+    "Rainfall intensity (0-100) is a synthetic severity index, not measured mm/hr or flood depth.",
+    "Not a validated hydrological model, weather forecast, or operational dispatch system.",
+    "All simulated restrictions and handover candidates require human field confirmation."
+  ]
+}

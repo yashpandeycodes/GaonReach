@@ -1,0 +1,525 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8204,
+          20.2926
+        ]
+      },
+      "properties": {
+        "node_id": "N-002",
+        "junction_name": "Approach Bend (Bus Stop)",
+        "coordinates": [
+          85.8204,
+          20.2926
+        ],
+        "connected_segment_ids": [
+          "R-001",
+          "R-002",
+          "R-023",
+          "R-046"
+        ],
+        "component_count_before": 7,
+        "component_count_after": 8,
+        "affected_residential_ids": [
+          "H-001",
+          "H-002",
+          "H-004",
+          "H-005",
+          "H-007",
+          "H-009",
+          "H-011"
+        ],
+        "affected_facility_ids": [
+          "F-001",
+          "F-002",
+          "F-003",
+          "F-004",
+          "F-005",
+          "F-006",
+          "F-007",
+          "F-008"
+        ],
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "criticality_type": "scenario_induced",
+        "explanation": "Removing junction Approach Bend (Bus Stop) (N-002) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8222,
+          20.2931
+        ]
+      },
+      "properties": {
+        "node_id": "N-003",
+        "junction_name": "West Market Junction",
+        "coordinates": [
+          85.8222,
+          20.2931
+        ],
+        "connected_segment_ids": [
+          "R-002",
+          "R-003",
+          "R-008",
+          "R-025"
+        ],
+        "component_count_before": 7,
+        "component_count_after": 9,
+        "affected_residential_ids": [
+          "H-001",
+          "H-002",
+          "H-004",
+          "H-005",
+          "H-009",
+          "H-011"
+        ],
+        "affected_facility_ids": [
+          "F-001",
+          "F-002",
+          "F-003",
+          "F-004",
+          "F-005",
+          "F-006",
+          "F-007",
+          "F-008"
+        ],
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "criticality_type": "scenario_induced",
+        "explanation": "Removing junction West Market Junction (N-003) increases physical components from 7 to 9; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.824,
+          20.2934
+        ]
+      },
+      "properties": {
+        "node_id": "N-004",
+        "junction_name": "Banyan Tree Central Crossing",
+        "coordinates": [
+          85.824,
+          20.2934
+        ],
+        "connected_segment_ids": [
+          "R-003",
+          "R-004",
+          "R-010",
+          "R-026"
+        ],
+        "component_count_before": 7,
+        "component_count_after": 8,
+        "affected_residential_ids": [
+          "H-001",
+          "H-002",
+          "H-004",
+          "H-005",
+          "H-009",
+          "H-011"
+        ],
+        "affected_facility_ids": [
+          "F-001",
+          "F-002",
+          "F-003",
+          "F-004",
+          "F-006",
+          "F-007",
+          "F-008"
+        ],
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "criticality_type": "scenario_induced",
+        "explanation": "Removing junction Banyan Tree Central Crossing (N-004) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8258,
+          20.2937
+        ]
+      },
+      "properties": {
+        "node_id": "N-005",
+        "junction_name": "Gram Panchayat Junction",
+        "coordinates": [
+          85.8258,
+          20.2937
+        ],
+        "connected_segment_ids": [
+          "R-004",
+          "R-005",
+          "R-012",
+          "R-029"
+        ],
+        "component_count_before": 7,
+        "component_count_after": 8,
+        "affected_residential_ids": [
+          "H-001",
+          "H-002",
+          "H-004",
+          "H-005",
+          "H-009",
+          "H-011"
+        ],
+        "affected_facility_ids": [
+          "F-001",
+          "F-002",
+          "F-003",
+          "F-004",
+          "F-006",
+          "F-007",
+          "F-008"
+        ],
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "criticality_type": "scenario_induced",
+        "explanation": "Removing junction Gram Panchayat Junction (N-005) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8276,
+          20.2935
+        ]
+      },
+      "properties": {
+        "node_id": "N-006",
+        "junction_name": "East Central Chowk",
+        "coordinates": [
+          85.8276,
+          20.2935
+        ],
+        "connected_segment_ids": [
+          "R-005",
+          "R-006",
+          "R-015",
+          "R-032"
+        ],
+        "component_count_before": 7,
+        "component_count_after": 8,
+        "affected_residential_ids": [
+          "H-009",
+          "H-011"
+        ],
+        "affected_facility_ids": [
+          "F-007"
+        ],
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "criticality_type": "scenario_induced",
+        "explanation": "Removing junction East Central Chowk (N-006) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8295,
+          20.2931
+        ]
+      },
+      "properties": {
+        "node_id": "N-007",
+        "junction_name": "Canal West Bank Junction",
+        "coordinates": [
+          85.8295,
+          20.2931
+        ],
+        "connected_segment_ids": [
+          "R-006",
+          "R-007",
+          "R-033"
+        ],
+        "component_count_before": 7,
+        "component_count_after": 9,
+        "affected_residential_ids": [
+          "H-009",
+          "H-011"
+        ],
+        "affected_facility_ids": [
+          "F-007"
+        ],
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "criticality_type": "scenario_induced",
+        "explanation": "Removing junction Canal West Bank Junction (N-007) increases physical components from 7 to 9; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8308,
+          20.2932
+        ]
+      },
+      "properties": {
+        "node_id": "N-008",
+        "junction_name": "Canal Bridge East Bank",
+        "coordinates": [
+          85.8308,
+          20.2932
+        ],
+        "connected_segment_ids": [
+          "R-007",
+          "R-041",
+          "R-042",
+          "R-045"
+        ],
+        "component_count_before": 7,
+        "component_count_after": 9,
+        "affected_residential_ids": [
+          "H-009",
+          "H-011"
+        ],
+        "affected_facility_ids": [
+          "F-007"
+        ],
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "criticality_type": "scenario_induced",
+        "explanation": "Removing junction Canal Bridge East Bank (N-008) increases physical components from 7 to 9; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8218,
+          20.295
+        ]
+      },
+      "properties": {
+        "node_id": "N-009",
+        "junction_name": "North-West Market Corner",
+        "coordinates": [
+          85.8218,
+          20.295
+        ],
+        "connected_segment_ids": [
+          "R-008",
+          "R-009"
+        ],
+        "component_count_before": 7,
+        "component_count_after": 8,
+        "affected_residential_ids": [],
+        "affected_facility_ids": [],
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "criticality_type": "scenario_induced",
+        "explanation": "Removing junction North-West Market Corner (N-009) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8244,
+          20.2966
+        ]
+      },
+      "properties": {
+        "node_id": "N-011",
+        "junction_name": "Primary Health Centre Access",
+        "coordinates": [
+          85.8244,
+          20.2966
+        ],
+        "connected_segment_ids": [
+          "R-011",
+          "R-013",
+          "R-017"
+        ],
+        "component_count_before": 7,
+        "component_count_after": 8,
+        "affected_residential_ids": [
+          "H-002"
+        ],
+        "affected_facility_ids": [
+          "F-001"
+        ],
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "criticality_type": "scenario_induced",
+        "explanation": "Removing junction Primary Health Centre Access (N-011) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8263,
+          20.2962
+        ]
+      },
+      "properties": {
+        "node_id": "N-012",
+        "junction_name": "Government School Junction",
+        "coordinates": [
+          85.8263,
+          20.2962
+        ],
+        "connected_segment_ids": [
+          "R-012",
+          "R-013",
+          "R-014",
+          "R-020"
+        ],
+        "component_count_before": 7,
+        "component_count_after": 9,
+        "affected_residential_ids": [
+          "H-002",
+          "H-004"
+        ],
+        "affected_facility_ids": [
+          "F-001",
+          "F-002"
+        ],
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "criticality_type": "scenario_induced",
+        "explanation": "Removing junction Government School Junction (N-012) increases physical components from 7 to 9; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.828,
+          20.2956
+        ]
+      },
+      "properties": {
+        "node_id": "N-013",
+        "junction_name": "Water Tank North-East Junction",
+        "coordinates": [
+          85.828,
+          20.2956
+        ],
+        "connected_segment_ids": [
+          "R-014",
+          "R-015",
+          "R-016",
+          "R-022"
+        ],
+        "component_count_before": 7,
+        "component_count_after": 9,
+        "affected_residential_ids": [
+          "H-001",
+          "H-005"
+        ],
+        "affected_facility_ids": [
+          "F-008"
+        ],
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "criticality_type": "scenario_induced",
+        "explanation": "Removing junction Water Tank North-East Junction (N-013) increases physical components from 7 to 9; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8219,
+          20.2892
+        ]
+      },
+      "properties": {
+        "node_id": "N-025",
+        "junction_name": "South-West Field Junction",
+        "coordinates": [
+          85.8219,
+          20.2892
+        ],
+        "connected_segment_ids": [
+          "R-034",
+          "R-036",
+          "R-048"
+        ],
+        "component_count_before": 7,
+        "component_count_after": 8,
+        "affected_residential_ids": [
+          "H-007"
+        ],
+        "affected_facility_ids": [],
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "criticality_type": "scenario_induced",
+        "explanation": "Removing junction South-West Field Junction (N-025) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8241,
+          20.2893
+        ]
+      },
+      "properties": {
+        "node_id": "N-026",
+        "junction_name": "South Lane Handover Point",
+        "coordinates": [
+          85.8241,
+          20.2893
+        ],
+        "connected_segment_ids": [
+          "R-035",
+          "R-036",
+          "R-037"
+        ],
+        "component_count_before": 7,
+        "component_count_after": 8,
+        "affected_residential_ids": [
+          "H-007"
+        ],
+        "affected_facility_ids": [],
+        "vehicle": "ambulance",
+        "scenario": "heavy_rain",
+        "criticality_type": "scenario_induced",
+        "explanation": "Removing junction South Lane Handover Point (N-026) increases physical components from 7 to 8; mapped destination impacts are computed relative to the selected origin and directed eligible network.",
+        "is_simulated": true
+      }
+    }
+  ]
+}

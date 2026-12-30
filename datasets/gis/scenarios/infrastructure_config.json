@@ -1,0 +1,27 @@
+{
+  "description": "Illustrative decision-support weights and thresholds for synthetic pilot analysis. Not an official engineering or maintenance standard.",
+  "priority_weights": {
+    "residential_impact": 0.35,
+    "facility_impact": 0.3,
+    "detour_severity": 0.15,
+    "network_dependency": 0.1,
+    "redundancy_loss": 0.1
+  },
+  "priority_thresholds": {
+    "critical": 75,
+    "high": 50,
+    "medium": 25
+  },
+  "direct_impact_review_flags": [
+    "mapped_health_facility_access_affected",
+    "structural_bridge_with_residential_access_loss"
+  ],
+  "map_categories": {
+    "critical": "#dc2626",
+    "high": "#f97316",
+    "medium": "#f59e0b",
+    "low": "#16a34a",
+    "insufficient_information": "#64748b",
+    "restoration_candidate": "#2563eb"
+  }
+}
