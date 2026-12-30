@@ -1,0 +1,165 @@
+# GaonReach — Cross-Team Integration Requirements
+
+This document records dependencies and required integration changes that belong **outside** Member 4's permitted directories. Member 4 will **not** modify files owned by Member 1, Member 2, or Member 3 directly.
+
+---
+
+## 1. Member 1 Requirements (Frontend & UI/UX)
+
+### Frontend Initialisation Status (Phase 0)
+As of Phase 0, the GitHub repository (`yashpandeycodes/GaonReach`) was empty — no `frontend/` project configuration (`package.json`, lockfile, Next.js config) exists yet.
+
+### Required Frontend Dependencies
+Once Member 1 initializes the Next.js frontend, Member 4 requires the following packages in `frontend/package.json`:
+
+| Package | Type | Purpose |
+|---|---|---|
+| `maplibre-gl` | Runtime | Interactive vector/GeoJSON map rendering (open-source, no mandatory API key for raster/custom styles) |
+| `@types/geojson` | Dev / Types | Official TypeScript types for GeoJSON FeatureCollection, Point, LineString |
+| `@turf/bbox` *(optional, as needed)* | Runtime | Bounding-box computation for auto-fitting village/route extents |
+| `@turf/length` *(optional, as needed)* | Runtime | Lightweight client-side display formatting if needed (authoritative distances come from backend) |
+
+#### Installation Commands (Use Whichever Package Manager Member 1 Configures)
+
+- **If using `pnpm`:**
+  ```bash
+  pnpm add maplibre-gl @turf/bbox
+  pnpm add -D @types/geojson
+  ```
+- **If using `npm`:**
+  ```bash
+  npm install maplibre-gl @turf/bbox
+  npm install -D @types/geojson
+  ```
+- **If using `yarn`:**
+  ```bash
+  yarn add maplibre-gl @turf/bbox
+  yarn add -D @types/geojson
+  ```
+
+> Note: Do not install `mapbox-gl` unless explicitly decided by the team; Member 4 builds on `maplibre-gl`. Also ensure MapLibre's CSS (`maplibre-gl/dist/maplibre-gl.css`) can be imported by Next.js / Tailwind.
+
+### Map Component Integration Expectations
+- Member 4's map components (`frontend/src/components/maps/`) will be client components (`"use client"`) compatible with Next.js App Router.
+- Dynamic import with `{ ssr: false }` is recommended when embedding the map inside server-rendered pages if WebGL checks trigger during SSR.
+- All map components will use **named props and callbacks** without importing Member 1's global store or API service files directly.
+
+### Proposed Component Props (Subject to Alignment)
+- `network: VillageNetworkFeatureCollection` — road segments and metadata
+- `facilities?: FacilityFeatureCollection` — hospitals, shelters, schools, etc.
+- `landmarks?: LandmarkFeatureCollection` — village reference points
+- `primaryRoute?: RouteCalculationResponse | null`
+- `alternativeRoutes?: AlternativeRoute[]`
+- `simulation?: SimulationResponse | null`
+- `bottlenecks?: BottleneckAnalysisResult | null`
+- `handoverPoint?: HandoverPointResult | null`
+- `selectedVehicle: VehicleCategory`
+- `selectionMode?: "none" | "origin" | "destination"`
+- `className?: string`
+
+### Required Map Callbacks
+- `onSelectOrigin?: (coords: [number, number]) => void` (`[longitude, latitude]`)
+- `onSelectDestination?: (coords: [number, number]) => void` (`[longitude, latitude]`)
+- `onSelectSegment?: (segmentId: string) => void`
+- `onSelectRoute?: (routeId: string) => void`
+- `onMapReady?: () => void`
+
+### Map Container Sizing
+- Parent container wrapping Member 4's map component **must** have an explicit height (e.g., `h-[500px]`, `h-full min-h-[420px]`, or flex-1 with bounded parent height). MapLibre collapses to `0px` height inside unsized containers.
+
+### Origin/Destination Selection & Visual Rendering
+- Member 1 owns page-level controls (vehicle selector, scenario toggle buttons, submit button, loading/error banners, accessibility dashboard cards).
+- Member 4 owns rendering the map canvas, click-to-pick origin/destination pins, snapped-point lines, primary/alternative routes, simulated closures/waterlogging overlays, bottleneck highlights, handover point markers, and map legends/popups.
+- UI must visually distinguish **simulated** results from **observed/verified** road evidence and show explicit empty/warning states for `no_supported_route`.
+
+---
+
+## 2. Member 2 Requirements (Backend & Database)
+
+### Backend Initialisation Status (Phase 0)
+As of Phase 0, the repository was empty — no `backend/app/main.py`, `backend/requirements.txt`, or database migrations exist yet.
+
+### Backend Dependency Inclusion
+Member 2 should merge the runtime dependencies listed in `backend/app/routing/requirements-routing.txt` into the shared `backend/requirements.txt` (do **not** add `pytest` to production requirements):
+
+```text
+networkx>=3.3,<4.0
+shapely>=2.0.6,<3.0
+pyproj>=3.7.0,<4.0
+pydantic>=2.9.0,<3.0
+```
+
+### Routing Module Import Requirements
+Once implemented (Phases 3–7), Member 2's FastAPI handlers will import directly from:
+
+```python
+from app.routing import (
+    VehicleCategory,
+    SimulationScenario,
+    RoadCondition,
+    RoadNode,
+    RoadSegment,
+    VehicleSuitabilityAssessment,
+    RouteCalculationRequest,
+    RouteCalculationResponse,
+    NoSupportedRouteResponse,
+    SimulationRequest,
+    SimulationResponse,
+    HandoverPointResult,
+    BottleneckAnalysisResult,
+    RoutingError,
+)
+```
+
+*(Ensure `backend/` is on `PYTHONPATH` as standard for `app.main:app`.)*
+
+### Expected Road-Network Data & Database Attributes (PostGIS)
+Recommended PostGIS columns / properties aligned with `docs/routing/DATA_CONTRACT_PROPOSAL.md`:
+
+- **Road Nodes (`road_nodes`):** `node_id` (PK, text), `geom` (`geometry(Point, 4326)`), `node_type`, `name`, `provenance`, `verification_status`, `updated_at` (`timestamptz`).
+- **Road Segments (`road_segments`):** `segment_id` (PK, text), `from_node_id` (FK), `to_node_id` (FK), `bidirectional` (bool), `geom` (`geometry(LineString, 4326)`), `length_m` (float > 0), `width_m` (float, nullable), `surface` (text, nullable), `condition` (enum/text), `is_closed_confirmed` (bool, default false), `provenance`, `verification_status`, `confidence` (float 0..1, nullable), `observed_at` (`timestamptz`, nullable), `updated_at` (`timestamptz`, nullable).
+- **Facilities / Landmarks:** stable string IDs, `geom` (`geometry(Point, 4326)`), nearest/linked `node_id` (nullable), category, name, provenance, verification status.
+
+### Required Public Routing Endpoints (Proposal for FastAPI)
+Member 2 owns FastAPI endpoint registration and error mapping:
+
+| Method & Path | Purpose | Request / Response Contract |
+|---|---|---|
+| `GET /api/v1/gis/network` | Fetch village road network GeoJSON + metadata | Returns `VillageNetwork` / GeoJSON FeatureCollection |
+| `GET /api/v1/gis/facilities` | Fetch essential facilities & landmarks | Returns GeoJSON FeatureCollection |
+| `POST /api/v1/routing/calculate` | Compute vehicle-aware route + alternatives | `RouteCalculationRequest` -> `RouteCalculationResponse` or `NoSupportedRouteResponse` |
+| `POST /api/v1/routing/simulate` | Run Monsoon Reachability Simulator overlay | `SimulationRequest` -> `SimulationResponse` |
+| `POST /api/v1/routing/handover` | Compute emergency handover point | `RouteCalculationRequest` -> `HandoverPointResult` |
+| `GET /api/v1/routing/bottlenecks` | Analyse critical bridges & articulation nodes | Query params (`scenario`, optional closures) -> `BottleneckAnalysisResult` |
+
+### Exception-to-HTTP Mapping Suggestion
+- `InvalidCoordinateError`, `InvalidVehicleError`, `InvalidScenarioError`, `InvalidNetworkError` -> HTTP `400` or `422`
+- `RoadSegmentNotFoundError` -> HTTP `404`
+- `RoutingError` (unexpected internal routing failure) -> HTTP `500`
+- Valid "no supported route exists" outcome -> HTTP `200` with `NoSupportedRouteResponse` (`status: "no_supported_route"`) so UI renders an informative explanation rather than a generic crash.
+
+### Expected GeoJSON Responses
+- Always WGS84 (`EPSG:4326`) with `[longitude, latitude]`.
+- Distance/width in metres.
+- ISO 8601 timestamps with timezone.
+- Simulation payloads must never be written back to live `road_segments` tables.
+
+---
+
+## 3. Member 3 Requirements (AI/ML Engine)
+
+Member 4 consumes Member 3's output as `VehicleSuitabilityAssessment` records (see `backend/app/routing/interfaces.py` and `docs/routing/DATA_CONTRACT_PROPOSAL.md`).
+
+### Required Fields per `(segment_id, vehicle)`
+- **Vehicle-specific suitability (`passability`):** `"passable" | "caution" | "impassable" | "unknown"`.
+- **Condition category (`condition`):** lowercase proposed identifier (`normal`, `potholes`, `damaged`, `muddy`, `waterlogging`, `obstruction`, `unknown`).
+- **Restriction identifiers (`restriction_codes`):** list of machine-readable strings explaining why a vehicle is restricted (e.g., `["standing_water_reported", "soft_mud_surface"]`). Avoid encoding arbitrary unverified vehicle dimension cutoffs.
+- **Evidence freshness:** `evidence_timestamp` (ISO 8601 with timezone) and `freshness_status` (`"fresh" | "aging" | "stale" | "unknown"`).
+- **Confidence information:** optional float `0.0–1.0` (`null` if unavailable — do not fabricate `1.0`).
+- **Verification status:** `"unverified" | "pending_review" | "community_reported" | "confirmed" | "disputed"`.
+- **Human-readable explanation (`explanation`):** concise sentence explaining the restriction or caution for map popups and emergency responders.
+- **Provenance:** typically `"ai_inferred"` (distinguished from `"observed"`, `"verified"`, or `"simulated"`).
+
+### Missing / Uncertain Evidence Contract
+- If Member 3 has **no** recent observation for a segment, either omit the record or emit `passability: "unknown"` with `condition: "unknown"`. Member 4 will flag it as uncertain rather than assuming it is verified safe.
+- Do not emit confirmed closure flags from low-confidence AI predictions alone; confirmed closures must be verified separately.
