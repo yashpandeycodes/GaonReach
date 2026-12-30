@@ -228,10 +228,14 @@ class Settings(BaseSettings):
         return self
 
 
-def load_settings(env_file: Path | str | None = DEFAULT_ENV_FILE) -> Settings:
+def load_settings(
+    env_file: Path | str | tuple[Path | str, ...] | None = (REPO_ROOT / ".env", DEFAULT_ENV_FILE),
+) -> Settings:
     """Load settings explicitly without relying on global cached state."""
     if env_file is None:
         return Settings(_env_file=None)
+    if isinstance(env_file, tuple):
+        return Settings(_env_file=tuple(Path(p) for p in env_file))
     return Settings(_env_file=Path(env_file))
 
 
