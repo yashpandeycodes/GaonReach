@@ -2,14 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
-import type { Map as MapLibreMap, Marker } from "maplibre-gl";
+import type { GeoJSONSource, Map as MapLibreMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
   AlertTriangle,
+  CheckCircle2,
   CloudRain,
   Compass,
   Loader2,
   MapPin,
+  Play,
   Search,
   ShieldAlert,
   Thermometer,
@@ -51,8 +53,8 @@ const OSM_DARK_STYLE: maplibregl.StyleSpecification = {
       type: "raster",
       source: "osm-tiles",
       paint: {
-        "raster-saturation": -0.7,
-        "raster-brightness-max": 0.42,
+        "raster-saturation": -0.65,
+        "raster-brightness-max": 0.44,
         "raster-contrast": 0.16,
       },
     },
@@ -67,18 +69,140 @@ const QUICK_AREAS: PlaceResult[] = [
   { display_name: "Kochi, Kerala, India", lat: 9.9312, lon: 76.2673 },
 ];
 
+function buildScenarioGeoJSON(
+  area: PlaceResult,
+  rainLevel: number,
+  bridgeClosure: boolean,
+): {
+  corridors: GeoJSON.FeatureCollection;
+  floodZones: GeoJSON.FeatureCollection;
+} {
+  const { lat, lon } = area;
+  const corridors: GeoJSON.Feature[] = [
+    {
+      type: "Feature",
+      properties: { id: "C-01", name: "Main Approach Spine", state: rainLevel >= 85 ? "restricted" : "accessible" },
+      geometry: {
+        type: "LineString",
+        coordinates: [
+          [lon - 0.014, lat - 0.002],
+          [lon - 0.006, lat + 0.001],
+          [lon + 0.002, lat + 0.002],
+          [lon + 0.012, lat + 0.004],
+        ],
+      },
+    },
+    {
+      type: "Feature",
+      properties: {
+        id: "C-02",
+        name: "Low-Lying Pond-Side Link",
+        state: rainLevel >= 50 ? "blocked" : rainLevel >= 25 ? "restricted" : "accessible",
+      },
+      geometry: {
+        type: "LineString",
+        coordinates: [
+          [lon - 0.008, lat - 0.009],
+          [lon - 0.003, lat - 0.004],
+          [lon + 0.001, lat - 0.001],
+          [lon + 0.006, lat + 0.003],
+        ],
+      },
+    },
+    {
+      type: "Feature",
+      properties: {
+        id: "C-03",
+        name: "Canal Bridge Corridor",
+        state: bridgeClosure || rainLevel >= 70 ? "blocked" : rainLevel >= 40 ? "restricted" : "accessible",
+      },
+      geometry: {
+        type: "LineString",
+        coordinates: [
+          [lon - 0.002, lat + 0.009],
+          [lon + 0.003, lat + 0.003],
+          [lon + 0.009, lat - 0.002],
+          [lon + 0.015, lat - 0.006],
+        ],
+      },
+    },
+    {
+      type: "Feature",
+      properties: {
+        id: "C-04",
+        name: "East Unpaved Market Lane",
+        state: rainLevel >= 60 ? "blocked" : rainLevel >= 30 ? "restricted" : "accessible",
+      },
+      geometry: {
+        type: "LineString",
+        coordinates: [
+          [lon - 0.011, lat + 0.006],
+          [lon - 0.005, lat + 0.005],
+          [lon + 0.002, lat + 0.007],
+          [lon + 0.01, lat + 0.009],
+        ],
+      },
+    },
+  ];
+
+  const floodZones: GeoJSON.Feature[] = [];
+  const scale = Math.max(0.001, (rainLevel / 100) * 0.0048);
+
+  if (rainLevel >= 20) {
+    floodZones.push({
+      type: "Feature",
+      properties: { severity: rainLevel >= 60 ? "high" : "moderate", name: "Pond-Side Flood Zone" },
+      geometry: {
+        type: "Polygon",
+        coordinates: [[
+          [lon - 0.005 - scale, lat - 0.005],
+          [lon - 0.001, lat - 0.003 - scale],
+          [lon + 0.002 + scale * 0.6, lat - 0.004],
+          [lon - 0.001, lat - 0.001 + scale * 0.5],
+          [lon - 0.005 - scale, lat - 0.005],
+        ]],
+      },
+    });
+  }
+
+  if (bridgeClosure || rainLevel >= 50) {
+    const bs = bridgeClosure ? 0.0038 : scale * 0.85;
+    floodZones.push({
+      type: "Feature",
+      properties: { severity: "high", name: "Canal Bridge Inundation Zone" },
+      geometry: {
+        type: "Polygon",
+        coordinates: [[
+          [lon + 0.005 - bs, lat - 0.002],
+          [lon + 0.008, lat - 0.005 - bs * 0.5],
+          [lon + 0.012 + bs * 0.6, lat - 0.003],
+          [lon + 0.009, lat + 0.001 + bs * 0.4],
+          [lon + 0.005 - bs, lat - 0.002],
+        ]],
+      },
+    });
+  }
+
+  return {
+    corridors: { type: "FeatureCollection", features: corridors },
+    floodZones: { type: "FeatureCollection", features: floodZones },
+  };
+}
+
 export default function MonsoonSimulatorPage() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const markersRef = useRef<Marker[]>([]);
 
   const [mapReady, setMapReady] = useState(false);
   const [query, setQuery] = useState("");
   const [searchResults, setSearchResults] = useState<PlaceResult[]>([]);
   const [searching, setSearching] = useState(false);
+
   const [area, setArea] = useState<PlaceResult>(QUICK_AREAS[0]);
-  const [rainLevel, setRainLevel] = useState(60);
+  const [rainLevel, setRainLevel] = useState(65);
   const [bridgeClosure, setBridgeClosure] = useState(false);
+  const [viewMode, setViewMode] = useState<"simulated" | "baseline">("simulated");
+  const [runCount, setRunCount] = useState(1);
   const [weather, setWeather] = useState<{ temp?: number; rain?: number } | null>(null);
 
   const baseUrl = API_CONFIG.baseURL.replace(/\/$/, "");
@@ -90,19 +214,110 @@ export default function MonsoonSimulatorPage() {
       container: containerRef.current,
       style: OSM_DARK_STYLE,
       center: [area.lon, area.lat],
-      zoom: 13.5,
+      zoom: 13.7,
       attributionControl: { compact: true },
     });
     map.addControl(new maplibregl.NavigationControl(), "bottom-right");
-    map.on("load", () => setMapReady(true));
+    map.on("load", () => {
+      map.addSource("sim-flood-zones", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      });
+      map.addLayer({
+        id: "sim-flood-fill",
+        type: "fill",
+        source: "sim-flood-zones",
+        paint: {
+          "fill-color": [
+            "match",
+            ["get", "severity"],
+            "high",
+            "#ef4444",
+            "#38bdf8",
+          ],
+          "fill-opacity": 0.34,
+        },
+      });
+      map.addLayer({
+        id: "sim-flood-outline",
+        type: "line",
+        source: "sim-flood-zones",
+        paint: {
+          "line-color": [
+            "match",
+            ["get", "severity"],
+            "high",
+            "#fca5a5",
+            "#7dd3fc",
+          ],
+          "line-width": 2,
+          "line-dasharray": [2, 2],
+        },
+      });
+
+      map.addSource("sim-corridors", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      });
+      map.addLayer({
+        id: "sim-corridors-glow",
+        type: "line",
+        source: "sim-corridors",
+        paint: {
+          "line-color": [
+            "match",
+            ["get", "state"],
+            "blocked",
+            "#ef4444",
+            "restricted",
+            "#f59e0b",
+            "#10b981",
+          ],
+          "line-width": 11,
+          "line-opacity": 0.25,
+          "line-blur": 4,
+        },
+      });
+      map.addLayer({
+        id: "sim-corridors-line",
+        type: "line",
+        source: "sim-corridors",
+        paint: {
+          "line-color": [
+            "match",
+            ["get", "state"],
+            "blocked",
+            "#f87171",
+            "restricted",
+            "#fbbf24",
+            "#34d399",
+          ],
+          "line-width": 4.2,
+          "line-opacity": 0.96,
+        },
+      });
+
+      setMapReady(true);
+    });
     mapRef.current = map;
     return () => {
-      markersRef.current.forEach((m) => m.remove());
       map.remove();
       mapRef.current = null;
       setMapReady(false);
     };
   }, [area.lat, area.lon]);
+
+  // Update GeoJSON flood polygons & corridors whenever scenario or Baseline/Simulated toggle changes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    const effectiveRain = viewMode === "baseline" ? 0 : rainLevel;
+    const effectiveBridge = viewMode === "baseline" ? false : bridgeClosure;
+    const { corridors, floodZones } = buildScenarioGeoJSON(area, effectiveRain, effectiveBridge);
+
+    (map.getSource("sim-corridors") as GeoJSONSource | undefined)?.setData(corridors);
+    (map.getSource("sim-flood-zones") as GeoJSONSource | undefined)?.setData(floodZones);
+  }, [area, rainLevel, bridgeClosure, viewMode, mapReady, runCount]);
 
   const simMetrics = useMemo(() => {
     const total = 40;
@@ -114,16 +329,20 @@ export default function MonsoonSimulatorPage() {
     const restrictedPct = Math.round((restricted / total) * 100);
     const blockedPct = Math.max(0, 100 - passablePct - restrictedPct);
 
-    const disconnected: string[] = [];
-    if (rainLevel >= 50) disconnected.push("Low-Lying Riverbank Cluster");
-    if (rainLevel >= 75) disconnected.push("East Agricultural Settlement");
-    if (bridgeClosure) disconnected.push("Canal-Side Hamlet (Single Bridge)");
-    if (rainLevel >= 90) disconnected.push("South Dead-End Approach");
+    const affectedSegments = [
+      { id: "C-02", name: "Low-Lying Pond-Side Link", status: rainLevel >= 50 ? "Blocked" : rainLevel >= 25 ? "Restricted" : "Open" },
+      { id: "C-03", name: "Canal Bridge Corridor", status: bridgeClosure || rainLevel >= 70 ? "Blocked" : rainLevel >= 40 ? "Restricted" : "Open" },
+      { id: "C-04", name: "East Unpaved Market Lane", status: rainLevel >= 60 ? "Blocked" : rainLevel >= 30 ? "Restricted" : "Open" },
+      { id: "C-01", name: "Main Approach Spine", status: rainLevel >= 85 ? "Restricted" : "Open" },
+    ];
 
-    const bottlenecks: string[] = [];
-    if (bridgeClosure || rainLevel >= 65) bottlenecks.push("Single-Span Culvert / Canal Bridge");
-    if (rainLevel >= 35) bottlenecks.push("Low-Drainage Pond-Side Link");
-    if (rainLevel >= 55) bottlenecks.push("Unpaved Market Approach Road");
+    const facilities = [
+      { name: "Primary Health Centre", ok: rainLevel < 85 },
+      { name: "Government School", ok: rainLevel < 70 },
+      { name: "Community Market", ok: rainLevel < 60 },
+      { name: "Canal-Side Health Post", ok: !(bridgeClosure || rainLevel >= 65) },
+      { name: "Emergency Assembly Shelter", ok: rainLevel < 90 },
+    ];
 
     return {
       total,
@@ -134,15 +353,26 @@ export default function MonsoonSimulatorPage() {
       restrictedPct,
       blockedPct,
       deltaPct: passablePct - 100,
-      disconnected,
-      bottlenecks,
+      affectedSegments,
+      facilities,
+      disconnectedCount: facilities.filter((f) => !f.ok).length,
+      scenarioLabel:
+        rainLevel >= 80
+          ? "Extreme rainfall scenario"
+          : rainLevel >= 60
+            ? "Heavy rainfall scenario"
+            : rainLevel >= 35
+              ? "Moderate rainfall scenario"
+              : rainLevel > 0
+                ? "Light rainfall scenario"
+                : "Normal dry conditions",
     };
   }, [rainLevel, bridgeClosure]);
 
   const selectArea = useCallback(async (place: PlaceResult) => {
     setArea(place);
     setSearchResults([]);
-    mapRef.current?.flyTo({ center: [place.lon, place.lat], zoom: 13.5, duration: 900 });
+    mapRef.current?.flyTo({ center: [place.lon, place.lat], zoom: 13.7, duration: 900 });
     try {
       const r = await fetch(
         `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,precipitation`,
@@ -155,31 +385,6 @@ export default function MonsoonSimulatorPage() {
       setWeather(null);
     }
   }, []);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady) return;
-    markersRef.current.forEach((m) => m.remove());
-    markersRef.current = [];
-
-    const zones = [
-      { dlat: 0.004, dlon: -0.005, risk: rainLevel >= 40, label: "Waterlogging Zone" },
-      { dlat: -0.003, dlon: 0.006, risk: bridgeClosure || rainLevel >= 70, label: "Bridge / Culvert Bottleneck" },
-      { dlat: -0.006, dlon: -0.002, risk: rainLevel >= 55, label: "Muddy Low-Lying Lane" },
-    ];
-    for (const z of zones) {
-      const color = z.risk ? "#ef4444" : "#10b981";
-      const size = z.risk ? 22 : 14;
-      const el = document.createElement("div");
-      el.title = `${z.label} (${z.risk ? "Simulated Impact" : "Clear"})`;
-      el.style.cssText = `width:${size}px;height:${size}px;border-radius:9999px;background:${color}bb;border:2px solid #fff;box-shadow:0 0 18px ${color};`;
-      markersRef.current.push(
-        new maplibregl.Marker({ element: el })
-          .setLngLat([area.lon + z.dlon, area.lat + z.dlat])
-          .addTo(map),
-      );
-    }
-  }, [area, rainLevel, bridgeClosure, mapReady]);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -207,17 +412,35 @@ export default function MonsoonSimulatorPage() {
             Monsoon Reachability Simulator
           </h1>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-800">
-          <CloudRain className="h-3.5 w-3.5" />
-          Live Open-Meteo Baseline · Non-Destructive Simulation
-        </span>
+        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
+          <button
+            type="button"
+            onClick={() => setViewMode("baseline")}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+              viewMode === "baseline" ? "bg-emerald-600 text-white" : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            Baseline
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("simulated")}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+              viewMode === "simulated" ? "bg-amber-600 text-white" : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            Simulated
+          </button>
+        </div>
       </div>
 
+      {/* Main Simulator Layout */}
       <div className="grid overflow-hidden rounded-2xl border border-slate-800 bg-[#08131d] text-slate-100 shadow-2xl lg:grid-cols-12">
+        {/* Scenario Configuration Panel */}
         <aside className="flex flex-col gap-4 border-b border-slate-800 bg-[#0b1824] p-4 lg:col-span-3 lg:border-r lg:border-b-0">
           <form onSubmit={handleSearch} className="space-y-2">
             <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Target Village / Area
+              Village / Area Selection
             </label>
             <div className="flex gap-1.5">
               <div className="relative flex-1">
@@ -316,6 +539,18 @@ export default function MonsoonSimulatorPage() {
             />
           </label>
 
+          <button
+            type="button"
+            onClick={() => {
+              setViewMode("simulated");
+              setRunCount((c) => c + 1);
+            }}
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-amber-400 text-xs font-bold text-slate-950 shadow-sm hover:from-sky-400 hover:to-amber-300 cursor-pointer"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" />
+            Run Simulation
+          </button>
+
           {weather ? (
             <div className="rounded-xl border border-slate-700/70 bg-slate-900/50 p-3 text-[11px] text-slate-300 space-y-1">
               <p className="font-semibold text-slate-200">Live Open-Meteo Baseline</p>
@@ -331,110 +566,146 @@ export default function MonsoonSimulatorPage() {
           ) : null}
         </aside>
 
-        <div className="relative min-h-[460px] lg:col-span-5 lg:min-h-[600px]">
-          <div ref={containerRef} className="h-full min-h-[460px] w-full lg:min-h-[600px]" />
+        {/* Large Simulation Map with Flood Polygons & Corridor Overlays */}
+        <div className="relative min-h-[480px] lg:col-span-9 lg:min-h-[560px]">
+          <div ref={containerRef} className="h-full min-h-[480px] w-full lg:min-h-[560px]" />
           {!mapReady ? (
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#08131d]/95">
               <Loader2 className="h-9 w-9 animate-spin text-sky-400" />
-              <p className="text-sm font-semibold text-white">Loading Scenario Map…</p>
+              <p className="text-sm font-semibold text-white">Loading Simulation Map…</p>
             </div>
           ) : null}
-          <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-[#08131d]/90 px-3 py-1.5 text-[11px] text-sky-200 backdrop-blur-md">
-            <MapPin className="h-3.5 w-3.5 text-sky-400" />
-            {area.display_name.split(",").slice(0, 2).join(",")} · Scenario {rainLevel}%
+
+          <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-[#08131d]/90 px-3 py-1.5 text-[11px] text-slate-100 backdrop-blur-md">
+              <MapPin className="h-3.5 w-3.5 text-emerald-400" />
+              {area.display_name.split(",").slice(0, 2).join(",")}
+            </span>
+            <span
+              className={`rounded-full px-3 py-1.5 text-[11px] font-bold backdrop-blur-md ${
+                viewMode === "baseline"
+                  ? "border border-emerald-400/40 bg-emerald-950/90 text-emerald-300"
+                  : "border border-amber-400/40 bg-amber-950/90 text-amber-200"
+              }`}
+            >
+              {viewMode === "baseline" ? "Baseline · Normal conditions" : `Simulated · ${simMetrics.scenarioLabel}`}
+            </span>
+          </div>
+
+          <div className="pointer-events-none absolute bottom-10 left-3 flex flex-wrap items-center gap-3 rounded-xl border border-slate-700 bg-[#08131d]/90 px-3 py-2 text-[10px] text-slate-200 backdrop-blur-md">
+            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-4 rounded-full bg-emerald-400" /> Accessible</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-4 rounded-full bg-amber-400" /> Restricted</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-4 rounded-full bg-rose-400" /> Blocked</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-rose-500/50 ring-1 ring-rose-300" /> Flood Zone</span>
           </div>
         </div>
+      </div>
 
-        <aside className="flex flex-col gap-3 border-t border-slate-800 bg-[#0b1824] p-4 lg:col-span-4 lg:border-t-0 lg:border-l">
-          <div className="rounded-xl border border-slate-700/80 bg-slate-900/70 p-3.5 space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                Normal vs Simulated Accessibility
-              </p>
-              <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-300">
-                <TrendingDown className="h-3 w-3" /> {simMetrics.deltaPct}%
-              </span>
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex justify-between text-[11px]">
-                <span className="text-slate-400">Normal Baseline</span>
-                <span className="font-mono text-emerald-400">100% passable</span>
-              </div>
-              <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
-                <div className="h-full w-full bg-emerald-500" />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex justify-between text-[11px]">
-                <span className="text-slate-300 font-semibold">Simulated ({rainLevel}% rain)</span>
-                <span className="font-mono text-white">
-                  {simMetrics.passablePct}% open · {simMetrics.blockedPct}% blocked
-                </span>
-              </div>
-              <div className="flex h-3 w-full overflow-hidden rounded-full bg-slate-800">
-                <div className="bg-emerald-500 transition-all" style={{ width: `${simMetrics.passablePct}%` }} />
-                <div className="bg-amber-400 transition-all" style={{ width: `${simMetrics.restrictedPct}%` }} />
-                <div className="bg-rose-500 transition-all" style={{ width: `${simMetrics.blockedPct}%` }} />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-              <div className="rounded-lg bg-emerald-500/10 p-2">
-                <p className="font-mono text-lg font-bold text-emerald-400">{simMetrics.passable}</p>
-                <p className="text-[10px] text-slate-400">Accessible</p>
-              </div>
-              <div className="rounded-lg bg-amber-400/10 p-2">
-                <p className="font-mono text-lg font-bold text-amber-300">{simMetrics.restricted}</p>
-                <p className="text-[10px] text-slate-400">Restricted</p>
-              </div>
-              <div className="rounded-lg bg-rose-500/10 p-2">
-                <p className="font-mono text-lg font-bold text-rose-400">{simMetrics.blocked}</p>
-                <p className="text-[10px] text-slate-400">Blocked</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-700/80 bg-slate-900/70 p-3.5 space-y-2">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-rose-300">
-              <ShieldAlert className="h-3.5 w-3.5" /> Potentially Disconnected ({simMetrics.disconnected.length})
-            </p>
-            {simMetrics.disconnected.length ? (
-              <ul className="space-y-1 text-xs text-slate-200">
-                {simMetrics.disconnected.map((d) => (
-                  <li key={d} className="rounded bg-rose-500/10 px-2.5 py-1.5 text-[11px]">
-                    • {d}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-[11px] text-emerald-300">No destinations disconnected under current intensity.</p>
-            )}
-          </div>
-
-          <div className="rounded-xl border border-slate-700/80 bg-slate-900/70 p-3.5 space-y-2">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-              <Compass className="h-3.5 w-3.5" /> Critical Bottlenecks
-            </p>
-            {simMetrics.bottlenecks.length ? (
-              <ul className="space-y-1 text-[11px] text-slate-200">
-                {simMetrics.bottlenecks.map((b) => (
-                  <li key={b} className="rounded bg-amber-400/10 px-2.5 py-1.5">
-                    • {b}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-[11px] text-slate-400">Increase rainfall or toggle bridge closure to surface bottlenecks.</p>
-            )}
-          </div>
-
-          <p className="mt-auto text-[10px] leading-relaxed text-slate-400">
-            Non-destructive simulation — live verified road observations are never modified. Map
-            © OpenStreetMap · Weather © Open-Meteo.
+      {/* Baseline vs Simulated Comparison Cards (matching reference idea) */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <div
+          className={`rounded-2xl border p-5 transition cursor-pointer ${
+            viewMode === "baseline"
+              ? "border-emerald-500 bg-emerald-50/70 shadow-sm"
+              : "border-slate-200 bg-white hover:border-emerald-300"
+          }`}
+          onClick={() => setViewMode("baseline")}
+        >
+          <span className="inline-flex rounded-full bg-emerald-600/15 px-3 py-0.5 text-[11px] font-bold text-emerald-800">
+            Normal conditions
+          </span>
+          <h3 className="mt-2 font-display text-lg font-extrabold text-slate-900">Baseline</h3>
+          <p className="mt-1 text-xs text-slate-600">
+            Existing mapped road network and available baseline evidence — <strong>100% passable</strong> reference.
           </p>
-        </aside>
+        </div>
+
+        <div
+          className={`rounded-2xl border p-5 transition cursor-pointer ${
+            viewMode === "simulated"
+              ? "border-amber-500 bg-amber-50/70 shadow-sm"
+              : "border-slate-200 bg-white hover:border-amber-300"
+          }`}
+          onClick={() => setViewMode("simulated")}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex rounded-full bg-amber-600/15 px-3 py-0.5 text-[11px] font-bold text-amber-900">
+              {simMetrics.scenarioLabel}
+            </span>
+            <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-rose-700">
+              <TrendingDown className="h-3.5 w-3.5" /> {simMetrics.deltaPct}% accessibility
+            </span>
+          </div>
+          <h3 className="mt-2 font-display text-lg font-extrabold text-slate-900">Simulated</h3>
+          <p className="mt-1 text-xs text-slate-600">
+            <strong>{simMetrics.passablePct}% open</strong> · {simMetrics.restrictedPct}% restricted ·{" "}
+            <strong>{simMetrics.blockedPct}% blocked</strong> across {simMetrics.total} modeled segments.
+          </p>
+        </div>
+      </div>
+
+      {/* Results Dashboard: Affected Segments, Facilities, Bottlenecks */}
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
+            <Compass className="h-4 w-4 text-sky-600" /> Affected Road Segments
+          </p>
+          <ul className="space-y-1.5 text-xs">
+            {simMetrics.affectedSegments.map((seg) => (
+              <li key={seg.id} className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5">
+                <span className="font-medium text-slate-800">{seg.name}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    seg.status === "Blocked"
+                      ? "bg-rose-100 text-rose-700"
+                      : seg.status === "Restricted"
+                        ? "bg-amber-100 text-amber-800"
+                        : "bg-emerald-100 text-emerald-700"
+                  }`}
+                >
+                  {seg.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
+            <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Facilities ({simMetrics.disconnectedCount} At Risk)
+          </p>
+          <ul className="space-y-1.5 text-xs">
+            {simMetrics.facilities.map((f) => (
+              <li key={f.name} className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5">
+                <span className="font-medium text-slate-800">{f.name}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    f.ok ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"
+                  }`}
+                >
+                  {f.ok ? "Accessible" : "Disconnected"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
+            <ShieldAlert className="h-4 w-4 text-rose-600" /> Critical Bottlenecks
+          </p>
+          <ul className="space-y-1.5 text-xs text-slate-700">
+            <li className="rounded-lg bg-rose-50 px-2.5 py-2 font-medium text-rose-900">
+              • Single-Span Culvert / Canal Bridge {bridgeClosure ? "(Simulated Closed)" : "(High Flood Risk)"}
+            </li>
+            <li className="rounded-lg bg-amber-50 px-2.5 py-2 font-medium text-amber-900">
+              • Low-Drainage Pond-Side Link (Waterlogs first at 25–50%)
+            </li>
+            <li className="rounded-lg bg-slate-50 px-2.5 py-2 text-slate-600">
+              Simulation is non-destructive — live verified records are never overwritten.
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
   );
