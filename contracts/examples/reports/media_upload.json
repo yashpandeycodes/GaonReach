@@ -1,0 +1,19 @@
+{
+  "data": {
+    "media_id": "6c6f651d-9431-42ea-86cb-5e2b21f7b001",
+    "media_type": "image",
+    "content_type": "image/jpeg",
+    "size_bytes": 482190,
+    "ownership_scope": "uploader_only",
+    "attachment_status": "unattached",
+    "expires_at": "2026-12-30T11:00:00Z",
+    "signed_preview_url": "https://example.supabase.co/storage/v1/object/sign/road-reports/temp/6c6f651d.jpg?token=sample-short-lived-token",
+    "signed_url_expires_at": "2026-12-30T10:15:00Z",
+    "uploaded_by": "2c8d8b74-3a91-4d49-8c3e-6b4e92b5f101",
+    "uploaded_at": "2026-12-30T10:00:00Z"
+  },
+  "meta": {
+    "request_id": "req-media-upload-001",
+    "timestamp": "2026-12-30T10:00:00Z"
+  }
+}

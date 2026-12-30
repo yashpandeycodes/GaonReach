@@ -1,0 +1,33 @@
+{
+  "data": {
+    "segment_id": "R-027",
+    "vehicle": "ambulance",
+    "suitability": "impassable",
+    "condition": "waterlogging",
+    "restriction_codes": [
+      "standing_water_reported",
+      "poor_drainage"
+    ],
+    "supporting_reasons": [
+      "Recent observation OBS-004 reports high-severity standing water on Pond-Side Road.",
+      "Segment R-027 is marked waterlogging_prone with poor drainage."
+    ],
+    "evidence_references": [
+      "OBS-004",
+      "OBS-005"
+    ],
+    "provenance": "ai_inferred",
+    "verification_status": "disputed",
+    "freshness_status": "fresh",
+    "evidence_timestamp": "2026-12-30T00:50:00Z",
+    "confidence": null,
+    "uncertainty_notes": [
+      "Conflicting observation OBS-005 reported normal conditions earlier; pending administrator verification."
+    ],
+    "disclaimer": "Provisional decision-support estimate only; does not guarantee real-world road safety or vehicle clearance."
+  },
+  "meta": {
+    "request_id": "req-ai-passability-001",
+    "timestamp": "2026-12-30T10:03:00Z"
+  }
+}

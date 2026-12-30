@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/node.schema.json",
+  "title": "GaonReach Road Node GeoJSON Contract",
+  "description": "RoadNode Feature and FeatureCollection aligned with Member 4 MapLibre RoadNodeCollection and datasets/gis/synthetic/nodes.geojson.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["data", "meta"],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["village_id", "nodes"],
+      "properties": {
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "nodes": { "$ref": "#/$defs/RoadNodeCollection" }
+      }
+    },
+    "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+  },
+  "$defs": {
+    "RoadNodeProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "village_id",
+        "name",
+        "node_type",
+        "is_entry_point",
+        "is_handover_candidate",
+        "source",
+        "provenance",
+        "verification_status",
+        "is_synthetic"
+      ],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/NodeId" },
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "name": { "type": "string", "minLength": 1 },
+        "node_type": { "$ref": "common.schema.json#/$defs/NodeType" },
+        "is_entry_point": { "type": "boolean" },
+        "is_handover_candidate": { "type": "boolean" },
+        "source": { "type": "string", "minLength": 1 },
+        "provenance": { "$ref": "common.schema.json#/$defs/DataProvenance" },
+        "verification_status": { "$ref": "common.schema.json#/$defs/HumanVerificationStatus" },
+        "is_synthetic": { "type": "boolean" },
+        "updated_at": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/TimestampISO8601" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "RoadNodeFeature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "geometry", "properties"],
+      "properties": {
+        "type": { "const": "Feature" },
+        "geometry": { "$ref": "common.schema.json#/$defs/GeoJSONPoint" },
+        "properties": { "$ref": "#/$defs/RoadNodeProperties" }
+      }
+    },
+    "RoadNodeCollection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "features"],
+      "properties": {
+        "type": { "const": "FeatureCollection" },
+        "name": { "type": "string" },
+        "crs": { "$ref": "common.schema.json#/$defs/CRSObject" },
+        "features": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/RoadNodeFeature" }
+        }
+      }
+    }
+  }
+}

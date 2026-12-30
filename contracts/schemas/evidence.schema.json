@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/evidence.schema.json",
+  "title": "GaonReach Sanitized Road Observations and Evidence Assessment Contract",
+  "description": "Separates sanitized public road observations (excluding reporter PII, private media paths, household coordinates, and raw voice transcripts) from evidence freshness and assessment.",
+  "oneOf": [
+    { "$ref": "#/$defs/VillageObservationsResponse" },
+    { "$ref": "#/$defs/EvidenceAssessment" }
+  ],
+  "$defs": {
+    "RoadObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Sanitized public road observation schema; forbids reporter_id, user_id, storage paths, signed URLs, household coordinates, and raw voice transcripts.",
+      "required": [
+        "observation_id",
+        "village_id",
+        "segment_id",
+        "condition",
+        "severity",
+        "observed_at",
+        "source_type",
+        "provenance",
+        "verification_status",
+        "freshness_status",
+        "description",
+        "is_sanitized",
+        "is_synthetic"
+      ],
+      "properties": {
+        "observation_id": { "$ref": "common.schema.json#/$defs/ObservationId" },
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "segment_id": { "$ref": "common.schema.json#/$defs/SegmentId" },
+        "condition": { "$ref": "common.schema.json#/$defs/RoadCondition" },
+        "severity": { "$ref": "common.schema.json#/$defs/SeverityLevel" },
+        "observed_at": { "$ref": "common.schema.json#/$defs/TimestampISO8601" },
+        "source_type": {
+          "type": "string",
+          "enum": [
+            "community_report",
+            "voice_report",
+            "voice_report_placeholder",
+            "image_analysis",
+            "field_inspection",
+            "historical_placeholder"
+          ]
+        },
+        "provenance": { "$ref": "common.schema.json#/$defs/DataProvenance" },
+        "verification_status": { "$ref": "common.schema.json#/$defs/HumanVerificationStatus" },
+        "freshness_status": { "$ref": "common.schema.json#/$defs/EvidenceFreshness" },
+        "confidence": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ConfidenceScore" },
+            { "type": "null" }
+          ]
+        },
+        "description": {
+          "type": "string",
+          "description": "Sanitized public condition summary; must never contain raw private voice transcripts or reporter PII."
+        },
+        "is_sanitized": {
+          "type": "boolean",
+          "const": true,
+          "description": "Explicitly marks public observation payloads as server-sanitized."
+        },
+        "is_synthetic": { "type": "boolean" },
+        "evidence_references": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(OBS|SC|R|L|F)-[0-9A-Za-z_-]+$",
+            "description": "Public geospatial/observation identifiers only; never private media paths, report UUIDs, or user IDs."
+          }
+        }
+      }
+    },
+    "EvidenceAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "segment_id",
+        "has_conflicting_observations",
+        "conflicting_observation_ids",
+        "is_stale",
+        "report_count",
+        "missing_evidence",
+        "requires_human_verification",
+        "freshness_status",
+        "recommended_verification_status",
+        "notes"
+      ],
+      "properties": {
+        "segment_id": { "$ref": "common.schema.json#/$defs/SegmentId" },
+        "has_conflicting_observations": { "type": "boolean" },
+        "conflicting_observation_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/ObservationId" }
+        },
+        "is_stale": { "type": "boolean" },
+        "report_count": { "type": "integer", "minimum": 0 },
+        "missing_evidence": { "type": "boolean" },
+        "requires_human_verification": { "type": "boolean" },
+        "latest_observed_at": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/TimestampISO8601" },
+            { "type": "null" }
+          ]
+        },
+        "freshness_status": { "$ref": "common.schema.json#/$defs/EvidenceFreshness" },
+        "recommended_verification_status": { "$ref": "common.schema.json#/$defs/HumanVerificationStatus" },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "VillageObservationsResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "village_id",
+            "reference_timestamp",
+            "is_synthetic",
+            "provenance",
+            "observations"
+          ],
+          "properties": {
+            "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+            "reference_timestamp": { "$ref": "common.schema.json#/$defs/TimestampISO8601" },
+            "is_synthetic": { "type": "boolean" },
+            "provenance": { "$ref": "common.schema.json#/$defs/DataProvenance" },
+            "note": { "type": ["string", "null"] },
+            "observations": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/RoadObservation" }
+            }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    }
+  }
+}

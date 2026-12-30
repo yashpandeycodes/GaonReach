@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/vision.schema.json",
+  "title": "GaonReach AI Vision Analysis Contract (Provisional)",
+  "description": "Provisional contract for Member 3 road photograph analysis; distinguishes AI inference from human verification.",
+  "oneOf": [
+    { "$ref": "#/$defs/VisionAnalysisRequest" },
+    { "$ref": "#/$defs/VisionAnalysisResponse" }
+  ],
+  "$defs": {
+    "VisionAnalysisRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["village_id"],
+      "anyOf": [
+        { "required": ["media_id"] },
+        { "required": ["report_id"] },
+        { "required": ["image_storage_path"] }
+      ],
+      "properties": {
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "segment_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/SegmentId" },
+            { "type": "null" }
+          ]
+        },
+        "report_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/UUID" },
+            { "type": "null" }
+          ]
+        },
+        "media_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/UUID" },
+            { "type": "null" }
+          ]
+        },
+        "image_storage_path": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "VisionAnalysisResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysis_id",
+        "detected_condition",
+        "severity",
+        "description",
+        "confidence",
+        "provenance",
+        "verification_status",
+        "requires_human_verification",
+        "limitations",
+        "analyzed_at"
+      ],
+      "properties": {
+        "analysis_id": { "$ref": "common.schema.json#/$defs/UUID" },
+        "detected_condition": { "$ref": "common.schema.json#/$defs/RoadCondition" },
+        "severity": { "$ref": "common.schema.json#/$defs/SeverityLevel" },
+        "description": { "type": "string", "minLength": 1 },
+        "confidence": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ConfidenceScore" },
+            { "type": "null" }
+          ]
+        },
+        "provenance": { "type": "string", "const": "ai_inferred" },
+        "verification_status": {
+          "type": "string",
+          "enum": ["unverified", "pending_review"]
+        },
+        "requires_human_verification": { "type": "boolean", "const": true },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "analyzed_at": { "$ref": "common.schema.json#/$defs/TimestampUTC" }
+      }
+    },
+    "VisionAnalysisResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "#/$defs/VisionAnalysisResult" },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    }
+  }
+}

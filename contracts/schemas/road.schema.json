@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/road.schema.json",
+  "title": "GaonReach Road Segment GeoJSON Contract",
+  "description": "RoadSegment Feature and FeatureCollection preserving Member 4 MapLibre properties and backend provenance/confidence semantics.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["data", "meta"],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["village_id", "roads", "critical_segment_ids"],
+      "properties": {
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "roads": { "$ref": "#/$defs/RoadSegmentCollection" },
+        "critical_segment_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/SegmentId" }
+        }
+      }
+    },
+    "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+  },
+  "$defs": {
+    "RoadSegmentProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "village_id",
+        "name",
+        "start_node_id",
+        "end_node_id",
+        "length_m",
+        "width_m",
+        "surface",
+        "road_type",
+        "condition",
+        "is_bidirectional",
+        "is_bridge",
+        "waterlogging_prone",
+        "drainage_quality",
+        "is_closed_confirmed",
+        "source",
+        "provenance",
+        "verification_status",
+        "is_synthetic"
+      ],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/SegmentId" },
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "name": { "type": "string", "minLength": 1 },
+        "start_node_id": { "$ref": "common.schema.json#/$defs/NodeId" },
+        "end_node_id": { "$ref": "common.schema.json#/$defs/NodeId" },
+        "length_m": {
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "description": "Geodesic segment length in metres (strictly positive)."
+        },
+        "width_m": {
+          "type": ["number", "null"],
+          "exclusiveMinimum": 0.0,
+          "description": "Measured road width in metres, or null if unknown."
+        },
+        "surface": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/RoadSurface" },
+            { "type": "null" }
+          ]
+        },
+        "road_type": { "$ref": "common.schema.json#/$defs/RoadType" },
+        "condition": { "$ref": "common.schema.json#/$defs/RoadCondition" },
+        "is_bidirectional": { "type": "boolean" },
+        "is_bridge": { "type": "boolean" },
+        "waterlogging_prone": { "type": "boolean" },
+        "drainage_quality": { "type": ["string", "null"] },
+        "is_closed_confirmed": { "type": "boolean" },
+        "source": { "type": "string", "minLength": 1 },
+        "provenance": { "$ref": "common.schema.json#/$defs/DataProvenance" },
+        "verification_status": { "$ref": "common.schema.json#/$defs/HumanVerificationStatus" },
+        "confidence": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ConfidenceScore" },
+            { "type": "null" }
+          ]
+        },
+        "is_synthetic": { "type": "boolean" },
+        "observed_at": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/TimestampISO8601" },
+            { "type": "null" }
+          ]
+        },
+        "updated_at": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/TimestampISO8601" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "RoadSegmentFeature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "geometry", "properties"],
+      "properties": {
+        "type": { "const": "Feature" },
+        "geometry": { "$ref": "common.schema.json#/$defs/GeoJSONLineString" },
+        "properties": { "$ref": "#/$defs/RoadSegmentProperties" }
+      }
+    },
+    "RoadSegmentCollection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "features"],
+      "properties": {
+        "type": { "const": "FeatureCollection" },
+        "name": { "type": "string" },
+        "crs": { "$ref": "common.schema.json#/$defs/CRSObject" },
+        "features": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/RoadSegmentFeature" }
+        }
+      }
+    }
+  }
+}

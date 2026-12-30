@@ -1,0 +1,73 @@
+{
+  "data": {
+    "village_id": "V-001",
+    "is_synthetic": true,
+    "metric_sources": {
+      "road_condition_distribution": "synthetic_fixture",
+      "report_counts": "database_aggregation",
+      "evidence_freshness_distribution": "synthetic_fixture",
+      "access_critical_segment_ids": "routing_engine",
+      "essential_facility_accessibility": "routing_engine"
+    },
+    "total_road_segments": 48,
+    "total_road_length_m": 9853.61,
+    "road_condition_distribution": {
+      "normal": 39,
+      "potholes": 1,
+      "damaged": 2,
+      "muddy": 1,
+      "waterlogging": 1,
+      "obstruction": 1,
+      "unknown": 3
+    },
+    "report_counts": {
+      "total": 10,
+      "pending": 6,
+      "verified": 1,
+      "rejected": 0,
+      "disputed": 1
+    },
+    "evidence_freshness_distribution": {
+      "fresh": 6,
+      "aging": 2,
+      "stale": 2,
+      "unknown": 0
+    },
+    "access_critical_segment_ids": [
+      "R-001",
+      "R-007",
+      "R-016",
+      "R-035",
+      "R-046",
+      "R-047"
+    ],
+    "essential_facility_accessibility": [
+      {
+        "facility_id": "F-001",
+        "name": "Primary Health Centre",
+        "category": "health_centre",
+        "reachable_by_ambulance": true,
+        "reachable_by_two_wheeler": true,
+        "status_note": "Reachable via paved central spine bypass in baseline synthetic fixture."
+      },
+      {
+        "facility_id": "F-007",
+        "name": "East Canal Emergency Assembly Point",
+        "category": "emergency_assembly",
+        "reachable_by_ambulance": true,
+        "reachable_by_two_wheeler": true,
+        "status_note": "Depends solely on Canal Bridge R-007 (single point of failure)."
+      }
+    ],
+    "bottleneck_summary": {
+      "connected_component_count": 1,
+      "critical_segment_count": 6,
+      "critical_node_count": 4
+    },
+    "generated_at": "2026-12-30T10:09:00Z"
+  },
+  "meta": {
+    "request_id": "req-analytics-001",
+    "timestamp": "2026-12-30T10:09:00Z"
+  }
+}

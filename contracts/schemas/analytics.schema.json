@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/analytics.schema.json",
+  "title": "GaonReach Village Analytics Contract",
+  "description": "Panchayat administration analytics with explicit metric provenance (database aggregation, AI module, routing engine, simulation, or synthetic fixture).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["data", "meta"],
+  "properties": {
+    "data": { "$ref": "#/$defs/VillageAnalyticsResult" },
+    "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+  },
+  "$defs": {
+    "MetricSource": {
+      "type": "string",
+      "enum": [
+        "database_aggregation",
+        "ai_module",
+        "routing_engine",
+        "simulation",
+        "synthetic_fixture"
+      ]
+    },
+    "FacilityAccessibilitySummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facility_id",
+        "name",
+        "category",
+        "reachable_by_ambulance",
+        "reachable_by_two_wheeler",
+        "status_note"
+      ],
+      "properties": {
+        "facility_id": { "$ref": "common.schema.json#/$defs/FacilityId" },
+        "name": { "type": "string", "minLength": 1 },
+        "category": { "$ref": "facility.schema.json#/$defs/FacilityCategory" },
+        "reachable_by_ambulance": { "type": ["boolean", "null"] },
+        "reachable_by_two_wheeler": { "type": ["boolean", "null"] },
+        "status_note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "VillageAnalyticsResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "village_id",
+        "is_synthetic",
+        "metric_sources",
+        "total_road_segments",
+        "total_road_length_m",
+        "road_condition_distribution",
+        "report_counts",
+        "evidence_freshness_distribution",
+        "access_critical_segment_ids",
+        "essential_facility_accessibility",
+        "bottleneck_summary",
+        "generated_at"
+      ],
+      "properties": {
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "is_synthetic": { "type": "boolean" },
+        "metric_sources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "road_condition_distribution",
+            "report_counts",
+            "evidence_freshness_distribution",
+            "access_critical_segment_ids",
+            "essential_facility_accessibility"
+          ],
+          "properties": {
+            "road_condition_distribution": { "$ref": "#/$defs/MetricSource" },
+            "report_counts": { "$ref": "#/$defs/MetricSource" },
+            "evidence_freshness_distribution": { "$ref": "#/$defs/MetricSource" },
+            "access_critical_segment_ids": { "$ref": "#/$defs/MetricSource" },
+            "essential_facility_accessibility": { "$ref": "#/$defs/MetricSource" }
+          }
+        },
+        "total_road_segments": { "type": "integer", "minimum": 0 },
+        "total_road_length_m": { "type": "number", "minimum": 0.0 },
+        "road_condition_distribution": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "report_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["total", "pending", "verified", "rejected", "disputed"],
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "pending": { "type": "integer", "minimum": 0 },
+            "verified": { "type": "integer", "minimum": 0 },
+            "rejected": { "type": "integer", "minimum": 0 },
+            "disputed": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "evidence_freshness_distribution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fresh", "aging", "stale", "unknown"],
+          "properties": {
+            "fresh": { "type": "integer", "minimum": 0 },
+            "aging": { "type": "integer", "minimum": 0 },
+            "stale": { "type": "integer", "minimum": 0 },
+            "unknown": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "access_critical_segment_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/SegmentId" }
+        },
+        "essential_facility_accessibility": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/FacilityAccessibilitySummary" }
+        },
+        "bottleneck_summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "connected_component_count",
+            "critical_segment_count",
+            "critical_node_count"
+          ],
+          "properties": {
+            "connected_component_count": { "type": "integer", "minimum": 0 },
+            "critical_segment_count": { "type": "integer", "minimum": 0 },
+            "critical_node_count": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "generated_at": { "$ref": "common.schema.json#/$defs/TimestampUTC" }
+      }
+    }
+  }
+}

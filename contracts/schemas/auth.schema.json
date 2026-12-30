@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/auth.schema.json",
+  "title": "GaonReach User Profile and Authentication Contract",
+  "description": "Server-resolved authenticated user profile schema for GET /api/v1/users/me.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["data", "meta"],
+  "properties": {
+    "data": { "$ref": "#/$defs/UserProfile" },
+    "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+  },
+  "$defs": {
+    "UserProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id",
+        "display_name",
+        "role",
+        "village_id",
+        "status",
+        "created_at"
+      ],
+      "properties": {
+        "user_id": { "$ref": "common.schema.json#/$defs/UUID" },
+        "display_name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "$ref": "common.schema.json#/$defs/UserRole" },
+        "village_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/VillageId" },
+            { "type": "null" }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "pending", "suspended"]
+        },
+        "created_at": { "$ref": "common.schema.json#/$defs/TimestampUTC" }
+      }
+    }
+  }
+}

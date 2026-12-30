@@ -1,0 +1,11 @@
+{
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Administrator role is required to verify reports or access village analytics.",
+    "details": []
+  },
+  "meta": {
+    "request_id": "req-err-forbidden-001",
+    "timestamp": "2026-12-30T10:11:10Z"
+  }
+}

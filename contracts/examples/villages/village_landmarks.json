@@ -1,0 +1,48 @@
+{
+  "data": {
+    "village_id": "V-001",
+    "landmarks": {
+      "type": "FeatureCollection",
+      "name": "anandapur_landmarks_sample",
+      "crs": {
+        "type": "name",
+        "properties": {
+          "name": "EPSG:4326"
+        }
+      },
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [85.82405, 20.29348]
+          },
+          "properties": {
+            "id": "L-001",
+            "village_id": "V-001",
+            "name": "Banyan Tree Junction",
+            "local_aliases": [
+              "Bargad Chowk",
+              "Old Banyan Tree"
+            ],
+            "hindi_aliases": [
+              "बरगद चौराहा",
+              "बड़ पेड़"
+            ],
+            "category": "tree_junction",
+            "node_id": "N-004",
+            "description": "Central village intersection marked by a large banyan tree (synthetic).",
+            "source": "synthetic",
+            "provenance": "synthetic",
+            "verification_status": "unverified",
+            "is_synthetic": true
+          }
+        }
+      ]
+    }
+  },
+  "meta": {
+    "request_id": "req-village-landmarks-001",
+    "timestamp": "2026-12-30T10:00:00Z"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "data": {
+    "user_id": "2c8d8b74-3a91-4d49-8c3e-6b4e92b5f101",
+    "display_name": "Asha Devi (Test Citizen)",
+    "role": "citizen",
+    "village_id": "V-001",
+    "status": "active",
+    "created_at": "2026-12-30T04:30:00Z"
+  },
+  "meta": {
+    "request_id": "req-auth-me-001",
+    "timestamp": "2026-12-30T10:00:00Z"
+  }
+}

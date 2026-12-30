@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/landmark.schema.json",
+  "title": "GaonReach Landmarks and Residential Access GeoJSON Contract",
+  "description": "Landmark and anonymous residential access point contracts compatible with Member 4 LandmarkCollection and ResidentialAccessCollection.",
+  "oneOf": [
+    { "$ref": "#/$defs/VillageLandmarksResponse" },
+    { "$ref": "#/$defs/VillageResidentialAccessResponse" }
+  ],
+  "$defs": {
+    "LandmarkProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "village_id",
+        "name",
+        "category",
+        "node_id",
+        "description",
+        "source",
+        "provenance",
+        "verification_status",
+        "is_synthetic"
+      ],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/LandmarkId" },
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "name": { "type": "string", "minLength": 1 },
+        "local_aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "hindi_aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "category": { "type": "string", "minLength": 1 },
+        "node_id": { "$ref": "common.schema.json#/$defs/NodeId" },
+        "description": { "type": "string" },
+        "source": { "type": "string", "minLength": 1 },
+        "provenance": { "$ref": "common.schema.json#/$defs/DataProvenance" },
+        "verification_status": { "$ref": "common.schema.json#/$defs/HumanVerificationStatus" },
+        "is_synthetic": { "type": "boolean" }
+      }
+    },
+    "LandmarkFeature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "geometry", "properties"],
+      "properties": {
+        "type": { "const": "Feature" },
+        "geometry": { "$ref": "common.schema.json#/$defs/GeoJSONPoint" },
+        "properties": { "$ref": "#/$defs/LandmarkProperties" }
+      }
+    },
+    "LandmarkCollection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "features"],
+      "properties": {
+        "type": { "const": "FeatureCollection" },
+        "name": { "type": "string" },
+        "crs": { "$ref": "common.schema.json#/$defs/CRSObject" },
+        "features": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/LandmarkFeature" }
+        }
+      }
+    },
+    "ResidentialAccessProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "village_id",
+        "name",
+        "node_id",
+        "cluster",
+        "source",
+        "provenance",
+        "verification_status",
+        "is_synthetic"
+      ],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/ResidentialAccessId" },
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "name": { "type": "string", "minLength": 1 },
+        "node_id": { "$ref": "common.schema.json#/$defs/NodeId" },
+        "cluster": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "provenance": { "$ref": "common.schema.json#/$defs/DataProvenance" },
+        "verification_status": { "$ref": "common.schema.json#/$defs/HumanVerificationStatus" },
+        "is_synthetic": { "type": "boolean" }
+      }
+    },
+    "ResidentialAccessFeature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "geometry", "properties"],
+      "properties": {
+        "type": { "const": "Feature" },
+        "geometry": { "$ref": "common.schema.json#/$defs/GeoJSONPoint" },
+        "properties": { "$ref": "#/$defs/ResidentialAccessProperties" }
+      }
+    },
+    "ResidentialAccessCollection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "features"],
+      "properties": {
+        "type": { "const": "FeatureCollection" },
+        "name": { "type": "string" },
+        "crs": { "$ref": "common.schema.json#/$defs/CRSObject" },
+        "features": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ResidentialAccessFeature" }
+        }
+      }
+    },
+    "VillageLandmarksResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["village_id", "landmarks"],
+          "properties": {
+            "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+            "landmarks": { "$ref": "#/$defs/LandmarkCollection" }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    },
+    "VillageResidentialAccessResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["village_id", "residential_access"],
+          "properties": {
+            "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+            "residential_access": { "$ref": "#/$defs/ResidentialAccessCollection" }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    }
+  }
+}

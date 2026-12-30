@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/report.schema.json",
+  "title": "GaonReach Citizen Road Report Contract",
+  "description": "Citizen road-condition submission, listing, and detail schemas separating AI analysis status from human verification status.",
+  "oneOf": [
+    { "$ref": "#/$defs/ReportCreateRequest" },
+    { "$ref": "#/$defs/ReportDetailResponse" },
+    { "$ref": "#/$defs/ReportListResponse" }
+  ],
+  "$defs": {
+    "AIAnalysisStatus": {
+      "type": "string",
+      "enum": ["not_requested", "pending", "completed", "failed", "unavailable"]
+    },
+    "ReportCreateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "village_id",
+        "location",
+        "issue_category",
+        "description",
+        "observed_at"
+      ],
+      "properties": {
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "segment_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/SegmentId" },
+            { "type": "null" }
+          ]
+        },
+        "location": { "$ref": "common.schema.json#/$defs/GeoJSONPoint" },
+        "issue_category": { "$ref": "common.schema.json#/$defs/RoadCondition" },
+        "description": { "type": "string", "minLength": 3, "maxLength": 2000 },
+        "landmark_text": { "type": ["string", "null"], "maxLength": 200 },
+        "landmark_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/LandmarkId" },
+            { "type": "null" }
+          ]
+        },
+        "observed_at": { "$ref": "common.schema.json#/$defs/TimestampISO8601" },
+        "photo_media_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/UUID" },
+            { "type": "null" }
+          ]
+        },
+        "voice_media_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/UUID" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "ReportAISummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "detected_condition",
+        "provenance",
+        "requires_human_verification"
+      ],
+      "properties": {
+        "detected_condition": { "$ref": "common.schema.json#/$defs/RoadCondition" },
+        "severity": { "$ref": "common.schema.json#/$defs/SeverityLevel" },
+        "confidence": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ConfidenceScore" },
+            { "type": "null" }
+          ]
+        },
+        "transcript": { "type": ["string", "null"] },
+        "provenance": { "type": "string", "const": "ai_inferred" },
+        "requires_human_verification": { "type": "boolean", "const": true },
+        "error_message": { "type": ["string", "null"] }
+      }
+    },
+    "ReportRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report_id",
+        "village_id",
+        "segment_id",
+        "reporter_id",
+        "location",
+        "issue_category",
+        "description",
+        "landmark_text",
+        "landmark_id",
+        "observed_at",
+        "created_at",
+        "updated_at",
+        "provenance",
+        "workflow_status",
+        "ai_analysis_status",
+        "verification_status",
+        "media",
+        "ai_summary"
+      ],
+      "properties": {
+        "report_id": { "$ref": "common.schema.json#/$defs/UUID" },
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "segment_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/SegmentId" },
+            { "type": "null" }
+          ]
+        },
+        "reporter_id": { "$ref": "common.schema.json#/$defs/UUID" },
+        "location": { "$ref": "common.schema.json#/$defs/GeoJSONPoint" },
+        "issue_category": { "$ref": "common.schema.json#/$defs/RoadCondition" },
+        "description": { "type": "string", "minLength": 1 },
+        "landmark_text": { "type": ["string", "null"] },
+        "landmark_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/LandmarkId" },
+            { "type": "null" }
+          ]
+        },
+        "observed_at": { "$ref": "common.schema.json#/$defs/TimestampUTC" },
+        "created_at": { "$ref": "common.schema.json#/$defs/TimestampUTC" },
+        "updated_at": { "$ref": "common.schema.json#/$defs/TimestampUTC" },
+        "provenance": { "type": "string", "const": "observed" },
+        "workflow_status": { "$ref": "common.schema.json#/$defs/ReportWorkflowStatus" },
+        "ai_analysis_status": { "$ref": "#/$defs/AIAnalysisStatus" },
+        "verification_status": { "$ref": "common.schema.json#/$defs/HumanVerificationStatus" },
+        "media": {
+          "type": "array",
+          "items": { "$ref": "media.schema.json#/$defs/MediaAttachmentRef" }
+        },
+        "ai_summary": {
+          "oneOf": [
+            { "$ref": "#/$defs/ReportAISummary" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "ReportDetailResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "#/$defs/ReportRecord" },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    },
+    "ReportListResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["items", "pagination"],
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ReportRecord" }
+            },
+            "pagination": { "$ref": "common.schema.json#/$defs/PaginationMeta" }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/bottleneck.schema.json",
+  "title": "GaonReach Infrastructure Bottleneck Analysis Contract",
+  "description": "Identifies critical bridge segments, articulation nodes, and single-point-of-failure impacts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["data", "meta"],
+  "properties": {
+    "data": { "$ref": "#/$defs/BottleneckAnalysisResult" },
+    "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+  },
+  "$defs": {
+    "BridgeImpact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "segment_id",
+        "segment_name",
+        "disconnected_residential_count",
+        "disconnected_facility_count",
+        "disconnected_facility_ids",
+        "disconnected_node_ids",
+        "note"
+      ],
+      "properties": {
+        "segment_id": { "$ref": "common.schema.json#/$defs/SegmentId" },
+        "segment_name": { "type": ["string", "null"] },
+        "disconnected_residential_count": { "type": "integer", "minimum": 0 },
+        "disconnected_facility_count": { "type": "integer", "minimum": 0 },
+        "disconnected_facility_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/FacilityId" }
+        },
+        "disconnected_node_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/NodeId" }
+        },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "BottleneckAnalysisResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "village_id",
+        "scenario_id",
+        "scenario_type",
+        "is_simulated",
+        "provenance",
+        "connected_component_count",
+        "critical_segment_ids",
+        "critical_node_ids",
+        "isolated_facility_ids",
+        "bridge_impacts",
+        "vulnerability_notes",
+        "computed_at"
+      ],
+      "properties": {
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "scenario_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ScenarioId" },
+            { "type": "null" }
+          ]
+        },
+        "scenario_type": { "$ref": "common.schema.json#/$defs/SimulationScenarioType" },
+        "is_simulated": { "type": "boolean" },
+        "provenance": { "$ref": "common.schema.json#/$defs/DataProvenance" },
+        "connected_component_count": { "type": "integer", "minimum": 0 },
+        "critical_segment_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/SegmentId" }
+        },
+        "critical_node_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/NodeId" }
+        },
+        "isolated_facility_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/FacilityId" }
+        },
+        "bridge_impacts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/BridgeImpact" }
+        },
+        "vulnerability_notes": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "computed_at": { "$ref": "common.schema.json#/$defs/TimestampUTC" }
+      }
+    }
+  }
+}

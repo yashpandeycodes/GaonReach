@@ -1,0 +1,46 @@
+{
+  "data": {
+    "report_id": "9d3d64b8-7e1b-4c5c-9b88-1d7b1e39a101",
+    "village_id": "V-001",
+    "segment_id": "R-027",
+    "reporter_id": "2c8d8b74-3a91-4d49-8c3e-6b4e92b5f101",
+    "location": {
+      "type": "Point",
+      "coordinates": [85.8255, 20.2913]
+    },
+    "issue_category": "waterlogging",
+    "description": "Standing water covering the pond-side road near the culvert (test fixture).",
+    "landmark_text": "Near Village Pond West Bank",
+    "landmark_id": "L-001",
+    "observed_at": "2026-12-30T09:45:00Z",
+    "created_at": "2026-12-30T10:00:00Z",
+    "updated_at": "2026-12-30T10:00:05Z",
+    "provenance": "observed",
+    "workflow_status": "pending_verification",
+    "ai_analysis_status": "completed",
+    "verification_status": "community_reported",
+    "media": [
+      {
+        "media_id": "6c6f651d-9431-42ea-86cb-5e2b21f7b001",
+        "media_type": "image",
+        "content_type": "image/jpeg",
+        "size_bytes": 482190,
+        "signed_url": "https://example.supabase.co/storage/v1/object/sign/road-reports/V-001/6c6f651d.jpg?token=sample-short-lived-token",
+        "signed_url_expires_at": "2026-12-30T10:15:00Z"
+      }
+    ],
+    "ai_summary": {
+      "detected_condition": "waterlogging",
+      "severity": "high",
+      "confidence": null,
+      "transcript": null,
+      "provenance": "ai_inferred",
+      "requires_human_verification": true,
+      "error_message": null
+    }
+  },
+  "meta": {
+    "request_id": "req-report-detail-001",
+    "timestamp": "2026-12-30T10:00:05Z"
+  }
+}

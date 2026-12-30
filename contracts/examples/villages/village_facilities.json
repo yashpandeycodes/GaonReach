@@ -1,0 +1,45 @@
+{
+  "data": {
+    "village_id": "V-001",
+    "facilities": {
+      "type": "FeatureCollection",
+      "name": "anandapur_facilities_sample",
+      "crs": {
+        "type": "name",
+        "properties": {
+          "name": "EPSG:4326"
+        }
+      },
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [85.82455, 20.29685]
+          },
+          "properties": {
+            "id": "F-001",
+            "village_id": "V-001",
+            "name": "Primary Health Centre",
+            "category": "health_centre",
+            "access_node_id": "N-011",
+            "description": "Primary rural medical clinic (synthetic demonstration building).",
+            "accessibility_metadata": {
+              "emergency_priority": true,
+              "ramp_available": true
+            },
+            "is_operational": true,
+            "source": "synthetic",
+            "provenance": "synthetic",
+            "verification_status": "unverified",
+            "is_synthetic": true
+          }
+        }
+      ]
+    }
+  },
+  "meta": {
+    "request_id": "req-village-facilities-001",
+    "timestamp": "2026-12-30T10:00:00Z"
+  }
+}

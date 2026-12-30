@@ -1,0 +1,49 @@
+{
+  "data": {
+    "village_id": "V-001",
+    "reference_timestamp": "2026-12-30T04:30:00Z",
+    "is_synthetic": true,
+    "provenance": "synthetic",
+    "note": "Synthetic baseline observations separated from permanent road geometry.",
+    "observations": [
+      {
+        "observation_id": "OBS-001",
+        "village_id": "V-001",
+        "segment_id": "R-001",
+        "condition": "normal",
+        "severity": "none",
+        "observed_at": "2026-12-30T03:00:00Z",
+        "source_type": "community_report",
+        "provenance": "synthetic",
+        "verification_status": "simulated_verified",
+        "freshness_status": "fresh",
+        "confidence": null,
+        "description": "Approach road clear and dry in baseline check (synthetic).",
+        "is_sanitized": true,
+        "is_synthetic": true,
+        "evidence_references": []
+      },
+      {
+        "observation_id": "OBS-008",
+        "village_id": "V-001",
+        "segment_id": "R-016",
+        "condition": "unknown",
+        "severity": "unknown",
+        "observed_at": "2026-11-15T04:30:00Z",
+        "source_type": "historical_placeholder",
+        "provenance": "synthetic",
+        "verification_status": "unverified",
+        "freshness_status": "stale",
+        "confidence": null,
+        "description": "No recent report available for North Canal Link; evidence is stale (synthetic).",
+        "is_sanitized": true,
+        "is_synthetic": true,
+        "evidence_references": []
+      }
+    ]
+  },
+  "meta": {
+    "request_id": "req-village-observations-001",
+    "timestamp": "2026-12-30T10:00:00Z"
+  }
+}

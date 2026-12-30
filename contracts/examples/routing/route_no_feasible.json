@@ -1,0 +1,64 @@
+{
+  "data": {
+    "status": "no_feasible_route",
+    "village_id": "V-001",
+    "vehicle": "fire_truck",
+    "scenario_id": "SC-004",
+    "is_simulated": true,
+    "provenance": "simulated",
+    "origin_snap": {
+      "segment_id": "R-001",
+      "snapped_point": {
+        "type": "Point",
+        "coordinates": [85.8185, 20.2922]
+      },
+      "distance_m": 0.0,
+      "fraction_along_segment": 0.0
+    },
+    "destination_snap": {
+      "segment_id": "R-040",
+      "snapped_point": {
+        "type": "Point",
+        "coordinates": [85.8331, 20.2929]
+      },
+      "distance_m": 0.0,
+      "fraction_along_segment": 1.0
+    },
+    "recommended_route": null,
+    "alternatives": [],
+    "handover": {
+      "found": true,
+      "village_id": "V-001",
+      "node_id": "N-007",
+      "segment_id": "R-006",
+      "location": {
+        "type": "Point",
+        "coordinates": [85.8295, 20.2931]
+      },
+      "primary_vehicle": "fire_truck",
+      "suggested_secondary_vehicle": "two_wheeler",
+      "remaining_distance_m": 410.0,
+      "blocking_segment_ids": ["R-007"],
+      "reason": "Canal Bridge R-007 is closed under SC-004; N-007 (Canal West Bank Junction) is the nearest handover candidate.",
+      "warnings": [
+        "East Canal Cluster including F-007 is isolated across the canal."
+      ],
+      "is_simulated": true,
+      "provenance": "simulated",
+      "disclaimer": "Suggested handover location under simulated closure; field verification required.",
+      "computed_at": "2026-12-30T10:05:00Z"
+    },
+    "blocking_segment_ids": ["R-007"],
+    "reason_code": "confirmed_closures",
+    "warnings": [
+      "No feasible route exists across Canal Bridge R-007 under simulated scenario SC-004."
+    ],
+    "uncertainty_flags": [],
+    "disclaimer": "Simulation output only; live road network data was not modified.",
+    "computed_at": "2026-12-30T10:05:00Z"
+  },
+  "meta": {
+    "request_id": "req-route-nofeasible-001",
+    "timestamp": "2026-12-30T10:05:00Z"
+  }
+}

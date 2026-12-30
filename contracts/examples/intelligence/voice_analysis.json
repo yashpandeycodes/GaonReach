@@ -1,0 +1,25 @@
+{
+  "data": {
+    "analysis_id": "a49d561c-10ab-4f52-910c-512b9a2231e0",
+    "transcript": "School ke paas wali sadak par bahut paani bhar gaya hai.",
+    "language": "hi",
+    "extracted_landmark": "Government School",
+    "extracted_landmark_id": "L-001",
+    "extracted_issue": "waterlogging",
+    "reported_vehicle_restriction": "ambulance",
+    "time_reference": "today morning",
+    "confidence": null,
+    "provenance": "ai_inferred",
+    "verification_status": "pending_review",
+    "requires_human_verification": true,
+    "extraction_limitations": [
+      "Spoken landmark alias must be disambiguated against village landmark catalog.",
+      "Voice report is unverified community testimony until reviewed."
+    ],
+    "analyzed_at": "2026-12-30T10:02:00Z"
+  },
+  "meta": {
+    "request_id": "req-ai-voice-001",
+    "timestamp": "2026-12-30T10:02:00Z"
+  }
+}
