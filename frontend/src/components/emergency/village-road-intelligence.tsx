@@ -218,7 +218,7 @@ export function VillageRoadIntelligence() {
               Demo Data
             </Badge>
             <label className="relative inline-flex items-center">
-              <span className="sr-only">Select demo village</span>
+              <span className="sr-only">Select village</span>
               <MapPin
                 aria-hidden="true"
                 className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[var(--gr-emerald-600)]"

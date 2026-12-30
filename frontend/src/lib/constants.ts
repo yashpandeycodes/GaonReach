@@ -28,17 +28,24 @@ export const ROLE_LABELS: Record<UserRole, { label: string; shortLabel: string; 
 export const PRIMARY_NAVIGATION: NavigationItem[] = [
   {
     id: "overview",
-    label: "Foundation",
+    label: "Overview",
     href: "/dashboard",
     icon: "home",
-    description: "Architecture status & UI foundation",
+    description: "Command overview & quick actions",
+  },
+  {
+    id: "live-map",
+    label: "Live Map",
+    href: "/live-map",
+    icon: "route",
+    description: "Real OpenStreetMap & live flood routing",
   },
   {
     id: "citizen-reports",
     label: "Citizen Reports",
     href: "/reports",
     icon: "file-warning",
-    description: "Village Mapper submissions",
+    description: "Submit & track road reports",
   },
   {
     id: "emergency-routing",

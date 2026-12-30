@@ -26,7 +26,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname === "/emergency" ||
     pathname.startsWith("/emergency/") ||
     pathname === "/monsoon" ||
-    pathname.startsWith("/monsoon/");
+    pathname.startsWith("/monsoon/") ||
+    pathname === "/live-map" ||
+    pathname.startsWith("/live-map/");
 
   return (
     <>
