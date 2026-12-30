@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -155,67 +156,33 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Restrained geometric network illustration (not fake live telemetry) */}
+          {/* Custom geospatial hero visual */}
           <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-2xl border border-white/12 bg-[var(--gr-navy-950)]/65 p-5 shadow-xl">
-              <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3 text-[11px] text-slate-300">
+            <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-[var(--gr-navy-950)] shadow-2xl">
+              <div className="relative aspect-[16/10] w-full">
+                <Image
+                  src="/images/hero-geospatial.jpg"
+                  alt="GaonReach rural geospatial connectivity and emergency route corridor concept"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 480px"
+                  className="object-cover"
+                />
+              </div>
+              <div className="flex items-center justify-between border-t border-white/10 bg-[var(--gr-navy-950)]/95 px-4 py-2.5 text-[11px] text-slate-300">
                 <span className="inline-flex items-center gap-2 font-medium text-white">
                   <Layers className="h-3.5 w-3.5 text-[var(--gr-emerald-400)]" />
-                  Illustrative Network Topology
+                  Illustrative Network Visual
                 </span>
-                <span className="rounded bg-white/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
-                  Demo Concept
-                </span>
-              </div>
-
-              <svg
-                viewBox="0 0 360 220"
-                fill="none"
-                aria-hidden="true"
-                className="w-full"
-              >
-                <path
-                  d="M28 176 L96 142 L176 148 L248 96 L328 54"
-                  stroke="#10b981"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M96 142 L144 82 L248 96"
-                  stroke="#e9a23b"
-                  strokeWidth="2.5"
-                  strokeDasharray="6 4"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M176 148 L234 182 L310 158"
-                  stroke="#ef4444"
-                  strokeWidth="2.5"
-                  strokeDasharray="4 4"
-                  strokeLinecap="round"
-                />
-                <circle cx="28" cy="176" r="6" fill="#0f3d32" stroke="#34d399" strokeWidth="2.5" />
-                <circle cx="96" cy="142" r="4.5" fill="#f8fafc" />
-                <circle cx="144" cy="82" r="4.5" fill="#e9a23b" />
-                <circle cx="176" cy="148" r="4.5" fill="#f8fafc" />
-                <circle cx="248" cy="96" r="5" fill="#10b981" />
-                <circle cx="234" cy="182" r="4.5" fill="#ef4444" />
-                <circle cx="328" cy="54" r="6" fill="#10b981" stroke="#ffffff" strokeWidth="2" />
-              </svg>
-
-              <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-white/10 pt-3 text-[11px] text-slate-300">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#10b981]" />
-                  Passable
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#e9a23b]" />
-                  Caution
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#ef4444]" />
-                  Restricted
+                <span className="inline-flex items-center gap-3">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-full bg-[#10b981]" />
+                    Primary
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-full bg-[#e9a23b]" />
+                    Alternate
+                  </span>
                 </span>
               </div>
             </div>
@@ -323,7 +290,88 @@ export function LandingPage() {
             </Button>
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Real application screenshots */}
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <Link
+              href="/emergency"
+              className="group overflow-hidden rounded-xl border border-[var(--gr-border)] bg-[var(--gr-bg)] transition-shadow hover:shadow-[var(--gr-shadow-md)]"
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--gr-border)] bg-[var(--gr-navy-900)]">
+                <Image
+                  src="/images/preview-emergency.png"
+                  alt="GaonReach Emergency Access dashboard showing Anandapur V-001 road network"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 360px"
+                  className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate font-display text-sm font-semibold text-[var(--gr-navy-900)]">
+                    Emergency Access
+                  </p>
+                  <p className="truncate text-xs text-[var(--gr-text-muted)]">
+                    /emergency · V-001 road network
+                  </p>
+                </div>
+                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--gr-emerald-600)]" />
+              </div>
+            </Link>
+
+            <Link
+              href="/monsoon"
+              className="group overflow-hidden rounded-xl border border-[var(--gr-border)] bg-[var(--gr-bg)] transition-shadow hover:shadow-[var(--gr-shadow-md)]"
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--gr-border)] bg-[var(--gr-navy-900)]">
+                <Image
+                  src="/images/preview-monsoon.png"
+                  alt="GaonReach Monsoon Reachability Simulator showing synthetic severity controls and map"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 360px"
+                  className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate font-display text-sm font-semibold text-[var(--gr-navy-900)]">
+                    Monsoon Simulator
+                  </p>
+                  <p className="truncate text-xs text-[var(--gr-text-muted)]">
+                    /monsoon · Synthetic severity map
+                  </p>
+                </div>
+                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--gr-emerald-600)]" />
+              </div>
+            </Link>
+
+            <Link
+              href="/analytics"
+              className="group overflow-hidden rounded-xl border border-[var(--gr-border)] bg-[var(--gr-bg)] transition-shadow hover:shadow-[var(--gr-shadow-md)]"
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--gr-border)] bg-[var(--gr-bg)]">
+                <Image
+                  src="/images/preview-analytics.png"
+                  alt="GaonReach Road Intelligence Analytics dashboard charts"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 360px"
+                  className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate font-display text-sm font-semibold text-[var(--gr-navy-900)]">
+                    Road Analytics
+                  </p>
+                  <p className="truncate text-xs text-[var(--gr-text-muted)]">
+                    /analytics · Recharts demo metrics
+                  </p>
+                </div>
+                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--gr-emerald-600)]" />
+              </div>
+            </Link>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { label: "Emergency Access", desc: "Map & route planner", href: "/emergency" },
               { label: "Citizen Reports", desc: "Submit & track issues", href: "/reports" },
