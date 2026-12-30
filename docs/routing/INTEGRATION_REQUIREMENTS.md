@@ -189,3 +189,13 @@ All generated synthetic assets live in `datasets/gis/` (documented in `docs/rout
 - **Voice-report landmark aliases:** `landmarks.geojson` includes `local_aliases` and `hindi_aliases` for entity matching.
 - **Observation & edge-case examples:** `observations.json` (`OBS-001`–`OBS-010`) includes normal, potholes, damaged, waterlogging, muddy, obstruction, stale/unknown (`R-016`, `R-019`), and disputed/conflicting reports (`R-027`).
 
+---
+
+## 5. Phase 2 MapLibre Component Integration
+
+- Full Member 1 integration guide with working code examples: `docs/routing/MAP_INTEGRATION_GUIDE.md`.
+- Public exports: `frontend/src/components/maps/index.ts` (`VillageMap`, `MapPreview`, and all layer/control subcomponents).
+- Isolated preview runner (does not touch `frontend/package.json`): `docs/routing/map-preview/`.
+  - Launch command: `cd docs/routing/map-preview && npm run dev` (serves on `http://localhost:5178`).
+
+
