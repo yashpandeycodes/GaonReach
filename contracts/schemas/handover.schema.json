@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/handover.schema.json",
+  "title": "GaonReach Emergency Handover Point Contract",
+  "description": "Identifies the furthest reachable emergency handover point when final-mile access is restricted.",
+  "oneOf": [
+    { "$ref": "#/$defs/HandoverRequest" },
+    { "$ref": "#/$defs/HandoverResponse" }
+  ],
+  "$defs": {
+    "HandoverRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["village_id", "origin", "destination", "primary_vehicle"],
+      "properties": {
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "origin": { "$ref": "routing.schema.json#/$defs/RouteEndpointRef" },
+        "destination": { "$ref": "routing.schema.json#/$defs/RouteEndpointRef" },
+        "primary_vehicle": { "$ref": "common.schema.json#/$defs/VehicleCategory" },
+        "scenario_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ScenarioId" },
+            { "type": "null" }
+          ]
+        },
+        "avoid_segment_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/SegmentId" }
+        }
+      }
+    },
+    "HandoverPointResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "found",
+        "village_id",
+        "node_id",
+        "segment_id",
+        "location",
+        "primary_vehicle",
+        "suggested_secondary_vehicle",
+        "remaining_distance_m",
+        "blocking_segment_ids",
+        "reason",
+        "warnings",
+        "is_simulated",
+        "provenance",
+        "disclaimer",
+        "computed_at"
+      ],
+      "properties": {
+        "found": { "type": "boolean" },
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "node_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/NodeId" },
+            { "type": "null" }
+          ]
+        },
+        "segment_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/SegmentId" },
+            { "type": "null" }
+          ]
+        },
+        "location": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/GeoJSONPoint" },
+            { "type": "null" }
+          ]
+        },
+        "primary_vehicle": { "$ref": "common.schema.json#/$defs/VehicleCategory" },
+        "suggested_secondary_vehicle": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/VehicleCategory" },
+            { "type": "null" }
+          ]
+        },
+        "remaining_distance_m": { "type": ["number", "null"], "minimum": 0.0 },
+        "blocking_segment_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/SegmentId" }
+        },
+        "reason": { "type": "string", "minLength": 1 },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "is_simulated": { "type": "boolean" },
+        "provenance": { "$ref": "common.schema.json#/$defs/DataProvenance" },
+        "disclaimer": { "type": "string", "minLength": 1 },
+        "computed_at": { "$ref": "common.schema.json#/$defs/TimestampUTC" }
+      }
+    },
+    "HandoverResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "#/$defs/HandoverPointResult" },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    }
+  }
+}

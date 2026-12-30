@@ -1,0 +1,99 @@
+{
+  "data": {
+    "simulation_id": "sim-v001-sc001-001",
+    "village_id": "V-001",
+    "scenario_id": "SC-001",
+    "scenario_type": "normal",
+    "name": "Normal Conditions",
+    "vehicle": "ambulance",
+    "is_simulation": true,
+    "is_simulated": true,
+    "provenance": "simulated",
+    "affected_segments": [],
+    "affected_segment_ids": [],
+    "closed_segment_ids": [],
+    "connected_component_count": 1,
+    "baseline_component_count": 1,
+    "disconnected_node_ids": [],
+    "unreachable_facility_ids": [],
+    "baseline_route": {
+      "route_id": "sim-base-001",
+      "rank": 1,
+      "label": "Baseline Dry-Weather Route",
+      "role": "reference",
+      "segment_ids": ["R-001", "R-023", "R-024", "R-028", "R-027"],
+      "node_ids": ["N-001", "N-002", "N-019", "N-020", "N-021", "N-022"],
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [85.8185, 20.2922],
+          [85.8204, 20.2926],
+          [85.8211, 20.2908],
+          [85.8230, 20.2912],
+          [85.8246, 20.2913],
+          [85.8264, 20.2914]
+        ]
+      },
+      "total_distance_m": 976.63,
+      "estimated_duration_s": null,
+      "cost_score": 976.63,
+      "condition_summary": {
+        "normal": 5
+      },
+      "evidence_references": [],
+      "restrictions": [],
+      "warnings": [],
+      "uncertainty_flags": [],
+      "similarity_ratio": 1.0,
+      "explanation": "Dry-weather baseline reference route from network_summary.json demo_b."
+    },
+    "simulated_route": {
+      "route_id": "sim-run-001",
+      "rank": 1,
+      "label": "Simulated Normal Conditions Route",
+      "role": "primary",
+      "segment_ids": ["R-001", "R-023", "R-024", "R-028", "R-027"],
+      "node_ids": ["N-001", "N-002", "N-019", "N-020", "N-021", "N-022"],
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [85.8185, 20.2922],
+          [85.8204, 20.2926],
+          [85.8211, 20.2908],
+          [85.8230, 20.2912],
+          [85.8246, 20.2913],
+          [85.8264, 20.2914]
+        ]
+      },
+      "total_distance_m": 976.63,
+      "estimated_duration_s": null,
+      "cost_score": 976.63,
+      "condition_summary": {
+        "normal": 5
+      },
+      "evidence_references": [],
+      "restrictions": [],
+      "warnings": [],
+      "uncertainty_flags": [],
+      "similarity_ratio": 1.0,
+      "explanation": "No closures applied under SC-001 Normal Conditions."
+    },
+    "route_comparison": {
+      "baseline_reachable": true,
+      "simulated_reachable": true,
+      "baseline_distance_m": 976.63,
+      "simulated_distance_m": 976.63,
+      "distance_delta_m": 0.0,
+      "detour_required": false,
+      "summary": "Baseline dry-weather conditions match simulated normal state (0.0 m delta)."
+    },
+    "restrictions": [],
+    "explanation": "All connected village roads remain open under baseline dry-weather scenario SC-001.",
+    "disclaimer": "Simulation output only; live road network data was not modified.",
+    "simulated_at": "2026-12-30T10:07:00Z"
+  },
+  "meta": {
+    "request_id": "req-sim-normal-001",
+    "timestamp": "2026-12-30T10:07:00Z"
+  }
+}

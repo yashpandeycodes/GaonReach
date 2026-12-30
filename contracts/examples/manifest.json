@@ -1,0 +1,135 @@
+{
+  "version": "0.1.0",
+  "mappings": [
+    {
+      "example": "auth/current_user.json",
+      "schema": "auth.schema.json",
+      "pointer": null
+    },
+    {
+      "example": "villages/village.json",
+      "schema": "village.schema.json",
+      "pointer": "/$defs/VillageDetailResponse"
+    },
+    {
+      "example": "villages/village_nodes.json",
+      "schema": "node.schema.json",
+      "pointer": null
+    },
+    {
+      "example": "villages/village_roads.json",
+      "schema": "road.schema.json",
+      "pointer": null
+    },
+    {
+      "example": "villages/village_facilities.json",
+      "schema": "facility.schema.json",
+      "pointer": null
+    },
+    {
+      "example": "villages/village_landmarks.json",
+      "schema": "landmark.schema.json",
+      "pointer": "/$defs/VillageLandmarksResponse"
+    },
+    {
+      "example": "villages/village_observations.json",
+      "schema": "evidence.schema.json",
+      "pointer": "/$defs/VillageObservationsResponse"
+    },
+    {
+      "example": "reports/media_upload.json",
+      "schema": "media.schema.json",
+      "pointer": "/$defs/MediaUploadResponse"
+    },
+    {
+      "example": "reports/report_submit.json",
+      "schema": "report.schema.json",
+      "pointer": "/$defs/ReportCreateRequest"
+    },
+    {
+      "example": "reports/report_detail.json",
+      "schema": "report.schema.json",
+      "pointer": "/$defs/ReportDetailResponse"
+    },
+    {
+      "example": "reports/report_verify.json",
+      "schema": "verification.schema.json",
+      "pointer": "/$defs/ReportVerificationResponse"
+    },
+    {
+      "example": "intelligence/vision_analysis.json",
+      "schema": "vision.schema.json",
+      "pointer": "/$defs/VisionAnalysisResponse"
+    },
+    {
+      "example": "intelligence/voice_analysis.json",
+      "schema": "voice.schema.json",
+      "pointer": "/$defs/VoiceAnalysisResponse"
+    },
+    {
+      "example": "intelligence/vehicle_suitability.json",
+      "schema": "passability.schema.json",
+      "pointer": "/$defs/PassabilityResponse"
+    },
+    {
+      "example": "routing/route_success.json",
+      "schema": "routing.schema.json",
+      "pointer": "/$defs/RouteCalculateResponse"
+    },
+    {
+      "example": "routing/alternative_route.json",
+      "schema": "routing.schema.json",
+      "pointer": "/$defs/RouteOption"
+    },
+    {
+      "example": "routing/route_no_feasible.json",
+      "schema": "routing.schema.json",
+      "pointer": "/$defs/RouteCalculateResponse"
+    },
+    {
+      "example": "routing/handover_point.json",
+      "schema": "handover.schema.json",
+      "pointer": "/$defs/HandoverResponse"
+    },
+    {
+      "example": "simulations/simulation_normal.json",
+      "schema": "simulation.schema.json",
+      "pointer": "/$defs/SimulationResponse"
+    },
+    {
+      "example": "simulations/simulation_heavy_rain.json",
+      "schema": "simulation.schema.json",
+      "pointer": "/$defs/SimulationResponse"
+    },
+    {
+      "example": "analytics/village_analytics.json",
+      "schema": "analytics.schema.json",
+      "pointer": null
+    },
+    {
+      "example": "analytics/bottleneck_analysis.json",
+      "schema": "bottleneck.schema.json",
+      "pointer": null
+    },
+    {
+      "example": "errors/validation_error.json",
+      "schema": "errors.schema.json",
+      "pointer": null
+    },
+    {
+      "example": "errors/unauthenticated_error.json",
+      "schema": "errors.schema.json",
+      "pointer": null
+    },
+    {
+      "example": "errors/forbidden_error.json",
+      "schema": "errors.schema.json",
+      "pointer": null
+    },
+    {
+      "example": "errors/service_unavailable_error.json",
+      "schema": "errors.schema.json",
+      "pointer": null
+    }
+  ]
+}

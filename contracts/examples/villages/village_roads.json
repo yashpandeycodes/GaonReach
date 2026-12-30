@@ -1,0 +1,99 @@
+{
+  "data": {
+    "village_id": "V-001",
+    "roads": {
+      "type": "FeatureCollection",
+      "name": "anandapur_roads_sample",
+      "crs": {
+        "type": "name",
+        "properties": {
+          "name": "EPSG:4326"
+        }
+      },
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [85.8185, 20.2922],
+              [85.8194, 20.2923],
+              [85.8204, 20.2926]
+            ]
+          },
+          "properties": {
+            "id": "R-001",
+            "village_id": "V-001",
+            "name": "West Approach Road",
+            "start_node_id": "N-001",
+            "end_node_id": "N-002",
+            "length_m": 204.26,
+            "width_m": 5.5,
+            "surface": "paved",
+            "road_type": "approach_road",
+            "condition": "normal",
+            "is_bidirectional": true,
+            "is_bridge": false,
+            "waterlogging_prone": false,
+            "drainage_quality": "good",
+            "is_closed_confirmed": false,
+            "source": "synthetic",
+            "provenance": "synthetic",
+            "verification_status": "simulated_verified",
+            "confidence": null,
+            "is_synthetic": true,
+            "observed_at": "2026-12-30T03:00:00Z",
+            "updated_at": "2026-12-30T04:30:00Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [85.8246, 20.2913],
+              [85.8255, 20.2913],
+              [85.8264, 20.2914]
+            ]
+          },
+          "properties": {
+            "id": "R-027",
+            "village_id": "V-001",
+            "name": "Pond-Side Road",
+            "start_node_id": "N-021",
+            "end_node_id": "N-022",
+            "length_m": 188.4,
+            "width_m": null,
+            "surface": "gravel",
+            "road_type": "secondary_road",
+            "condition": "waterlogging",
+            "is_bidirectional": true,
+            "is_bridge": false,
+            "waterlogging_prone": true,
+            "drainage_quality": "poor",
+            "is_closed_confirmed": false,
+            "source": "synthetic",
+            "provenance": "synthetic",
+            "verification_status": "disputed",
+            "confidence": null,
+            "is_synthetic": true,
+            "observed_at": "2026-12-30T00:50:00Z",
+            "updated_at": "2026-12-30T04:30:00Z"
+          }
+        }
+      ]
+    },
+    "critical_segment_ids": [
+      "R-001",
+      "R-007",
+      "R-016",
+      "R-035",
+      "R-046",
+      "R-047"
+    ]
+  },
+  "meta": {
+    "request_id": "req-village-roads-001",
+    "timestamp": "2026-12-30T10:00:00Z"
+  }
+}

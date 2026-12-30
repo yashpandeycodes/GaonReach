@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/village.schema.json",
+  "title": "GaonReach Village Metadata Contract",
+  "description": "Village metadata, bounding box, and list/detail envelopes.",
+  "oneOf": [
+    { "$ref": "#/$defs/VillageDetailResponse" },
+    { "$ref": "#/$defs/VillageListResponse" }
+  ],
+  "$defs": {
+    "VillageBoundingBox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bbox", "min_lon", "min_lat", "max_lon", "max_lat", "center"],
+      "properties": {
+        "bbox": { "$ref": "common.schema.json#/$defs/BoundingBox4" },
+        "min_lon": { "$ref": "common.schema.json#/$defs/Longitude" },
+        "min_lat": { "$ref": "common.schema.json#/$defs/Latitude" },
+        "max_lon": { "$ref": "common.schema.json#/$defs/Longitude" },
+        "max_lat": { "$ref": "common.schema.json#/$defs/Latitude" },
+        "center": { "$ref": "common.schema.json#/$defs/Position2D" }
+      }
+    },
+    "Village": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "village_id",
+        "name",
+        "state",
+        "country",
+        "crs",
+        "coordinate_order",
+        "is_synthetic",
+        "provenance",
+        "center",
+        "bounding_box"
+      ],
+      "properties": {
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "name": { "type": "string", "minLength": 1 },
+        "state": { "type": "string", "minLength": 1 },
+        "country": { "type": "string", "minLength": 1 },
+        "crs": { "type": "string", "const": "EPSG:4326" },
+        "coordinate_order": {
+          "type": "array",
+          "prefixItems": [
+            { "const": "longitude" },
+            { "const": "latitude" }
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "items": false
+        },
+        "is_synthetic": { "type": "boolean" },
+        "provenance": { "$ref": "common.schema.json#/$defs/DataProvenance" },
+        "disclaimer": { "type": ["string", "null"] },
+        "reference_timestamp": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/TimestampISO8601" },
+            { "type": "null" }
+          ]
+        },
+        "center": { "$ref": "common.schema.json#/$defs/Position2D" },
+        "bounding_box": { "$ref": "#/$defs/VillageBoundingBox" },
+        "total_road_nodes": { "type": ["integer", "null"], "minimum": 0 },
+        "total_road_segments": { "type": ["integer", "null"], "minimum": 0 },
+        "total_facilities": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "VillageDetailResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "#/$defs/Village" },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    },
+    "VillageListResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["items", "pagination"],
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/Village" }
+            },
+            "pagination": { "$ref": "common.schema.json#/$defs/PaginationMeta" }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    }
+  }
+}

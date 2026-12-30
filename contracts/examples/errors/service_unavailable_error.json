@@ -1,0 +1,11 @@
+{
+  "error": {
+    "code": "ROUTING_SERVICE_UNAVAILABLE",
+    "message": "The routing engine is temporarily unavailable; please try again shortly.",
+    "details": []
+  },
+  "meta": {
+    "request_id": "req-err-unavailable-001",
+    "timestamp": "2026-12-30T10:11:15Z"
+  }
+}

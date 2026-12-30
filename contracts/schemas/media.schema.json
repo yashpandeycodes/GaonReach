@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/media.schema.json",
+  "title": "GaonReach Media Upload and Attachment Contract",
+  "description": "Media upload response and report attachment references using short-lived signed URLs rather than permanent public links.",
+  "oneOf": [
+    { "$ref": "#/$defs/MediaUploadResponse" },
+    { "$ref": "#/$defs/MediaAttachmentRef" }
+  ],
+  "$defs": {
+    "MediaKind": {
+      "type": "string",
+      "enum": ["image", "voice"]
+    },
+    "SupportedImageMime": {
+      "type": "string",
+      "enum": ["image/jpeg", "image/png", "image/webp"]
+    },
+    "SupportedVoiceMime": {
+      "type": "string",
+      "enum": ["audio/wav", "audio/mpeg", "audio/ogg", "audio/mp4", "audio/webm"]
+    },
+    "MediaUploadRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "media_id",
+        "media_type",
+        "content_type",
+        "size_bytes",
+        "ownership_scope",
+        "attachment_status",
+        "expires_at",
+        "signed_preview_url",
+        "signed_url_expires_at",
+        "uploaded_by",
+        "uploaded_at"
+      ],
+      "properties": {
+        "media_id": { "$ref": "common.schema.json#/$defs/UUID" },
+        "media_type": { "$ref": "#/$defs/MediaKind" },
+        "content_type": {
+          "oneOf": [
+            { "$ref": "#/$defs/SupportedImageMime" },
+            { "$ref": "#/$defs/SupportedVoiceMime" }
+          ]
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10485760,
+          "description": "File size in bytes (max 10 MiB for images, 10 MiB for voice clips)."
+        },
+        "ownership_scope": {
+          "type": "string",
+          "const": "uploader_only",
+          "description": "Only the uploader (or authorized admin workflow) may attach this unattached media_id to a report."
+        },
+        "attachment_status": {
+          "type": "string",
+          "enum": ["unattached", "attached", "expired"],
+          "description": "Tracks temporary upload lifecycle; unattached uploads expire for orphaned cleanup."
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/TimestampUTC",
+          "description": "Expiry timestamp for unattached temporary uploads before scheduled cleanup."
+        },
+        "signed_preview_url": { "type": ["string", "null"], "format": "uri" },
+        "signed_url_expires_at": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/TimestampUTC" },
+            { "type": "null" }
+          ]
+        },
+        "uploaded_by": { "$ref": "common.schema.json#/$defs/UUID" },
+        "uploaded_at": { "$ref": "common.schema.json#/$defs/TimestampUTC" }
+      }
+    },
+    "MediaAttachmentRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "media_id",
+        "media_type",
+        "content_type",
+        "size_bytes",
+        "signed_url",
+        "signed_url_expires_at"
+      ],
+      "properties": {
+        "media_id": { "$ref": "common.schema.json#/$defs/UUID" },
+        "media_type": { "$ref": "#/$defs/MediaKind" },
+        "content_type": {
+          "oneOf": [
+            { "$ref": "#/$defs/SupportedImageMime" },
+            { "$ref": "#/$defs/SupportedVoiceMime" }
+          ]
+        },
+        "size_bytes": { "type": "integer", "minimum": 1, "maximum": 10485760 },
+        "signed_url": { "type": ["string", "null"], "format": "uri" },
+        "signed_url_expires_at": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/TimestampUTC" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "MediaUploadResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "#/$defs/MediaUploadRecord" },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    }
+  }
+}

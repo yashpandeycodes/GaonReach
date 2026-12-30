@@ -1,0 +1,21 @@
+{
+  "data": {
+    "analysis_id": "3c7fa912-8b9a-4f3b-b4f2-8c04d5a10c11",
+    "detected_condition": "waterlogging",
+    "severity": "high",
+    "description": "Standing water obscures carriageway markings along the visible road section (provisional test fixture).",
+    "confidence": null,
+    "provenance": "ai_inferred",
+    "verification_status": "pending_review",
+    "requires_human_verification": true,
+    "limitations": [
+      "Single photograph cannot measure water depth or subsurface load-bearing capacity.",
+      "AI inference requires human confirmation before marking segment closed."
+    ],
+    "analyzed_at": "2026-12-30T10:01:00Z"
+  },
+  "meta": {
+    "request_id": "req-ai-vision-001",
+    "timestamp": "2026-12-30T10:01:00Z"
+  }
+}

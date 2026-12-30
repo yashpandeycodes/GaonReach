@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/passability.schema.json",
+  "title": "GaonReach Vehicle Suitability and Passability Contract (Provisional)",
+  "description": "Provisional passability contract bridging Member 3 AI suitability estimation and Member 4 VehicleSuitabilityAssessment.",
+  "oneOf": [
+    { "$ref": "#/$defs/PassabilityRequest" },
+    { "$ref": "#/$defs/PassabilityResponse" }
+  ],
+  "$defs": {
+    "PassabilityRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["village_id", "segment_id", "vehicle"],
+      "properties": {
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "segment_id": { "$ref": "common.schema.json#/$defs/SegmentId" },
+        "vehicle": { "$ref": "common.schema.json#/$defs/VehicleCategory" },
+        "observation_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/ObservationId" }
+        },
+        "report_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/UUID" }
+        }
+      }
+    },
+    "VehicleSuitabilityAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "segment_id",
+        "vehicle",
+        "suitability",
+        "condition",
+        "restriction_codes",
+        "supporting_reasons",
+        "evidence_references",
+        "provenance",
+        "verification_status",
+        "freshness_status",
+        "evidence_timestamp",
+        "confidence",
+        "uncertainty_notes",
+        "disclaimer"
+      ],
+      "properties": {
+        "segment_id": { "$ref": "common.schema.json#/$defs/SegmentId" },
+        "vehicle": { "$ref": "common.schema.json#/$defs/VehicleCategory" },
+        "suitability": { "$ref": "common.schema.json#/$defs/VehicleSuitability" },
+        "condition": { "$ref": "common.schema.json#/$defs/RoadCondition" },
+        "restriction_codes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "supporting_reasons": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "evidence_references": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "provenance": { "$ref": "common.schema.json#/$defs/DataProvenance" },
+        "verification_status": { "$ref": "common.schema.json#/$defs/HumanVerificationStatus" },
+        "freshness_status": { "$ref": "common.schema.json#/$defs/EvidenceFreshness" },
+        "evidence_timestamp": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/TimestampUTC" },
+            { "type": "null" }
+          ]
+        },
+        "confidence": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ConfidenceScore" },
+            { "type": "null" }
+          ]
+        },
+        "uncertainty_notes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "disclaimer": { "type": "string", "minLength": 1 }
+      }
+    },
+    "PassabilityResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "#/$defs/VehicleSuitabilityAssessment" },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    }
+  }
+}

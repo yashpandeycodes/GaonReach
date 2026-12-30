@@ -1,13 +1,19 @@
-# GaonReach Backend — Development & Testing Dependencies (Phase 0A Placeholder)
+# GaonReach Backend — Development & Contract Validation Dependencies
 #
 # Owned exclusively by Member 2 (Backend, Database & Integration Lead).
 # Target Python runtime: Python 3.13.6 (backend/.venv).
 #
-# Phase 0A policy:
-# - Development dependency installation is deferred until Phase 1+.
-# - Keep test, lint, and type-checking tools separate from production requirements.txt.
-# - Planned dev/test stack:
-#   - Base runtime: -r requirements.txt
-#   - Testing: pytest, pytest-asyncio, httpx (TestClient / async client)
-#   - Code quality & typing: ruff, mypy
-#   - Note: Member 4 routing tests also require pytest>=8.3.0,<10.0.
+# Phase 0B active development/contract-validation dependencies:
+pytest>=8.3.0,<10.0
+PyYAML>=6.0.2,<7.0
+jsonschema>=4.23.0,<5.0
+referencing>=0.35.0,<1.0
+openapi-spec-validator>=0.7.1,<1.0
+rfc3339-validator>=0.1.4,<1.0
+
+# Planned for Phase 1+ (do not uncomment until corresponding phase):
+# -r requirements.txt
+# pytest-asyncio>=0.24.0,<1.0
+# httpx>=0.27.0,<1.0
+# ruff>=0.9.0,<1.0
+# mypy>=1.14.0,<2.0

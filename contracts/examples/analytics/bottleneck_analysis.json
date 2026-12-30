@@ -1,0 +1,47 @@
+{
+  "data": {
+    "village_id": "V-001",
+    "scenario_id": "SC-004",
+    "scenario_type": "custom_closure",
+    "is_simulated": true,
+    "provenance": "simulated",
+    "connected_component_count": 2,
+    "critical_segment_ids": [
+      "R-001",
+      "R-007",
+      "R-016",
+      "R-035",
+      "R-046",
+      "R-047"
+    ],
+    "critical_node_ids": [
+      "N-002",
+      "N-007",
+      "N-008",
+      "N-026"
+    ],
+    "isolated_facility_ids": [
+      "F-007"
+    ],
+    "bridge_impacts": [
+      {
+        "segment_id": "R-007",
+        "segment_name": "Canal Bridge",
+        "disconnected_residential_count": 3,
+        "disconnected_facility_count": 1,
+        "disconnected_facility_ids": ["F-007"],
+        "disconnected_node_ids": ["N-008", "N-029", "N-030", "N-031", "N-032"],
+        "note": "Closing Canal Bridge R-007 isolates 3 East Canal Cluster residential access points and Emergency Assembly Point F-007 (synthetic demonstration fixture)."
+      }
+    ],
+    "vulnerability_notes": {
+      "R-007": "Single canal crossing serving East Canal Cluster.",
+      "R-035": "Single dead-end spur serving N-027."
+    },
+    "computed_at": "2026-12-30T10:09:30Z"
+  },
+  "meta": {
+    "request_id": "req-bottlenecks-001",
+    "timestamp": "2026-12-30T10:09:30Z"
+  }
+}

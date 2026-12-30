@@ -1,0 +1,147 @@
+{
+  "data": {
+    "simulation_id": "sim-v001-sc002-001",
+    "village_id": "V-001",
+    "scenario_id": "SC-002",
+    "scenario_type": "heavy_rain",
+    "name": "Heavy Rainfall",
+    "vehicle": "ambulance",
+    "is_simulation": true,
+    "is_simulated": true,
+    "provenance": "simulated",
+    "affected_segments": [
+      {
+        "segment_id": "R-026",
+        "condition": "waterlogging",
+        "closed": true,
+        "severity": "high",
+        "reason": "Simulated overflow near Pond West Bank during heavy rainfall."
+      },
+      {
+        "segment_id": "R-027",
+        "condition": "waterlogging",
+        "closed": true,
+        "severity": "high",
+        "reason": "Simulated standing water along Pond-Side Road."
+      },
+      {
+        "segment_id": "R-028",
+        "condition": "muddy",
+        "closed": false,
+        "severity": "moderate",
+        "reason": "Simulated muddy earthen surface along southern field link."
+      },
+      {
+        "segment_id": "R-031",
+        "condition": "waterlogging",
+        "closed": true,
+        "severity": "moderate",
+        "reason": "Simulated waterlogging on South-East Canal Edge Road."
+      },
+      {
+        "segment_id": "R-018",
+        "condition": "muddy",
+        "closed": false,
+        "severity": "moderate",
+        "reason": "Simulated slippery unpaved surface on North Cluster Dirt Road."
+      },
+      {
+        "segment_id": "R-038",
+        "condition": "waterlogging",
+        "closed": false,
+        "severity": "low",
+        "reason": "Simulated shallow pooling on East Agricultural Road."
+      }
+    ],
+    "affected_segment_ids": ["R-026", "R-027", "R-028", "R-031", "R-018", "R-038"],
+    "closed_segment_ids": ["R-026", "R-027", "R-031"],
+    "connected_component_count": 1,
+    "baseline_component_count": 1,
+    "disconnected_node_ids": [],
+    "unreachable_facility_ids": [],
+    "baseline_route": {
+      "route_id": "sim-base-002",
+      "rank": 1,
+      "label": "Baseline Pond-Side Route",
+      "role": "reference",
+      "segment_ids": ["R-001", "R-023", "R-024", "R-028", "R-027"],
+      "node_ids": ["N-001", "N-002", "N-019", "N-020", "N-021", "N-022"],
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [85.8185, 20.2922],
+          [85.8204, 20.2926],
+          [85.8211, 20.2908],
+          [85.8230, 20.2912],
+          [85.8246, 20.2913],
+          [85.8264, 20.2914]
+        ]
+      },
+      "total_distance_m": 976.63,
+      "estimated_duration_s": null,
+      "cost_score": 976.63,
+      "condition_summary": {
+        "normal": 5
+      },
+      "evidence_references": [],
+      "restrictions": [],
+      "warnings": [],
+      "uncertainty_flags": [],
+      "similarity_ratio": 1.0,
+      "explanation": "Baseline dry-weather route using Pond-Side Road R-027."
+    },
+    "simulated_route": {
+      "route_id": "sim-run-002",
+      "rank": 1,
+      "label": "Monsoon Central Spine Detour",
+      "role": "primary",
+      "segment_ids": ["R-001", "R-002", "R-003", "R-004", "R-029"],
+      "node_ids": ["N-001", "N-002", "N-003", "N-004", "N-005", "N-022"],
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [85.8185, 20.2922],
+          [85.8204, 20.2926],
+          [85.8222, 20.2931],
+          [85.8240, 20.2934],
+          [85.8258, 20.2937],
+          [85.8264, 20.2914]
+        ]
+      },
+      "total_distance_m": 1045.26,
+      "estimated_duration_s": null,
+      "cost_score": 1120.0,
+      "condition_summary": {
+        "normal": 4,
+        "potholes": 1
+      },
+      "evidence_references": ["SC-002"],
+      "restrictions": ["avoid_simulated_waterlogging:R-027"],
+      "warnings": ["Detours onto central paved/concrete spine avoiding flooded pond-side links."],
+      "uncertainty_flags": [],
+      "similarity_ratio": 0.25,
+      "explanation": "Simulated heavy-rainfall detour onto paved/concrete roads (+68.63 m vs baseline)."
+    },
+    "route_comparison": {
+      "baseline_reachable": true,
+      "simulated_reachable": true,
+      "baseline_distance_m": 976.63,
+      "simulated_distance_m": 1045.26,
+      "distance_delta_m": 68.63,
+      "detour_required": true,
+      "summary": "Heavy rain simulation closes R-026, R-027, and R-031, forcing a +68.63 m central spine detour."
+    },
+    "restrictions": [
+      "simulated_closure:R-026",
+      "simulated_closure:R-027",
+      "simulated_closure:R-031"
+    ],
+    "explanation": "Simulates standing water on low-lying pond-side and earthen links while keeping the main spine open.",
+    "disclaimer": "Simulation output only; live road network data was not modified.",
+    "simulated_at": "2026-12-30T10:08:00Z"
+  },
+  "meta": {
+    "request_id": "req-sim-rain-001",
+    "timestamp": "2026-12-30T10:08:00Z"
+  }
+}

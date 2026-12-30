@@ -1,0 +1,17 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Request validation failed for one or more fields.",
+    "details": [
+      {
+        "field": "origin.coordinates[1]",
+        "code": "value_error",
+        "message": "Latitude must be between -90 and 90 degrees."
+      }
+    ]
+  },
+  "meta": {
+    "request_id": "req-err-validation-001",
+    "timestamp": "2026-12-30T10:11:00Z"
+  }
+}

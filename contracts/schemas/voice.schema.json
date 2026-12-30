@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/voice.schema.json",
+  "title": "GaonReach AI Voice Analysis Contract (Provisional)",
+  "description": "Provisional contract for Member 3 local-language voice transcription and structured road-issue extraction.",
+  "oneOf": [
+    { "$ref": "#/$defs/VoiceAnalysisRequest" },
+    { "$ref": "#/$defs/VoiceAnalysisResponse" }
+  ],
+  "$defs": {
+    "VoiceAnalysisRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["village_id"],
+      "anyOf": [
+        { "required": ["media_id"] },
+        { "required": ["report_id"] },
+        { "required": ["audio_storage_path"] }
+      ],
+      "properties": {
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "report_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/UUID" },
+            { "type": "null" }
+          ]
+        },
+        "media_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/UUID" },
+            { "type": "null" }
+          ]
+        },
+        "audio_storage_path": { "type": ["string", "null"], "minLength": 1 },
+        "language_hint": { "type": ["string", "null"], "minLength": 2, "maxLength": 16 }
+      }
+    },
+    "VoiceAnalysisResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysis_id",
+        "transcript",
+        "language",
+        "extracted_landmark",
+        "extracted_landmark_id",
+        "extracted_issue",
+        "reported_vehicle_restriction",
+        "time_reference",
+        "confidence",
+        "provenance",
+        "verification_status",
+        "requires_human_verification",
+        "extraction_limitations",
+        "analyzed_at"
+      ],
+      "properties": {
+        "analysis_id": { "$ref": "common.schema.json#/$defs/UUID" },
+        "transcript": { "type": "string", "minLength": 1 },
+        "language": { "type": "string", "minLength": 2 },
+        "extracted_landmark": { "type": ["string", "null"] },
+        "extracted_landmark_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/LandmarkId" },
+            { "type": "null" }
+          ]
+        },
+        "extracted_issue": { "$ref": "common.schema.json#/$defs/RoadCondition" },
+        "reported_vehicle_restriction": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/VehicleCategory" },
+            { "type": "null" }
+          ]
+        },
+        "time_reference": { "type": ["string", "null"] },
+        "confidence": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ConfidenceScore" },
+            { "type": "null" }
+          ]
+        },
+        "provenance": { "type": "string", "const": "ai_inferred" },
+        "verification_status": {
+          "type": "string",
+          "enum": ["unverified", "pending_review"]
+        },
+        "requires_human_verification": { "type": "boolean", "const": true },
+        "extraction_limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "analyzed_at": { "$ref": "common.schema.json#/$defs/TimestampUTC" }
+      }
+    },
+    "VoiceAnalysisResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "#/$defs/VoiceAnalysisResult" },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "village_id": "V-001",
+  "segment_id": "R-027",
+  "location": {
+    "type": "Point",
+    "coordinates": [85.8255, 20.2913]
+  },
+  "issue_category": "waterlogging",
+  "description": "Standing water covering the pond-side road near the culvert (test fixture).",
+  "landmark_text": "Near Village Pond West Bank",
+  "landmark_id": "L-001",
+  "observed_at": "2026-12-30T15:15:00+05:30",
+  "photo_media_id": "6c6f651d-9431-42ea-86cb-5e2b21f7b001",
+  "voice_media_id": null
+}

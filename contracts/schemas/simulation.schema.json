@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/simulation.schema.json",
+  "title": "GaonReach Monsoon Reachability Simulator Contract",
+  "description": "Separates scenario identity (SC-001..SC-005) from scenario_type and enforces simulated provenance without mutating live road records.",
+  "oneOf": [
+    { "$ref": "#/$defs/SimulationRequest" },
+    { "$ref": "#/$defs/SimulationResponse" },
+    { "$ref": "#/$defs/ScenarioListResponse" }
+  ],
+  "$defs": {
+    "SimulationAffectedSegment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["segment_id", "condition", "closed", "severity", "reason"],
+      "properties": {
+        "segment_id": { "$ref": "common.schema.json#/$defs/SegmentId" },
+        "condition": { "$ref": "common.schema.json#/$defs/RoadCondition" },
+        "closed": { "type": "boolean" },
+        "severity": { "$ref": "common.schema.json#/$defs/SeverityLevel" },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "ScenarioMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "village_id",
+        "name",
+        "scenario_type",
+        "is_simulation",
+        "provenance",
+        "reference_timestamp",
+        "description",
+        "explanation",
+        "parameters",
+        "affected_segments"
+      ],
+      "properties": {
+        "scenario_id": { "$ref": "common.schema.json#/$defs/ScenarioId" },
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "name": { "type": "string", "minLength": 1 },
+        "scenario_type": { "$ref": "common.schema.json#/$defs/SimulationScenarioType" },
+        "is_simulation": { "type": "boolean", "const": true },
+        "provenance": { "type": "string", "const": "simulated" },
+        "reference_timestamp": { "$ref": "common.schema.json#/$defs/TimestampISO8601" },
+        "description": { "type": "string" },
+        "explanation": { "type": "string" },
+        "parameters": { "type": "object" },
+        "affected_segments": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SimulationAffectedSegment" }
+        }
+      }
+    },
+    "SimulationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["village_id", "vehicle"],
+      "anyOf": [
+        { "required": ["scenario_id"] },
+        { "required": ["scenario_type"] }
+      ],
+      "properties": {
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "origin": {
+          "oneOf": [
+            { "$ref": "routing.schema.json#/$defs/RouteEndpointRef" },
+            { "type": "null" }
+          ]
+        },
+        "destination": {
+          "oneOf": [
+            { "$ref": "routing.schema.json#/$defs/RouteEndpointRef" },
+            { "type": "null" }
+          ]
+        },
+        "vehicle": { "$ref": "common.schema.json#/$defs/VehicleCategory" },
+        "scenario_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ScenarioId" },
+            { "type": "null" }
+          ]
+        },
+        "scenario_type": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/SimulationScenarioType" },
+            { "type": "null" }
+          ]
+        },
+        "affected_segments": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SimulationAffectedSegment" }
+        },
+        "custom_closed_segment_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/SegmentId" }
+        },
+        "parameters": { "type": "object" }
+      }
+    },
+    "RouteComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline_reachable",
+        "simulated_reachable",
+        "baseline_distance_m",
+        "simulated_distance_m",
+        "distance_delta_m",
+        "detour_required",
+        "summary"
+      ],
+      "properties": {
+        "baseline_reachable": { "type": "boolean" },
+        "simulated_reachable": { "type": "boolean" },
+        "baseline_distance_m": { "type": ["number", "null"], "minimum": 0.0 },
+        "simulated_distance_m": { "type": ["number", "null"], "minimum": 0.0 },
+        "distance_delta_m": { "type": ["number", "null"] },
+        "detour_required": { "type": "boolean" },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "SimulationResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "simulation_id",
+        "village_id",
+        "scenario_id",
+        "scenario_type",
+        "name",
+        "vehicle",
+        "is_simulation",
+        "is_simulated",
+        "provenance",
+        "affected_segments",
+        "affected_segment_ids",
+        "closed_segment_ids",
+        "connected_component_count",
+        "baseline_component_count",
+        "disconnected_node_ids",
+        "unreachable_facility_ids",
+        "baseline_route",
+        "simulated_route",
+        "route_comparison",
+        "restrictions",
+        "explanation",
+        "disclaimer",
+        "simulated_at"
+      ],
+      "properties": {
+        "simulation_id": { "type": "string", "minLength": 1 },
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "scenario_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ScenarioId" },
+            { "type": "null" }
+          ]
+        },
+        "scenario_type": { "$ref": "common.schema.json#/$defs/SimulationScenarioType" },
+        "name": { "type": "string", "minLength": 1 },
+        "vehicle": { "$ref": "common.schema.json#/$defs/VehicleCategory" },
+        "is_simulation": { "type": "boolean", "const": true },
+        "is_simulated": { "type": "boolean", "const": true },
+        "provenance": { "type": "string", "const": "simulated" },
+        "affected_segments": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SimulationAffectedSegment" }
+        },
+        "affected_segment_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/SegmentId" }
+        },
+        "closed_segment_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/SegmentId" }
+        },
+        "connected_component_count": { "type": "integer", "minimum": 0 },
+        "baseline_component_count": { "type": "integer", "minimum": 0 },
+        "disconnected_node_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/NodeId" }
+        },
+        "unreachable_facility_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/FacilityId" }
+        },
+        "baseline_route": {
+          "oneOf": [
+            { "$ref": "routing.schema.json#/$defs/RouteOption" },
+            { "type": "null" }
+          ]
+        },
+        "simulated_route": {
+          "oneOf": [
+            { "$ref": "routing.schema.json#/$defs/RouteOption" },
+            { "type": "null" }
+          ]
+        },
+        "route_comparison": {
+          "oneOf": [
+            { "$ref": "#/$defs/RouteComparison" },
+            { "type": "null" }
+          ]
+        },
+        "restrictions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "explanation": { "type": "string", "minLength": 1 },
+        "disclaimer": { "type": "string", "minLength": 1 },
+        "simulated_at": { "$ref": "common.schema.json#/$defs/TimestampUTC" }
+      }
+    },
+    "SimulationResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "#/$defs/SimulationResult" },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    },
+    "ScenarioListResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["village_id", "scenarios"],
+          "properties": {
+            "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+            "scenarios": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/ScenarioMetadata" }
+            }
+          }
+        },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    }
+  }
+}

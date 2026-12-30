@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/facility.schema.json",
+  "title": "GaonReach Essential Facility GeoJSON Contract",
+  "description": "Essential facility Point FeatureCollection compatible with Member 4 FacilityCollection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["data", "meta"],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["village_id", "facilities"],
+      "properties": {
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "facilities": { "$ref": "#/$defs/FacilityCollection" }
+      }
+    },
+    "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+  },
+  "$defs": {
+    "FacilityCategory": {
+      "type": "string",
+      "enum": [
+        "health_centre",
+        "school",
+        "government_office",
+        "community_centre",
+        "market",
+        "child_care",
+        "emergency_assembly",
+        "water_supply"
+      ]
+    },
+    "FacilityProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "village_id",
+        "name",
+        "category",
+        "access_node_id",
+        "description",
+        "source",
+        "provenance",
+        "verification_status",
+        "is_synthetic"
+      ],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/FacilityId" },
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "name": { "type": "string", "minLength": 1 },
+        "category": { "$ref": "#/$defs/FacilityCategory" },
+        "access_node_id": { "$ref": "common.schema.json#/$defs/NodeId" },
+        "description": { "type": "string" },
+        "accessibility_metadata": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["boolean", "string", "number"]
+          }
+        },
+        "is_operational": { "type": ["boolean", "null"] },
+        "source": { "type": "string", "minLength": 1 },
+        "provenance": { "$ref": "common.schema.json#/$defs/DataProvenance" },
+        "verification_status": { "$ref": "common.schema.json#/$defs/HumanVerificationStatus" },
+        "is_synthetic": { "type": "boolean" }
+      }
+    },
+    "FacilityFeature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "geometry", "properties"],
+      "properties": {
+        "type": { "const": "Feature" },
+        "geometry": { "$ref": "common.schema.json#/$defs/GeoJSONPoint" },
+        "properties": { "$ref": "#/$defs/FacilityProperties" }
+      }
+    },
+    "FacilityCollection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "features"],
+      "properties": {
+        "type": { "const": "FeatureCollection" },
+        "name": { "type": "string" },
+        "crs": { "$ref": "common.schema.json#/$defs/CRSObject" },
+        "features": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/FacilityFeature" }
+        }
+      }
+    }
+  }
+}

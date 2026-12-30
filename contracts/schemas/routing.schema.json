@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/routing.schema.json",
+  "title": "GaonReach Vehicle-Aware Routing Contract",
+  "description": "Public HTTP routing request and response contracts supporting route_found, handover_available, no_feasible_route, and insufficient_evidence outcomes.",
+  "oneOf": [
+    { "$ref": "#/$defs/RouteCalculateRequest" },
+    { "$ref": "#/$defs/RouteCalculateResponse" }
+  ],
+  "$defs": {
+    "RouteEndpointRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [
+        { "required": ["node_id"] },
+        { "required": ["coordinates"] }
+      ],
+      "properties": {
+        "node_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/NodeId" },
+            { "type": "null" }
+          ]
+        },
+        "coordinates": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/Position2D" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "RouteCalculateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["village_id", "origin", "destination", "vehicle"],
+      "properties": {
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "origin": { "$ref": "#/$defs/RouteEndpointRef" },
+        "destination": { "$ref": "#/$defs/RouteEndpointRef" },
+        "vehicle": { "$ref": "common.schema.json#/$defs/VehicleCategory" },
+        "scenario_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ScenarioId" },
+            { "type": "null" }
+          ]
+        },
+        "max_alternatives": { "type": "integer", "minimum": 0, "maximum": 5, "default": 2 },
+        "avoid_segment_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/SegmentId" }
+        },
+        "prefer_verified_roads": { "type": "boolean", "default": true },
+        "requested_at": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/TimestampISO8601" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "NearestSegmentSnap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["segment_id", "snapped_point", "distance_m", "fraction_along_segment"],
+      "properties": {
+        "segment_id": { "$ref": "common.schema.json#/$defs/SegmentId" },
+        "snapped_point": { "$ref": "common.schema.json#/$defs/GeoJSONPoint" },
+        "distance_m": { "type": "number", "minimum": 0.0 },
+        "fraction_along_segment": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+      }
+    },
+    "RouteOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route_id",
+        "rank",
+        "label",
+        "role",
+        "segment_ids",
+        "node_ids",
+        "geometry",
+        "total_distance_m",
+        "estimated_duration_s",
+        "cost_score",
+        "condition_summary",
+        "evidence_references",
+        "restrictions",
+        "warnings",
+        "uncertainty_flags",
+        "explanation"
+      ],
+      "properties": {
+        "route_id": { "type": "string", "minLength": 1 },
+        "rank": { "type": "integer", "minimum": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "role": {
+          "type": "string",
+          "enum": ["primary", "alternative", "reference", "restricted"]
+        },
+        "segment_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "common.schema.json#/$defs/SegmentId" }
+        },
+        "node_ids": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "common.schema.json#/$defs/NodeId" }
+        },
+        "geometry": { "$ref": "common.schema.json#/$defs/GeoJSONLineString" },
+        "total_distance_m": { "type": "number", "minimum": 0.0 },
+        "estimated_duration_s": { "type": ["number", "null"], "minimum": 0.0 },
+        "cost_score": { "type": "number", "minimum": 0.0 },
+        "condition_summary": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "evidence_references": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "restrictions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "uncertainty_flags": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "similarity_ratio": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 },
+        "explanation": { "type": "string", "minLength": 1 }
+      }
+    },
+    "RouteCalculateResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "village_id",
+        "vehicle",
+        "scenario_id",
+        "is_simulated",
+        "provenance",
+        "recommended_route",
+        "alternatives",
+        "handover",
+        "blocking_segment_ids",
+        "reason_code",
+        "warnings",
+        "uncertainty_flags",
+        "disclaimer",
+        "computed_at"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "route_found",
+            "handover_available",
+            "no_feasible_route",
+            "insufficient_evidence"
+          ]
+        },
+        "village_id": { "$ref": "common.schema.json#/$defs/VillageId" },
+        "vehicle": { "$ref": "common.schema.json#/$defs/VehicleCategory" },
+        "scenario_id": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/ScenarioId" },
+            { "type": "null" }
+          ]
+        },
+        "is_simulated": { "type": "boolean" },
+        "provenance": { "$ref": "common.schema.json#/$defs/DataProvenance" },
+        "origin_snap": {
+          "oneOf": [
+            { "$ref": "#/$defs/NearestSegmentSnap" },
+            { "type": "null" }
+          ]
+        },
+        "destination_snap": {
+          "oneOf": [
+            { "$ref": "#/$defs/NearestSegmentSnap" },
+            { "type": "null" }
+          ]
+        },
+        "recommended_route": {
+          "oneOf": [
+            { "$ref": "#/$defs/RouteOption" },
+            { "type": "null" }
+          ]
+        },
+        "alternatives": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/RouteOption" }
+        },
+        "handover": {
+          "oneOf": [
+            { "$ref": "handover.schema.json#/$defs/HandoverPointResult" },
+            { "type": "null" }
+          ]
+        },
+        "blocking_segment_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/SegmentId" }
+        },
+        "reason_code": {
+          "type": ["string", "null"],
+          "enum": [
+            "disconnected_network",
+            "confirmed_closures",
+            "vehicle_unsuitable",
+            "snap_failed",
+            "insufficient_evidence",
+            null
+          ]
+        },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "uncertainty_flags": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "disclaimer": { "type": "string", "minLength": 1 },
+        "computed_at": { "$ref": "common.schema.json#/$defs/TimestampUTC" }
+      }
+    },
+    "RouteCalculateResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "#/$defs/RouteCalculateResult" },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    }
+  }
+}

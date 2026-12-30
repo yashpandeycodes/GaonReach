@@ -1,0 +1,67 @@
+{
+  "data": {
+    "village_id": "V-001",
+    "nodes": {
+      "type": "FeatureCollection",
+      "name": "anandapur_nodes_sample",
+      "crs": {
+        "type": "name",
+        "properties": {
+          "name": "EPSG:4326"
+        }
+      },
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              85.8185,
+              20.2922
+            ]
+          },
+          "properties": {
+            "id": "N-001",
+            "village_id": "V-001",
+            "name": "West Main Village Entrance",
+            "node_type": "entrance",
+            "is_entry_point": true,
+            "is_handover_candidate": false,
+            "source": "synthetic",
+            "provenance": "synthetic",
+            "verification_status": "unverified",
+            "is_synthetic": true,
+            "updated_at": "2026-12-30T04:30:00Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              85.8244,
+              20.2966
+            ]
+          },
+          "properties": {
+            "id": "N-011",
+            "village_id": "V-001",
+            "name": "Primary Health Centre Access",
+            "node_type": "facility_access",
+            "is_entry_point": false,
+            "is_handover_candidate": false,
+            "source": "synthetic",
+            "provenance": "synthetic",
+            "verification_status": "unverified",
+            "is_synthetic": true,
+            "updated_at": "2026-12-30T04:30:00Z"
+          }
+        }
+      ]
+    }
+  },
+  "meta": {
+    "request_id": "req-village-nodes-001",
+    "timestamp": "2026-12-30T10:00:00Z"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "error": {
+    "code": "UNAUTHENTICATED",
+    "message": "Missing or invalid Supabase Bearer authentication token.",
+    "details": []
+  },
+  "meta": {
+    "request_id": "req-err-unauth-001",
+    "timestamp": "2026-12-30T10:11:05Z"
+  }
+}

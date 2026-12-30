@@ -1,0 +1,36 @@
+{
+  "route_id": "route-alt-001",
+  "rank": 1,
+  "label": "Southern Pond Bypass Alternative",
+  "role": "alternative",
+  "segment_ids": ["R-001", "R-002", "R-003", "R-004", "R-029"],
+  "node_ids": ["N-001", "N-002", "N-003", "N-004", "N-005", "N-022"],
+  "geometry": {
+    "type": "LineString",
+    "coordinates": [
+      [85.8185, 20.2922],
+      [85.8204, 20.2926],
+      [85.8222, 20.2931],
+      [85.8240, 20.2934],
+      [85.8258, 20.2937],
+      [85.8264, 20.2914]
+    ]
+  },
+  "total_distance_m": 1045.26,
+  "estimated_duration_s": null,
+  "cost_score": 1080.0,
+  "condition_summary": {
+    "normal": 4,
+    "potholes": 1
+  },
+  "evidence_references": ["OBS-001", "OBS-002"],
+  "restrictions": [],
+  "warnings": [
+    "Longer central spine bypass avoiding waterlogging-prone R-027."
+  ],
+  "uncertainty_flags": [
+    "contains_unverified_segment:R-003"
+  ],
+  "similarity_ratio": 0.25,
+  "explanation": "Illustrative synthetic detour from N-001 to Community Centre Junction N-022 derived from network_summary.json demo_b."
+}

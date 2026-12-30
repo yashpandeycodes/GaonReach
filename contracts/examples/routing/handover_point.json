@@ -1,0 +1,28 @@
+{
+  "data": {
+    "found": true,
+    "village_id": "V-001",
+    "node_id": "N-026",
+    "segment_id": "R-034",
+    "location": {
+      "type": "Point",
+      "coordinates": [85.8241, 20.2893]
+    },
+    "primary_vehicle": "ambulance",
+    "suggested_secondary_vehicle": "two_wheeler",
+    "remaining_distance_m": 175.0,
+    "blocking_segment_ids": ["R-035"],
+    "reason": "Final narrow dirt lane R-035 serving South Dead-End Cluster N-027 is restricted under SC-005; N-026 is reachable as the handover point.",
+    "warnings": [
+      "Suggested handover location only; remaining distance is illustrative fixture telemetry."
+    ],
+    "is_simulated": true,
+    "provenance": "simulated",
+    "disclaimer": "Decision-support handover estimate only; verify conditions on-site.",
+    "computed_at": "2026-12-30T10:06:00Z"
+  },
+  "meta": {
+    "request_id": "req-handover-001",
+    "timestamp": "2026-12-30T10:06:00Z"
+  }
+}

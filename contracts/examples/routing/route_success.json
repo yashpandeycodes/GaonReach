@@ -1,0 +1,114 @@
+{
+  "data": {
+    "status": "route_found",
+    "village_id": "V-001",
+    "vehicle": "ambulance",
+    "scenario_id": null,
+    "is_simulated": false,
+    "provenance": "synthetic",
+    "origin_snap": {
+      "segment_id": "R-001",
+      "snapped_point": {
+        "type": "Point",
+        "coordinates": [85.8185, 20.2922]
+      },
+      "distance_m": 0.0,
+      "fraction_along_segment": 0.0
+    },
+    "destination_snap": {
+      "segment_id": "R-013",
+      "snapped_point": {
+        "type": "Point",
+        "coordinates": [85.8244, 20.2966]
+      },
+      "distance_m": 0.0,
+      "fraction_along_segment": 1.0
+    },
+    "recommended_route": {
+      "route_id": "route-primary-001",
+      "rank": 1,
+      "label": "Wide Paved Bypass to Primary Health Centre",
+      "role": "primary",
+      "segment_ids": ["R-001", "R-002", "R-003", "R-004", "R-012", "R-013"],
+      "node_ids": ["N-001", "N-002", "N-003", "N-004", "N-005", "N-012", "N-011"],
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [85.8185, 20.2922],
+          [85.8204, 20.2926],
+          [85.8222, 20.2931],
+          [85.8240, 20.2934],
+          [85.8258, 20.2937],
+          [85.8263, 20.2962],
+          [85.8244, 20.2966]
+        ]
+      },
+      "total_distance_m": 1269.2,
+      "estimated_duration_s": null,
+      "cost_score": 1295.0,
+      "condition_summary": {
+        "normal": 5,
+        "potholes": 1
+      },
+      "evidence_references": ["OBS-001", "OBS-002"],
+      "restrictions": [],
+      "warnings": [
+        "Minor potholes reported on R-003 (unverified)."
+      ],
+      "uncertainty_flags": [
+        "contains_unverified_segment:R-003"
+      ],
+      "similarity_ratio": 1.0,
+      "explanation": "Illustrative synthetic fixture following wide central spine bypass from N-001 to Primary Health Centre access N-011."
+    },
+    "alternatives": [
+      {
+        "route_id": "route-alt-001",
+        "rank": 2,
+        "label": "Shorter Narrow Temple Lane (Restricted Reference)",
+        "role": "alternative",
+        "segment_ids": ["R-001", "R-002", "R-008", "R-009", "R-011"],
+        "node_ids": ["N-001", "N-002", "N-003", "N-009", "N-010", "N-011"],
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [85.8185, 20.2922],
+            [85.8204, 20.2926],
+            [85.8222, 20.2931],
+            [85.8218, 20.2950],
+            [85.8235, 20.2953],
+            [85.8244, 20.2966]
+          ]
+        },
+        "total_distance_m": 969.42,
+        "estimated_duration_s": null,
+        "cost_score": 1520.0,
+        "condition_summary": {
+          "normal": 4,
+          "unknown": 1
+        },
+        "evidence_references": ["OBS-001"],
+        "restrictions": ["narrow_lane_caution"],
+        "warnings": ["Includes narrow lane segment; verify width clearance before dispatch."],
+        "uncertainty_flags": ["contains_unknown_condition_segment:R-009"],
+        "similarity_ratio": 0.35,
+        "explanation": "Shorter northern shortcut with narrow-lane caution (synthetic fixture)."
+      }
+    ],
+    "handover": null,
+    "blocking_segment_ids": [],
+    "reason_code": null,
+    "warnings": [
+      "Synthetic pilot village demonstration fixture; not live dispatch telemetry."
+    ],
+    "uncertainty_flags": [
+      "contains_unverified_segment:R-003"
+    ],
+    "disclaimer": "Decision-support estimate only; does not replace official road closures or emergency dispatch judgement.",
+    "computed_at": "2026-12-30T10:04:00Z"
+  },
+  "meta": {
+    "request_id": "req-route-calc-001",
+    "timestamp": "2026-12-30T10:04:00Z"
+  }
+}

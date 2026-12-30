@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/errors.schema.json",
+  "title": "GaonReach Standard Error Response",
+  "description": "Uniform error envelope returned across all /api/v1 endpoints.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["error", "meta"],
+  "properties": {
+    "error": { "$ref": "#/$defs/ErrorBody" },
+    "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+  },
+  "$defs": {
+    "ErrorCode": {
+      "type": "string",
+      "enum": [
+        "VALIDATION_ERROR",
+        "UNAUTHENTICATED",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "CONFLICT",
+        "INVALID_STATE",
+        "UNSUPPORTED_MEDIA_TYPE",
+        "FILE_TOO_LARGE",
+        "RATE_LIMITED",
+        "INSUFFICIENT_EVIDENCE",
+        "AI_SERVICE_UNAVAILABLE",
+        "ROUTING_SERVICE_UNAVAILABLE",
+        "DATABASE_UNAVAILABLE",
+        "INTERNAL_ERROR"
+      ]
+    },
+    "ErrorDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "code", "message"],
+      "properties": {
+        "field": { "type": ["string", "null"] },
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 }
+      }
+    },
+    "ErrorBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "details"],
+      "properties": {
+        "code": { "$ref": "#/$defs/ErrorCode" },
+        "message": { "type": "string", "minLength": 1 },
+        "details": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ErrorDetail" }
+        }
+      }
+    }
+  }
+}

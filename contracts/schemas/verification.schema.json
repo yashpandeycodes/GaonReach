@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaonreach.local/contracts/schemas/verification.schema.json",
+  "title": "GaonReach Report Verification Contract",
+  "description": "Administrator verification request and response schemas; reviewer identity and timestamp are strictly server-assigned.",
+  "oneOf": [
+    { "$ref": "#/$defs/ReportVerificationRequest" },
+    { "$ref": "#/$defs/ReportVerificationResponse" }
+  ],
+  "$defs": {
+    "VerificationDecision": {
+      "type": "string",
+      "enum": ["confirmed", "rejected", "needs_review", "disputed"]
+    },
+    "ReportVerificationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "is_closed_confirmed"
+      ],
+      "properties": {
+        "decision": { "$ref": "#/$defs/VerificationDecision" },
+        "confirmed_condition": {
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/RoadCondition" },
+            { "type": "null" }
+          ]
+        },
+        "is_closed_confirmed": { "type": "boolean" },
+        "reviewer_notes": { "type": ["string", "null"], "maxLength": 2000 },
+        "evidence_observation_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/ObservationId" }
+        }
+      }
+    },
+    "ReportVerificationRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verification_id",
+        "report_id",
+        "reviewer_id",
+        "decision",
+        "previous_verification_status",
+        "new_verification_status",
+        "new_workflow_status",
+        "is_closed_confirmed",
+        "reviewer_notes",
+        "evidence_observation_ids",
+        "provenance",
+        "verified_at"
+      ],
+      "properties": {
+        "verification_id": { "$ref": "common.schema.json#/$defs/UUID" },
+        "report_id": { "$ref": "common.schema.json#/$defs/UUID" },
+        "reviewer_id": { "$ref": "common.schema.json#/$defs/UUID" },
+        "decision": { "$ref": "#/$defs/VerificationDecision" },
+        "previous_verification_status": { "$ref": "common.schema.json#/$defs/HumanVerificationStatus" },
+        "new_verification_status": { "$ref": "common.schema.json#/$defs/HumanVerificationStatus" },
+        "new_workflow_status": { "$ref": "common.schema.json#/$defs/ReportWorkflowStatus" },
+        "is_closed_confirmed": { "type": "boolean" },
+        "reviewer_notes": { "type": ["string", "null"] },
+        "evidence_observation_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/ObservationId" }
+        },
+        "provenance": { "type": "string", "const": "verified" },
+        "verified_at": { "$ref": "common.schema.json#/$defs/TimestampUTC" }
+      }
+    },
+    "ReportVerificationResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data", "meta"],
+      "properties": {
+        "data": { "$ref": "#/$defs/ReportVerificationRecord" },
+        "meta": { "$ref": "common.schema.json#/$defs/ResponseMeta" }
+      }
+    }
+  }
+}
