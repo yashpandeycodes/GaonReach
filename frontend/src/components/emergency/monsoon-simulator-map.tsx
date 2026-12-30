@@ -25,7 +25,7 @@ interface MonsoonSimulatorMapProps {
   atRiskLandmarks: AtRiskLandmark[];
   selectedRoadId: string | null;
   onSelectRoad: (roadId: string) => void;
-  rainfallMmHr: number;
+  severity: number;
 }
 
 const BASE_STYLE: StyleSpecification = {
@@ -97,7 +97,7 @@ export function MonsoonSimulatorMap({
   atRiskLandmarks,
   selectedRoadId,
   onSelectRoad,
-  rainfallMmHr,
+  severity,
 }: MonsoonSimulatorMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -383,7 +383,7 @@ export function MonsoonSimulatorMap({
           <CloudRain className="h-3.5 w-3.5 text-[var(--gr-emerald-400)]" />
           <span className="font-semibold text-white">{village.name}</span>
           <span className="font-mono text-[11px] text-emerald-300">
-            {rainfallMmHr} mm/hr
+            Severity {severity}/100
           </span>
         </div>
 

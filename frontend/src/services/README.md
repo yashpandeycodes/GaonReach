@@ -21,7 +21,7 @@ All backend communication is isolated under `src/services/` and gated by `isMock
 ## Phase 4A Alignment Status
 1. **Vehicle enum:** Frontend `"truck"` (**Fire Tender**) now maps bidirectionally to canonical `"fire_truck"`, matching `vehicle_profiles.json` and `ENUMS.md`.
 2. **Two-step report media upload:** In live mode (`!isMockMode()`), `citizen-reports-workspace.tsx` uploads the selected photo via `POST /api/v1/reports/media` first and passes `photo_media_id` to `POST /api/v1/reports`.
-3. **Monsoon severity index:** Strictly normalized onto `0–100` across the full `0–120 mm/hr` slider range using `baseRisk + (rain / 120) * surfaceSensitivity * (100 - baseRisk)`.
+3. **Monsoon synthetic severity:** Slider operates directly on a genuine `0–100` synthetic severity scale (no `mm/hr` units or conversions). Live mode continues to select discrete backend scenario presets via `GET /api/v1/simulations/scenarios`.
 4. **Verification compatibility:** All verification decisions map cleanly to canonical backend enums (`confirmed`, `rejected`, `disputed`).
 
 ## Remaining Before Full Live Cutover
