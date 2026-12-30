@@ -184,20 +184,29 @@
 ---
 
 ## Phase 2D — Alembic Migrations and Database Access Policies
-- **Status:** Pending
-- **Objective:** Configure Alembic in `backend/migrations/`, generate initial schema migration (with `SET LOCAL search_path TO public, extensions;`, `profiles.id -> auth.users(id)` FK, and excluded extension/auth schemas), and establish RLS database access policies.
-- **Deliverables:** `backend/migrations/` initial revision and reviewed SQL migration/RLS policies.
-- **Files created:** None yet.
-- **Files modified:** None yet.
-- **Validation performed:** None yet.
-- **Outstanding issues:** None yet.
-- **External dependencies:** `MIGRATION_DATABASE_URL` configured locally and Alembic installed.
-- **Completion criteria:** Migrations apply cleanly in an isolated transaction without modifying `extensions` or creating duplicate migration histories.
+- **Status:** Completed (`Phase 2D.2` Offline Verified; `Phase 2D.3–2D.5` Manually Completed & Verified on Live Supabase)
+- **Objective:** Configure canonical Alembic infrastructure (`backend/alembic.ini`, `backend/migrations/env.py`), author and apply initial immutable 14-table migration (`20261230_0001`), enforce Supabase Auth cross-schema FK (`fk_profiles_id_auth_users`) and strict RLS/revoked Data API privileges, and verify live database state.
+- **Deliverables:**
+  - `backend/alembic.ini`, `backend/migrations/{env.py,script.py.mako,README.md,versions/20261230_0001_initial_gaonreach_schema.py}` (applied initial revision `20261230_0001` is immutable; future schema changes require new Alembic revisions)
+  - `backend/requirements.txt` (`alembic>=1.14.0,<2.0`, installed `1.20.1`)
+  - `backend/tests/integration/test_migrations_offline.py`
+  - `docs/backend/DATABASE_MIGRATIONS.md`, updated `docs/backend/{DATABASE_SCHEMA,ORM_INTEGRATION_AUDIT,PHASE_STATUS}.md`
+- **Files created:** `backend/alembic.ini`, `backend/migrations/{env.py,script.py.mako,README.md,versions/20261230_0001_initial_gaonreach_schema.py}`, `backend/tests/integration/test_migrations_offline.py`, `docs/backend/DATABASE_MIGRATIONS.md`.
+- **Files modified:** `backend/requirements.txt`, `docs/backend/{DATABASE_SCHEMA,ORM_INTEGRATION_AUDIT,PHASE_STATUS}.md`.
+- **Validation performed:**
+  - **Antigravity Session Offline Verification:** Alembic `heads` (`20261230_0001`), `history --verbose`, `upgrade head --sql`, `downgrade head:base --sql`, contract validation (`23` paths, `24` operations, `20` schemas, `26` examples), `compileall`, `pip check`, and offline pytest (`69 passed, 1 skipped`, `GAONREACH_RUN_LIVE_DB_TESTS` unset, `1` `StarletteDeprecationWarning`).
+  - **Developer-Reported Live Verification (`Phase 2D.3` Preflight: COMPLETED; `Phase 2D.4` Live Migration: COMPLETED; `Phase 2D.5` Live Verification: COMPLETED):**
+    - PostgreSQL `17.12`, PostGIS `3.3.7` in `extensions`, Alembic current `20261230_0001 (head)`, SSL active, `SELECT 1` & spatial query passed.
+    - Verified `14` application tables, `1` Alembic version table, `14` application PKs, `34` FKs (including Supabase Auth `fk_profiles_id_auth_users`), `15` composite FKs, `13` uniques, `55` CHECKs, `32` explicit indexes (`7` GiST + `25` B-tree), `7` spatial columns (`SRID 4326`), `0` invalid indexes, `0` unvalidated constraints, RLS enabled on all `15` tables, and zero unintended direct `SELECT`/`INSERT`/`UPDATE`/`DELETE` privileges for `anon`, `authenticated`, and `service_role`.
+    - Live test run reported: **`70` automated tests passed in `7.36s`**, `0` skipped tests, `1` existing `StarletteDeprecationWarning`.
+- **Proposed future decisions (deferred to later phases via new Alembic revisions; NOT yet implemented):** Dedicated `narrow_road` reporting category, `needs_information` report workflow status, `needs_review` verification decision with required reviewer notes, citizen clarification/resubmission workflow, media uploader ownership enforcement, append-only verification audit enforcement, dedicated least-privilege backend runtime role, `fire_truck` vehicle profile validation, `same_location` routing outcome mapping, and exact synthetic severity preset mappings.
+- **External dependencies:** Resolved for Phase 2D.
+- **Completion criteria:** Met — offline migration validation and developer live database verification completed cleanly.
 
 ---
 
-## Phase 2E — GIS Dataset Importing
-- **Status:** Pending
+## Phase 2E — GIS Dataset Importing *(Next Phase)*
+- **Status:** Pending (Next Phase)
 - **Objective:** Implement idempotent dataset seeding under `database/seed/` using Member 4's `app.routing.dataset_loader` to load pilot village GIS entities (`V-001`) into PostGIS.
 - **Deliverables:** Seed scripts under `database/seed/` preserving `is_synthetic`, `provenance`, `verification_status`, and nullable widths (`NULL` never coerced to `0`).
 - **Files created:** None yet.

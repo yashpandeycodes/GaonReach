@@ -12,10 +12,10 @@
 |---|---|---|---|
 | `origin/feature/backend` | `4f6230ee775ac3879a201a1a4e8c5c88052bad9` | Self | Active branch |
 | `origin/main` | `d628d91c399565f0a3c6d14bfb757d71e7d5fe85` | `d628d91` | Direct ancestor |
-| `origin/feature/gis-routing` | `a44373f2d61a3dbf46769c95a2e906679d9fbecc` | `d628d91` (`exit 0`) | **Shared ancestry verified** |
-| `origin/member1/frontend` | `e66bbe6664335741277181d3293978883fc0b3f4` | `d628d91` (`exit 0`) | Shared history via `main` |
+| `origin/feature/gis-routing` | `ae4857a` (latest); `a44373f` | `d628d91` (`exit 0`) | **Shared ancestry verified** |
+| `origin/member1/frontend` | `bc6c75a` (latest); `e66bbe6` | `d628d91` (`exit 0`) | Shared history via `main` |
 | `origin/member1/gis-rendering-fix` | `6ff30902fff3cbdad890032deb22457b9bb90439` | None (`exit 1`) | Older orphan history (`feature/gis-routing` pre-rebase) |
-| Member 3 (`intelligence`) | *(unavailable)* | N/A | No visible remote branch |
+| `origin/yash` (Member 3) | `46f9a70` (latest); `09f6a93` | `d628d91` (`exit 0`) | Shared history via `main` |
 
 **Member 4 Commits Verified in Repository:**
 - `a71740e`: NetworkX graph engine, Dijkstra, A*, `RoutingEngine`, spatial matching, GeoJSON serialization.
@@ -23,9 +23,14 @@
 - `d49db0e`: Explainable vehicle-aware routing, `VehicleProfile`, `suitability_adapter.py`, `RoutingPolicy`, `suitability_assessments.json`.
 - `6d58fdf`: Diverse alternative routes, emergency handover intelligence (`handover.py`, `handover_candidates.json`), `accessibility_analysis.py`, `reachability.py`.
 - `a44373f` *(verified after fetch)*: Monsoon Reachability Simulator (`backend/app/routing/simulation/{models,engine,accessibility_metrics,network_impact,comparison,export,overrides,rainfall_model,scenario_loader,vulnerability}.py`, `docs/routing/SIMULATOR_API_INTEGRATION.md`) and village-wide accessibility analysis.
+- `ae4857a` *(Phase 2D.2 inspection)*: Infrastructure vulnerability analysis (`backend/app/routing/infrastructure/models.py`, `docs/routing/INFRASTRUCTURE_API_GUIDE.md`, `INTEGRATION_REQUIREMENTS.md`). Computes bridges, junctions, segment failure, redundancy, and restoration in memory without persisting speculative infrastructure tables or mutating live closures. **Zero migration blockers.**
 
-**Member 1 Commit Verified in Repository:**
-- `e66bbe6` *(verified after fetch)*: Interactive Village Road Intelligence map dashboard (`frontend/src/components/emergency/{village-road-intelligence,road-intelligence-map,road-detail-panel}.tsx`, `frontend/src/lib/demo-roads.ts`).
+**Member 1 Commits Verified in Repository:**
+- `e66bbe6`: Interactive Village Road Intelligence map dashboard (`road-intelligence-map.tsx`, `demo-roads.ts`).
+- `bc6c75a` *(Phase 2D.2 inspection)*: Citizen Reports (`submit-report-form.tsx`, `mock-reports.ts`), Admin Verification (`verification-workspace.tsx`, `mock-verification.ts`), Analytics (`analytics-dashboard.tsx`, `analytics-helpers.ts`), Emergency Route Planner (`route-planner-panel.tsx`, `demo-routing.ts`), and Monsoon Simulator (`monsoon-simulator-workspace.tsx`, `monsoon-simulator.ts`).
+
+**Member 3 (`origin/yash`) Commits Verified in Repository:**
+- `09f6a93` -> `46f9a70` *(Phase 2D.2 inspection)*: Intelligence interfaces & schemas (`backend/app/intelligence/{interfaces,schemas,service}.py`, `docs/intelligence/INTEGRATION.md`). Uses `structured_payload`-compatible Pydantic models, bounded `confidence` (`0..1` or `None`), explicit provenance, and `requires_human_review=True`. **Zero migration blockers.**
 
 ---
 
@@ -69,7 +74,33 @@
      - **No Lossy Mapping Performed:** `light_rain`/`moderate_rain`/`extreme_rain` are NOT collapsed into `heavy_rain`, `waterlogging` and `localized_waterlogging` are NOT merged, and `bridge_closure`/`restricted_final_lane` are NOT collapsed into `custom_closure`.
      - **Pending Public API Confirmations (not assumed complete):** confirmation on `waterlogging` vs. `localized_waterlogging`, final Member 4 runtime scenario values, future public API scenario expansion (do not assume all 10 stored values are currently submittable through `POST /api/v1/simulations/monsoon`), and `same_location` routing outcome. All remaining simulator outputs (`rainfall_intensity`, `policy`, closures, `facility_impact`, `isolated_clusters`, `compute_accessibility_metrics`) map cleanly into `simulation_history`'s `JSONB` columns.
    - **Member 1 (`e66bbe6` `demo-roads.ts`, `types.ts`, `constants.ts`):** No database schema blocker exists. `road_segments` (`length_m`, nullable `width_m`, `surface`, `geom`), `landmarks`, and `road_observations` support all map panel attributes via Phase 4/7 service serialization. Still pending Member 1 alignment: `UserRole` (`emergency` -> `emergency_responder`, `admin` -> `administrator`), vehicle naming (`two-wheeler` -> `two_wheeler`, `truck` vs. `fire_truck` — NOT assumed semantically equivalent), `pilot-demo-01` vs. `V-001`, and `detail || message` vs. `{error: {code, message, details}, meta}`.
-4. **Member 3 AI/ML Confirmation:** `backend/app/intelligence/` has no visible remote branch yet; `ai_analyses.structured_payload` (`JSONB`) accommodates provisional payloads while enforcing `analysis_type`, `status`, `confidence` (`0..1`), `provenance='ai_inferred'`, and `requires_human_verification=true`.
+4. **Member 3 (`origin/yash` @ `46f9a70`) Confirmed Suitability & Adapter Decisions:**
+   - **Confirmed Suitability Mapping (`app.intelligence` -> Canonical Backend):**
+     - `suitable -> passable`
+     - `restricted -> caution`
+     - `unsuitable -> impassable`
+     - `unknown -> unknown`
+   - Current generic `TRUCK` `VehicleProfile` represents a larger emergency/service vehicle; a dedicated `fire_truck` configuration will be evaluated during **Phase 6**.
+   - Image and audio inputs currently accept local paths; a `bytes + content_type` adapter is planned for **Phase 6** integration.
+   - `ai_analyses` accommodates all Member 3 outputs (`structured_payload` JSONB, `confidence` `0..1`, `provenance='ai_inferred'`, `requires_human_verification=true`).
+5. **Member 4 Confirmed 9-Scenario Decisions (`ae4857a`):**
+   - Preserve previously confirmed 9 final GIS `ScenarioType` values (`normal`, `light_rain`, `moderate_rain`, `heavy_rain`, `extreme_rain`, `localized_waterlogging`, `bridge_closure`, `restricted_final_lane`, `custom_closure`), confirmed GIS scenario mappings (`waterlogging -> localized_waterlogging`, `SC-003` keeps `waterlogging`, `bridge_closure`/`restricted_final_lane -> custom_closure` preserving IDs, `light_rain`/`moderate_rain`/`extreme_rain` kept distinct), and the **10-value database enum** (`simulation_history.scenario_type`).
+6. **Member 1 (`origin/member1/frontend` @ `bc6c75a`) Confirmed Product Decisions & Compatibility Triage:**
+   - **Confirmed Product Decisions:** MVP supports `fire_truck` (generic relief `truck` excluded); `narrow` represents insufficient physical road width; synthetic scenario severity uses `0–100` (rainfall slider must NOT be labelled `mm/hr`); frontend will consume `5` backend-provided live scenarios when available; two-step report media submission confirmed (`POST /api/v1/reports/media` -> `POST /api/v1/reports`); `needs_info` means additional information is required from the citizen.
+   - **Migration-blocking incompatibilities:** **None.** Existing 14 ORM tables support all 7 frontend modules.
+   - **Future backend adapter & frontend normalization items:** Distance/ETA unit serialization (`length_m`/`lengthKm`, `estimated_duration_s`/`etaMinutes`), signed media preview URLs (`MediaAttachmentRef`), analytics aggregations, dynamic passability serialization, plus frontend normalization of `UserRole`, `ReportCategory`, `ReportSeverity`, `VerificationStatus`, pilot village IDs, and `ErrorResponse`.
+7. **Proposed Future Decisions (Not Yet Implemented — Require New Alembic Revisions Where Schema-Impacting):**
+   > **Immutability Rule:** Applied initial migration `20261230_0001` is immutable. All items below are **proposed future changes only** (none implemented yet); any resulting schema changes must use new Alembic revisions.
+   - Dedicated `narrow_road` reporting category.
+   - `needs_information` report workflow status.
+   - `needs_review` verification decision with required reviewer notes.
+   - Citizen clarification and resubmission workflow.
+   - Media uploader ownership enforcement.
+   - Append-only verification audit enforcement.
+   - Dedicated least-privilege backend runtime role.
+   - `fire_truck` vehicle profile validation.
+   - `same_location` routing outcome mapping.
+   - Exact synthetic severity preset mappings.
 
 ---
 

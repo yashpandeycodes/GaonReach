@@ -1,7 +1,7 @@
 # GaonReach — Database Schema & Spatial Architecture (`Phase 2C`)
 
-> **Status:** Offline SQLAlchemy 2.x ORM Design & PostgreSQL DDL Validation Complete (`14` application tables).
-> **Safety Notice:** No live tables or Alembic migrations have been created in Supabase yet (deferred to Phase 2D).
+> **Status:** Complete — ORM Design (`Phase 2C`) & Live Initial Migration (`Phase 2D`, Revision `20261230_0001`) Applied & Developer-Verified.
+> **Immutability Notice:** Initial migration `20261230_0001` has been applied to live Supabase (`PostgreSQL 17.12`, `PostGIS 3.3.7` in `extensions`) and is immutable; future schema changes must use new Alembic revisions.
 
 ---
 
@@ -282,6 +282,8 @@ erDiagram
    - `simulation_history`'s `JSONB` columns (`parameters`, `affected_segments_snapshot`, `baseline_result_snapshot`, `simulated_result_snapshot`, `disconnected_destinations_snapshot`, `comparison_metrics`) accommodate Member 4's Monsoon Simulator and accessibility outputs (`a44373f`).
    - Three distinct scenario vocabularies are explicitly separated:
      - **Public HTTP API (`contracts/schemas/common.schema.json`, unchanged):** `normal`, `heavy_rain`, `waterlogging`, `custom_closure`.
-     - **GIS Runtime (`app/routing/simulation/models.py` `ScenarioType`):** `normal`, `light_rain`, `moderate_rain`, `heavy_rain`, `extreme_rain`, `localized_waterlogging`, `bridge_closure`, `restricted_final_lane`, `custom_closure`.
+     - **GIS Runtime (`app/routing/simulation/models.py` `ScenarioType`, finalized 9 values):** `normal`, `light_rain`, `moderate_rain`, `heavy_rain`, `extreme_rain`, `localized_waterlogging`, `bridge_closure`, `restricted_final_lane`, `custom_closure`.
      - **Database Storage (`simulation_history.scenario_type` CHECK constraint):** all **10** distinct lowercase values (`normal`, `light_rain`, `moderate_rain`, `heavy_rain`, `extreme_rain`, `waterlogging`, `localized_waterlogging`, `bridge_closure`, `restricted_final_lane`, `custom_closure`), kept strictly separate from `scenario_code` (`SC-001`..).
-   - No lossy collapsing is performed (`light_rain`/`moderate_rain`/`extreme_rain` are not collapsed into `heavy_rain`, `waterlogging` and `localized_waterlogging` stay distinct, and `bridge_closure`/`restricted_final_lane` are not collapsed into `custom_closure`). Not all stored scenario types can yet be submitted via the public HTTP contract until cross-team contract confirmation completes.
+   - No lossy collapsing is performed (`light_rain`/`moderate_rain`/`extreme_rain` remain distinct, `waterlogging` and `localized_waterlogging` stay distinct, and `bridge_closure`/`restricted_final_lane` are not collapsed into `custom_closure` in DB storage). Runtime HTTP-to-GIS mapping (`Phase 7`) preserves scenario IDs.
+7. **Phase 2D Initial Migration (`20261230_0001` — Live Applied & Immutable):**
+   - Initial Alembic migration added the cross-schema FK `fk_profiles_id_auth_users` (`33` ORM + `1` Auth = `34` total FKs), executed `SET LOCAL search_path TO public, extensions` inside the transaction, enabled RLS and revoked `PUBLIC`/`anon`/`authenticated`/`service_role` direct privileges on all `14` application tables plus `public.alembic_version`. Developer manual verification confirmed `15` tables with RLS enabled, `0` invalid indexes, `0` unvalidated constraints, and `70 passed` automated tests. Any future schema adjustments require a new Alembic revision. See [DATABASE_MIGRATIONS.md](file:///D:/GaonReach/docs/backend/DATABASE_MIGRATIONS.md).
