@@ -1,0 +1,81 @@
+# ==============================================================================
+# GaonReach Root .gitignore
+# Owned by Member 2 (Backend, Database & Integration Lead)
+# ==============================================================================
+
+# --- Python virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+backend/.venv/
+
+# --- Python bytecode & caches ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+
+# --- Test, lint, type-check & coverage caches ---
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# --- Local environment files (keep *.example trackable) ---
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# --- Private credentials & keys (never ignore generic *.json / *.geojson / *.sql / *.csv) ---
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+id_rsa
+id_ed25519
+secrets/
+*credentials*.json
+*service-account*.json
+*service_account*.json
+
+# --- Local database files ---
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Logs & temporary uploads ---
+*.log
+logs/
+tmp/
+temp/
+uploads/
+tmp_uploads/
+backend/uploads/
+
+# --- Operating system files ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- IDE / editor local files ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Frontend / Node.js / Next.js artifacts ---
+node_modules/
+.next/
+out/
+
+# --- Generic build outputs ---
+dist/
+build/
