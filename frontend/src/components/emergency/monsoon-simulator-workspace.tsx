@@ -492,24 +492,44 @@ export function MonsoonSimulatorWorkspace() {
                   No landmarks flagged at this intensity.
                 </p>
               ) : (
-                <ul className="space-y-1.5">
-                  {atRiskLandmarks.map((entry) => (
-                    <li
-                      key={entry.landmark.id}
-                      className={cn(
-                        "flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs",
-                        entry.severity === "critical"
-                          ? "border-[var(--gr-danger-border)] bg-[var(--gr-danger-bg)]/60 text-[var(--gr-danger-fg)]"
-                          : "border-[var(--gr-warning-border)] bg-[var(--gr-warning-bg)]/60 text-[var(--gr-warning-fg)]",
-                      )}
-                    >
-                      <span className="font-semibold">{entry.landmark.name}</span>
-                      <span className="font-mono text-[10.5px]">
-                        {entry.affectedRoads.join(", ")}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="max-h-[220px] overflow-auto rounded-lg border border-[var(--gr-border)]">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead className="sticky top-0 z-10 bg-[var(--gr-surface-muted)]/95 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--gr-text-muted)] backdrop-blur-sm">
+                      <tr>
+                        <th className="px-3 py-2">Landmark</th>
+                        <th className="w-24 px-3 py-2">Risk</th>
+                        <th className="px-3 py-2 text-right">Affected Roads</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--gr-border)]/60">
+                      {atRiskLandmarks.map((entry) => (
+                        <tr
+                          key={entry.landmark.id}
+                          className="transition-colors hover:bg-[var(--gr-surface-hover)]"
+                        >
+                          <td className="px-3 py-2 font-medium text-[var(--gr-text-primary)]">
+                            {entry.landmark.name}
+                          </td>
+                          <td className="px-3 py-2">
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize",
+                                entry.severity === "critical"
+                                  ? "border-[var(--gr-danger-border)] bg-[var(--gr-danger-bg)] text-[var(--gr-danger-fg)]"
+                                  : "border-[var(--gr-warning-border)] bg-[var(--gr-warning-bg)] text-[var(--gr-warning-fg)]",
+                              )}
+                            >
+                              {entry.severity}
+                            </span>
+                          </td>
+                          <td className="px-3 py-2 text-right font-mono text-[10.5px] text-[var(--gr-text-secondary)]">
+                            {entry.affectedRoads.join(", ")}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </div>
           </CardContent>

@@ -165,7 +165,7 @@ export function FoundationOverview() {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22, ease: "easeOut" }}
-        className="relative overflow-hidden rounded-xl border border-[var(--gr-navy-700)]/70 bg-[linear-gradient(135deg,var(--gr-navy-900)_0%,var(--gr-navy-900)_44%,var(--gr-forest-900)_100%)] text-[var(--gr-text-inverse)] shadow-[var(--gr-shadow-sm)]"
+        className="relative overflow-hidden rounded-xl border border-[var(--gr-emerald-500)]/25 bg-[linear-gradient(135deg,var(--gr-navy-700)_0%,var(--gr-forest-800)_55%,var(--gr-forest-700)_100%)] text-[var(--gr-text-inverse)] shadow-[var(--gr-shadow-md)]"
       >
         {/* Subtle geospatial coordinate grid texture */}
         <div

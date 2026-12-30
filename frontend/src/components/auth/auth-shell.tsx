@@ -36,7 +36,7 @@ export function AuthShell({ children }: AuthShellProps) {
       <div className="grid w-full max-w-[1040px] overflow-hidden rounded-2xl border border-[var(--gr-border)] bg-[var(--gr-surface)] shadow-[var(--gr-shadow-lg)] lg:grid-cols-2">
         {/* Inset left visual panel (desktop) */}
         <div className="hidden p-3 lg:block">
-          <aside className="relative flex h-full min-h-[580px] flex-col justify-between overflow-hidden rounded-xl bg-[linear-gradient(160deg,var(--gr-forest-900)_0%,var(--gr-navy-900)_58%,var(--gr-navy-950)_100%)] p-7 text-white">
+          <aside className="relative flex h-full min-h-[580px] flex-col justify-between overflow-hidden rounded-xl bg-[linear-gradient(160deg,var(--gr-navy-700)_0%,var(--gr-forest-800)_58%,var(--gr-forest-700)_100%)] p-7 text-white">
             {/* Subtle geospatial coordinate grid */}
             <div
               aria-hidden="true"

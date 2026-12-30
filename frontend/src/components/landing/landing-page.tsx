@@ -112,7 +112,7 @@ export function LandingPage() {
       </header>
 
       {/* Hero section */}
-      <section className="relative overflow-hidden border-b border-[var(--gr-navy-700)]/70 bg-[linear-gradient(145deg,var(--gr-navy-900)_0%,var(--gr-navy-900)_52%,var(--gr-forest-900)_100%)] text-white">
+      <section className="relative overflow-hidden border-b border-[var(--gr-emerald-500)]/25 bg-[linear-gradient(145deg,var(--gr-navy-700)_0%,var(--gr-forest-800)_55%,var(--gr-forest-700)_100%)] text-white">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-50"
@@ -397,7 +397,7 @@ export function LandingPage() {
       </section>
 
       {/* Final CTA */}
-      <section className="border-t border-[var(--gr-navy-700)]/70 bg-[linear-gradient(135deg,var(--gr-navy-900)_0%,var(--gr-forest-900)_100%)] py-16 text-white">
+      <section className="border-t border-[var(--gr-emerald-500)]/25 bg-[linear-gradient(135deg,var(--gr-navy-700)_0%,var(--gr-forest-800)_55%,var(--gr-forest-700)_100%)] py-16 text-white">
         <div className="mx-auto flex max-w-4xl flex-col items-center px-4 text-center sm:px-6">
           <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-4xl">
             Make Every Village More Reachable.

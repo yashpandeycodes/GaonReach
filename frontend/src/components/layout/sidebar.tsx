@@ -68,7 +68,7 @@ function SidebarContent({
   };
 
   return (
-    <div className="flex h-full flex-col bg-[linear-gradient(180deg,var(--gr-navy-900)_0%,var(--gr-navy-900)_68%,var(--gr-forest-950)_100%)] text-slate-200">
+    <div className="flex h-full flex-col bg-[linear-gradient(180deg,var(--gr-navy-700)_0%,var(--gr-forest-800)_60%,var(--gr-forest-700)_100%)] text-slate-100">
       {/* Brand header */}
       <div
         className={cn(

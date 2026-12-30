@@ -496,7 +496,7 @@ export function AnalyticsDashboard() {
       </section>
 
       {/* Dark analytical Village Comparison section */}
-      <section className="rounded-xl border border-[var(--gr-navy-700)]/70 bg-[linear-gradient(135deg,var(--gr-navy-900)_0%,var(--gr-navy-900)_55%,var(--gr-forest-900)_100%)] p-5 text-[var(--gr-text-inverse)] sm:p-6">
+      <section className="rounded-xl border border-[var(--gr-emerald-500)]/25 bg-[linear-gradient(135deg,var(--gr-navy-700)_0%,var(--gr-forest-800)_55%,var(--gr-forest-700)_100%)] p-5 text-[var(--gr-text-inverse)] sm:p-6">
         <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--gr-emerald-400)]">

@@ -385,9 +385,9 @@ export function VerificationWorkspace() {
             />
           ) : (
             <div className="overflow-hidden rounded-xl border border-[var(--gr-border)] bg-[var(--gr-surface)] shadow-[var(--gr-shadow-xs)]">
-              <div className="overflow-x-auto">
+              <div className="max-h-[420px] overflow-auto">
                 <table className="w-full min-w-[680px] text-left text-xs">
-                  <thead className="border-b border-[var(--gr-border)] bg-[var(--gr-bg)] text-[11px] font-semibold uppercase tracking-wider text-[var(--gr-text-muted)]">
+                  <thead className="sticky top-0 z-10 border-b border-[var(--gr-border)] bg-[var(--gr-bg)] text-[11px] font-semibold uppercase tracking-wider text-[var(--gr-text-muted)]">
                     <tr>
                       <th className="px-4 py-3">Report</th>
                       <th className="px-4 py-3">Decision</th>
@@ -528,7 +528,7 @@ export function VerificationWorkspace() {
 
           {/* Queue master-detail */}
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-            <div className="min-w-0 flex-1 space-y-2.5">
+            <div className="min-w-0 flex-1 space-y-2.5 lg:max-h-[620px] lg:overflow-y-auto lg:pr-1">
               {visibleQueue.length === 0 ? (
                 <EmptyState
                   title="No reports match filters"
@@ -730,7 +730,15 @@ export function VerificationWorkspace() {
                         <div className="space-y-3 rounded-lg border border-[var(--gr-border-strong)] bg-[var(--gr-bg)] p-3">
                           <p className="text-xs font-semibold text-[var(--gr-navy-900)]">
                             Confirm decision:{" "}
-                            <span className="text-[var(--gr-forest-800)]">
+                            <span
+                              className={
+                                pendingAction === "approved"
+                                  ? "text-[var(--gr-emerald-600)]"
+                                  : pendingAction === "rejected"
+                                    ? "text-[var(--gr-danger-fg)]"
+                                    : "text-amber-700"
+                              }
+                            >
                               {VERIFICATION_STATUS_META[pendingAction].label}
                             </span>
                           </p>
@@ -774,6 +782,11 @@ export function VerificationWorkspace() {
                                   : pendingAction === "rejected"
                                     ? "danger"
                                     : "default"
+                              }
+                              className={
+                                pendingAction === "needs_info"
+                                  ? "border-amber-600 bg-amber-600 text-white hover:bg-amber-700"
+                                  : undefined
                               }
                               onClick={confirmDecision}
                             >
