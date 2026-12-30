@@ -1,0 +1,145 @@
+"""Centralized typed application configuration using Pydantic Settings v2."""
+
+from __future__ import annotations
+
+import json
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Literal
+
+from pydantic import AnyHttpUrl, Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+DEFAULT_ENV_FILE = BACKEND_DIR / ".env"
+
+AppEnvironment = Literal["development", "staging", "test", "production"]
+LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+
+
+class Settings(BaseSettings):
+    """Typed GaonReach backend runtime settings.
+
+    Precedence (highest to lowest):
+        1. Explicit keyword arguments passed to Settings(...)
+        2. OS environment variables
+        3. backend/.env (when present)
+        4. Safe development defaults
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=DEFAULT_ENV_FILE,
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    app_name: str = Field(default="GaonReach", min_length=1, max_length=100)
+    app_version: str = Field(default="0.1.0", min_length=1, max_length=32)
+    app_env: AppEnvironment = Field(default="development")
+    debug: bool = Field(default=False)
+    api_v1_prefix: str = Field(default="/api/v1")
+
+    database_url: SecretStr | None = Field(default=None)
+    migration_database_url: SecretStr | None = Field(default=None)
+
+    supabase_url: AnyHttpUrl | None = Field(default=None)
+    supabase_publishable_key: SecretStr | None = Field(default=None)
+    supabase_secret_key: SecretStr | None = Field(default=None)
+    supabase_storage_bucket: str = Field(default="road-reports", min_length=1)
+
+    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
+    log_level: LogLevel = Field(default="INFO")
+
+    @field_validator(
+        "database_url",
+        "migration_database_url",
+        "supabase_url",
+        "supabase_publishable_key",
+        "supabase_secret_key",
+        mode="before",
+    )
+    @classmethod
+    def _empty_string_to_none(cls, value: Any) -> Any:
+        if isinstance(value, str) and value.strip() == "":
+            return None
+        return value
+
+    @field_validator("app_env", mode="before")
+    @classmethod
+    def _normalize_app_env(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return value.strip().lower()
+        return value
+
+    @field_validator("log_level", mode="before")
+    @classmethod
+    def _normalize_log_level(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return value.strip().upper()
+        return value
+
+    @field_validator("api_v1_prefix", mode="after")
+    @classmethod
+    def _validate_api_prefix(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned.startswith("/"):
+            raise ValueError("API_V1_PREFIX must start with '/'.")
+        if len(cleaned) > 1 and cleaned.endswith("/"):
+            cleaned = cleaned.rstrip("/")
+        return cleaned
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _parse_cors_origins(cls, value: Any) -> Any:
+        if value is None:
+            return ["http://localhost:3000"]
+        if isinstance(value, str):
+            stripped = value.strip()
+            if stripped == "":
+                return []
+            if stripped.startswith("["):
+                parsed = json.loads(stripped)
+                if not isinstance(parsed, list):
+                    raise ValueError("CORS_ORIGINS JSON value must be a list.")
+                return parsed
+            return [item.strip() for item in stripped.split(",") if item.strip()]
+        return value
+
+    @field_validator("cors_origins", mode="after")
+    @classmethod
+    def _validate_cors_origins(cls, origins: list[str]) -> list[str]:
+        validated: list[str] = []
+        for origin in origins:
+            item = origin.strip().rstrip("/")
+            if not item:
+                continue
+            if item == "*":
+                raise ValueError(
+                    "Wildcard '*' is not permitted in CORS_ORIGINS; specify explicit origins."
+                )
+            if not (item.startswith("http://") or item.startswith("https://")):
+                raise ValueError(
+                    f"Invalid CORS origin {origin!r}; must start with http:// or https://."
+                )
+            validated.append(item)
+        return validated
+
+    @model_validator(mode="after")
+    def _validate_environment_constraints(self) -> Settings:
+        if self.app_env == "production" and self.debug:
+            raise ValueError("DEBUG cannot be true when APP_ENV is 'production'.")
+        return self
+
+
+def load_settings(env_file: Path | str | None = DEFAULT_ENV_FILE) -> Settings:
+    """Load settings explicitly without relying on global cached state."""
+    if env_file is None:
+        return Settings(_env_file=None)
+    return Settings(_env_file=Path(env_file))
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Return cached runtime Settings instance."""
+    return load_settings()

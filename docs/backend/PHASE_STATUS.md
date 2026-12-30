@@ -83,15 +83,35 @@
 ---
 
 ## Phase 1 — FastAPI Application Foundation
-- **Status:** Pending
-- **Objective:** Pin core FastAPI dependencies, implement `backend/app/main.py`, settings (`core/config.py`), logging, CORS, error-handling middleware, and `/api/v1/health`.
-- **Deliverables:** `backend/app/main.py`, `backend/app/core/`, `backend/app/middleware/`, `/api/v1/health` endpoint, initial integration tests.
-- **Files created:** None yet.
-- **Files modified:** None yet.
-- **Validation performed:** None yet.
-- **Outstanding issues:** None yet.
-- **External dependencies:** Phase 0B contract alignment.
-- **Completion criteria:** FastAPI server boots cleanly and `/api/v1/health` passes Pytest integration tests.
+- **Status:** Completed
+- **Objective:** Pin core FastAPI runtime dependencies, implement `backend/app/main.py`, centralized Pydantic Settings v2 configuration, structured logging, Request-ID and CORS middleware, centralized contract-aligned error handling, `/api/v1/health`, automated integration tests, and verify local Uvicorn execution.
+- **Deliverables:**
+  - `backend/app/main.py` (`create_app()`, `app`, lifespan logging)
+  - `backend/app/core/{config,logging,exceptions,exception_handlers}.py`
+  - `backend/app/middleware/request_id.py`
+  - `backend/app/schemas/{common,errors,health}.py`
+  - `backend/app/api/v1/{router,endpoints/health}.py`
+  - `backend/tests/integration/{conftest,test_health,test_configuration,test_middleware,test_error_handling}.py`
+  - `docs/backend/{LOCAL_DEVELOPMENT,PHASE_1_REPORT}.md`
+- **Files created:**
+  - `backend/app/main.py`
+  - `backend/app/core/{config,logging,exceptions,exception_handlers}.py`
+  - `backend/app/middleware/request_id.py`
+  - `backend/app/schemas/{common,errors,health}.py`
+  - `backend/app/api/v1/{router,endpoints/health}.py`
+  - `backend/tests/integration/{conftest,test_health,test_configuration,test_middleware,test_error_handling}.py`
+  - `docs/backend/{LOCAL_DEVELOPMENT,PHASE_1_REPORT}.md`
+- **Files modified:**
+  - `backend/requirements.txt`, `backend/requirements-dev.txt`, `docs/backend/PHASE_STATUS.md`
+- **Validation performed:**
+  - `.\backend\.venv\Scripts\python.exe -m pip check` -> `No broken requirements found.`
+  - `.\backend\.venv\Scripts\python.exe contracts\scripts\validate_contracts.py` -> `Contract validation passed: OpenAPI 3.1.0 (23 paths, 24 operations), 20 JSON schemas, 26 examples.`
+  - `.\backend\.venv\Scripts\python.exe -m pytest backend\tests\integration -v` -> `33 passed` (15 Phase 0B contract tests + 18 Phase 1 tests)
+  - Live Uvicorn verification on `127.0.0.1:8000` (`GET /api/v1/health` -> `200`, `/docs` -> `200`, `/redoc` -> `200`, `/openapi.json` -> `200`, `/api/v1/nonexistent` -> `404`, `OPTIONS /api/v1/health` -> `200`)
+- **Outstanding issues:**
+  - `contracts/schemas/errors.schema.json` does not define `METHOD_NOT_ALLOWED`; HTTP `405` maps to `VALIDATION_ERROR` (preserving `Allow`) until a future contract update if desired.
+- **External dependencies:** Phase 2 requires PostgreSQL/PostGIS connection configuration.
+- **Completion criteria:** Met — all Phase 1 tests, contract checks, live local HTTP checks, and ownership checks pass.
 
 ---
 

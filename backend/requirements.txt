@@ -1,16 +1,26 @@
-# GaonReach Backend — Runtime Dependencies (Phase 0A Placeholder)
+# GaonReach Backend — Runtime Dependencies
 #
 # Owned exclusively by Member 2 (Backend, Database & Integration Lead).
 # Target Python runtime: Python 3.13.6 (backend/.venv).
+
+# Phase 1 — Core FastAPI, ASGI server, configuration & validation
+fastapi>=0.115.0,<1.0
+uvicorn[standard]>=0.32.0,<1.0
+pydantic>=2.9.0,<3.0
+pydantic-settings>=2.6.0,<3.0
+python-dotenv>=1.0.1,<2.0
+
+# Planned for Phase 2+ (do not uncomment until corresponding phase):
+# sqlalchemy>=2.0.36,<3.0
+# geoalchemy2>=0.15.2,<1.0
+# psycopg[binary]>=3.2.0,<4.0
+# alembic>=1.14.0,<2.0
+# httpx>=0.27.0,<1.0
+# supabase>=2.10.0,<3.0
 #
-# Phase 0A policy:
-# - Dependency installation is deferred until Phase 1 (FastAPI Application Foundation)
-#   and Phase 2 (Supabase, PostgreSQL & PostGIS).
-# - Approved stack to be pinned in Phase 1/2:
-#   - Core API & validation: fastapi, uvicorn[standard], pydantic, pydantic-settings
-#   - Database & geospatial ORM: sqlalchemy, geoalchemy2, psycopg[binary], alembic
-#   - HTTP & Supabase integration: httpx, supabase
-#   - Member 4 routing dependencies (from origin/feature/gis-routing:
-#     backend/app/routing/requirements-routing.txt):
-#     networkx>=3.3,<4.0, shapely>=2.0.6,<3.0, pyproj>=3.7.0,<4.0, pydantic>=2.9.0,<3.0
-#   - Member 3 AI/ML runtime dependencies: to be coordinated in Phase 0B/Phase 6.
+# Member 4 routing dependencies (coordinated in Phase 7):
+# networkx>=3.3,<4.0
+# shapely>=2.0.6,<3.0
+# pyproj>=3.7.0,<4.0
+#
+# Member 3 AI/ML runtime dependencies: to be coordinated in Phase 6.
