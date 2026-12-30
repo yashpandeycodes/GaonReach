@@ -66,7 +66,7 @@ export function ResidentialLayer({
       }
     }
 
-    if (!map.getLayer(LAYER_IDS.nodeLabels)) {
+    if (!map.getLayer(LAYER_IDS.nodeLabels) && map.getStyle()?.glyphs) {
       map.addLayer({
         id: LAYER_IDS.nodeLabels,
         type: "symbol",

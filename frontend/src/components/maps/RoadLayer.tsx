@@ -53,7 +53,7 @@ export function RoadLayer({
       }
     }
 
-    if (!map.getLayer(LAYER_IDS.roadLabels)) {
+    if (!map.getLayer(LAYER_IDS.roadLabels) && map.getStyle()?.glyphs) {
       map.addLayer({
         id: LAYER_IDS.roadLabels,
         type: "symbol",
@@ -111,6 +111,7 @@ export function RoadLayer({
     };
     setVis(LAYER_IDS.roadsCasing, visibility.roads);
     setVis(LAYER_IDS.roadsBase, visibility.roads);
+    setVis(LAYER_IDS.roadsAgricultural, visibility.roads);
     setVis(LAYER_IDS.roadsCondition, visibility.roads && visibility.conditions);
     setVis(LAYER_IDS.roadsWaterlogging, visibility.roads && visibility.waterloggingProne);
     setVis(LAYER_IDS.roadsCritical, visibility.roads && visibility.criticalInfrastructure);
@@ -118,7 +119,10 @@ export function RoadLayer({
     setVis(LAYER_IDS.roadLabels, visibility.roads && visibility.roadLabels);
 
     if (map.getLayer(LAYER_IDS.roadsBase)) {
-      const filters: unknown[] = ["all"];
+      const filters: unknown[] = [
+        "all",
+        ["!=", ["get", "road_type"], "agricultural_road"],
+      ];
       if (!visibility.mainRoads) {
         filters.push(["!", ["in", ["get", "road_type"], ["literal", ["main_road", "approach_road"]]]]);
       }
@@ -127,7 +131,21 @@ export function RoadLayer({
       }
       map.setFilter(
         LAYER_IDS.roadsBase,
-        filters.length > 1 ? (filters as maplibregl.FilterSpecification) : null,
+        filters as maplibregl.FilterSpecification,
+      );
+    }
+
+    if (map.getLayer(LAYER_IDS.roadsAgricultural)) {
+      const agFilters: unknown[] = [
+        "all",
+        ["==", ["get", "road_type"], "agricultural_road"],
+      ];
+      if (!visibility.narrowLanes) {
+        agFilters.push(["!=", ["get", "is_narrow"], true]);
+      }
+      map.setFilter(
+        LAYER_IDS.roadsAgricultural,
+        agFilters as maplibregl.FilterSpecification,
       );
     }
   }, [map, styleRevision, visibility]);
