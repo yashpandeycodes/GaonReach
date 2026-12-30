@@ -45,11 +45,9 @@ export const PRIMARY_NAVIGATION: NavigationItem[] = [
   {
     id: "emergency-routing",
     label: "Emergency Access",
-    href: "#emergency",
+    href: "/emergency",
     icon: "route",
     description: "Vehicle-aware route intelligence",
-    badge: "Next",
-    planned: true,
   },
   {
     id: "monsoon-sim",
