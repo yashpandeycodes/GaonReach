@@ -289,7 +289,7 @@ export function AnalyticsDashboard() {
               Road Conditions Across Villages
             </CardTitle>
             <CardDescription className="text-xs">
-              Direct comparison of mapped segment counts in Rampur vs Devpur demo clusters.
+              Direct comparison of mapped segment counts across Anandapur (V-001), Rampur, and Devpur demo clusters.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -503,7 +503,7 @@ export function AnalyticsDashboard() {
               Village Comparison
             </p>
             <h2 className="mt-0.5 font-display text-lg font-bold text-white">
-              Rampur vs Devpur Demo Clusters
+              Anandapur (V-001), Rampur &amp; Devpur Demo Clusters
             </h2>
           </div>
           <span className="text-xs text-slate-400">
