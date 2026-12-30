@@ -17,6 +17,7 @@ import {
   type RoadCondition,
   type RoadSegment,
 } from "@/lib/demo-roads";
+import type { RouteLocationOption, RouteOption } from "@/lib/demo-routing";
 import { cn } from "@/lib/utils";
 
 interface RoadIntelligenceMapProps {
@@ -24,6 +25,10 @@ interface RoadIntelligenceMapProps {
   selectedRoadId: string | null;
   onSelectRoad: (roadId: string) => void;
   conditionFilter: RoadCondition | "all";
+  routes?: RouteOption[];
+  selectedRouteId?: string | null;
+  originLocation?: RouteLocationOption | null;
+  destinationLocation?: RouteLocationOption | null;
   className?: string;
 }
 
@@ -136,11 +141,16 @@ export function RoadIntelligenceMap({
   selectedRoadId,
   onSelectRoad,
   conditionFilter,
+  routes = [],
+  selectedRouteId = null,
+  originLocation = null,
+  destinationLocation = null,
   className,
 }: RoadIntelligenceMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
+  const odMarkersRef = useRef<Marker[]>([]);
   const onSelectRoadRef = useRef(onSelectRoad);
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
@@ -313,6 +323,49 @@ export function RoadIntelligenceMap({
         },
       });
 
+      // Demo route overlay source & layers (alternative dashed + primary highlighted)
+      map.addSource("demo-routes", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      });
+      map.addLayer({
+        id: "demo-routes-alt",
+        type: "line",
+        source: "demo-routes",
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: {
+          "line-color": "#94a3b8",
+          "line-width": 4,
+          "line-dasharray": [2, 2],
+          "line-opacity": 0.78,
+        },
+        filter: ["==", ["get", "isSelected"], false],
+      });
+      map.addLayer({
+        id: "demo-routes-selected-casing",
+        type: "line",
+        source: "demo-routes",
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: {
+          "line-color": "#ffffff",
+          "line-width": 11,
+          "line-opacity": 0.9,
+        },
+        filter: ["==", ["get", "isSelected"], true],
+      });
+      map.addLayer({
+        id: "demo-routes-selected",
+        type: "line",
+        source: "demo-routes",
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: {
+          "line-color": "#10b981",
+          "line-width": 6,
+          "line-opacity": 0.98,
+        },
+        filter: ["==", ["get", "isSelected"], true],
+      });
+
       map.on("mouseenter", "roads-hit", () => {
         map.getCanvas().style.cursor = "pointer";
       });
@@ -349,6 +402,8 @@ export function RoadIntelligenceMap({
       resizeObserver?.disconnect();
       markersRef.current.forEach((marker) => marker.remove());
       markersRef.current = [];
+      odMarkersRef.current.forEach((marker) => marker.remove());
+      odMarkersRef.current = [];
       map.remove();
       mapRef.current = null;
       setMapReady(false);
@@ -426,6 +481,63 @@ export function RoadIntelligenceMap({
     if (!map || !mapReady || !map.getLayer("roads-selected-casing")) return;
     map.setFilter("roads-selected-casing", ["==", ["get", "id"], selectedRoadId ?? ""]);
   }, [selectedRoadId, mapReady]);
+
+  // Sync demo route overlays and origin/destination pins
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+
+    const activeId = selectedRouteId ?? routes[0]?.id ?? "";
+    const routeSource = map.getSource("demo-routes") as GeoJSONSource | undefined;
+    routeSource?.setData({
+      type: "FeatureCollection",
+      features: routes.map((route) => ({
+        type: "Feature",
+        properties: {
+          id: route.id,
+          isSelected: route.id === activeId,
+        },
+        geometry: {
+          type: "LineString",
+          coordinates: route.coordinates,
+        },
+      })),
+    });
+
+    odMarkersRef.current.forEach((m) => m.remove());
+    odMarkersRef.current = [];
+
+    const createPin = (coords: [number, number], glyph: string, bg: string, title: string) => {
+      const el = document.createElement("div");
+      el.title = title;
+      el.style.width = "24px";
+      el.style.height = "24px";
+      el.style.borderRadius = "9999px";
+      el.style.backgroundColor = bg;
+      el.style.color = "#ffffff";
+      el.style.fontFamily = "var(--gr-font-display)";
+      el.style.fontSize = "11px";
+      el.style.fontWeight = "800";
+      el.style.display = "flex";
+      el.style.alignItems = "center";
+      el.style.justifyContent = "center";
+      el.style.border = "2px solid #ffffff";
+      el.style.boxShadow = "0 2px 8px rgba(0,0,0,0.45)";
+      el.textContent = glyph;
+      return new Marker({ element: el }).setLngLat(coords).addTo(map);
+    };
+
+    if (originLocation && routes.length > 0) {
+      odMarkersRef.current.push(
+        createPin(originLocation.coordinates, "O", "#0f3d32", `Origin: ${originLocation.label}`),
+      );
+    }
+    if (destinationLocation && routes.length > 0) {
+      odMarkersRef.current.push(
+        createPin(destinationLocation.coordinates, "D", "#ef4444", `Destination: ${destinationLocation.label}`),
+      );
+    }
+  }, [mapReady, routes, selectedRouteId, originLocation, destinationLocation]);
 
   return (
     <div

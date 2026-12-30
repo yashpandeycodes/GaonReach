@@ -1,4 +1,2 @@
-/**
- * Citizen reporting UI components (Village Mapper) will be added in subsequent phases.
- */
-export {};
+export { SubmitReportForm } from "@/components/citizen/submit-report-form";
+export { CitizenReportsWorkspace } from "@/components/citizen/citizen-reports-workspace";

@@ -1,4 +1,6 @@
-/**
- * Shared road-condition report components will be added in subsequent phases.
- */
-export {};
+export {
+  ReportCategoryTag,
+  ReportSeverityBadge,
+  ReportStatusBadge,
+} from "@/components/reports/report-badges";
+export { ReportDetailPanel } from "@/components/reports/report-detail-panel";

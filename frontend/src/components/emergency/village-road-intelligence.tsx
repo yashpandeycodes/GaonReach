@@ -8,6 +8,12 @@ import {
   summarizeRoads,
   type RoadCondition,
 } from "@/lib/demo-roads";
+import {
+  calculateDemoRoutes,
+  getRouteLocations,
+  type DemoRouteResult,
+  type VehicleKey,
+} from "@/lib/demo-routing";
 import { useAppStore } from "@/store/app-store";
 import { useNotifications } from "@/hooks/use-notifications";
 import { PageHeader } from "@/components/layout/page-header";
@@ -15,6 +21,10 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { RoadIntelligenceMap } from "@/components/emergency/road-intelligence-map";
 import { RoadDetailPanel } from "@/components/emergency/road-detail-panel";
+import {
+  RoutePlannerPanel,
+  type RoutePlannerPhase,
+} from "@/components/emergency/route-planner-panel";
 import { cn } from "@/lib/utils";
 
 type FilterOption = RoadCondition | "all";
@@ -33,6 +43,25 @@ export function VillageRoadIntelligence() {
     () => DEMO_VILLAGES.find((v) => v.id === villageId) ?? DEMO_VILLAGES[0],
     [villageId],
   );
+
+  const routeLocations = useMemo(
+    () => getRouteLocations(activeVillage),
+    [activeVillage],
+  );
+
+  // Route planning state
+  const [vehicle, setVehicle] = useState<VehicleKey>("ambulance");
+  const [originId, setOriginId] = useState<string>(
+    () => getRouteLocations(DEMO_VILLAGES[0])[0]?.id ?? "",
+  );
+  const [destinationId, setDestinationId] = useState<string>(
+    () => getRouteLocations(DEMO_VILLAGES[0])[1]?.id ?? "",
+  );
+  const [avoidRestricted, setAvoidRestricted] = useState<boolean>(false);
+  const [routePhase, setRoutePhase] = useState<RoutePlannerPhase>("idle");
+  const [routeResult, setRouteResult] = useState<DemoRouteResult | null>(null);
+  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
+  const [routeError, setRouteError] = useState<string | null>(null);
 
   const summary = useMemo(() => summarizeRoads(activeVillage.roads), [activeVillage.roads]);
 
@@ -60,9 +89,16 @@ export function VillageRoadIntelligence() {
   const handleVillageChange = (nextId: string) => {
     const next = DEMO_VILLAGES.find((v) => v.id === nextId);
     if (!next) return;
+    const nextLocs = getRouteLocations(next);
     setVillageId(next.id);
     setConditionFilter("all");
     setSelectedRoadId(next.roads[0]?.id ?? null);
+    setOriginId(nextLocs[0]?.id ?? "");
+    setDestinationId(nextLocs[1]?.id ?? nextLocs[0]?.id ?? "");
+    setRouteResult(null);
+    setSelectedRouteId(null);
+    setRoutePhase("idle");
+    setRouteError(null);
     setActiveVillageName(next.name);
     notify({
       title: `Loaded ${next.name} (Demo)`,
@@ -70,6 +106,73 @@ export function VillageRoadIntelligence() {
       variant: "info",
     });
   };
+
+  const handleCalculateRoutes = (overrideAvoid?: boolean) => {
+    const avoid = overrideAvoid ?? avoidRestricted;
+    setRoutePhase("calculating");
+    setRouteError(null);
+
+    try {
+      const nextResult = calculateDemoRoutes({
+        village: activeVillage,
+        originId,
+        destinationId,
+        vehicle,
+        avoidRestricted: avoid,
+      });
+      setRouteResult(nextResult);
+
+      if (nextResult.status === "ok") {
+        setSelectedRouteId(nextResult.routes[0]?.id ?? null);
+        setRoutePhase("success");
+        notify({
+          title: `Found ${nextResult.routes.length} demo route${nextResult.routes.length === 1 ? "" : "s"}`,
+          message: `From ${nextResult.origin.label} to ${nextResult.destination.label} (${vehicle.replace("-", " ")}).`,
+          variant: "success",
+        });
+      } else if (nextResult.status === "invalid") {
+        setSelectedRouteId(null);
+        setRoutePhase("invalid");
+      } else {
+        setSelectedRouteId(null);
+        setRoutePhase("unreachable");
+      }
+    } catch (err) {
+      setSelectedRouteId(null);
+      setRouteError(err instanceof Error ? err.message : "Failed to compute demo route.");
+      setRoutePhase("error");
+    }
+  };
+
+  const handleSwapLocations = () => {
+    const prevOrigin = originId;
+    setOriginId(destinationId);
+    setDestinationId(prevOrigin);
+    setRouteResult(null);
+    setSelectedRouteId(null);
+    setRoutePhase("idle");
+  };
+
+  const handleResetRoutes = () => {
+    setOriginId(routeLocations[0]?.id ?? "");
+    setDestinationId(routeLocations[1]?.id ?? routeLocations[0]?.id ?? "");
+    setAvoidRestricted(false);
+    setRouteResult(null);
+    setSelectedRouteId(null);
+    setRoutePhase("idle");
+    setRouteError(null);
+  };
+
+  const handleAvoidRestrictedChange = (avoid: boolean) => {
+    setAvoidRestricted(avoid);
+    if (routePhase === "success" || routePhase === "unreachable") {
+      handleCalculateRoutes(avoid);
+    }
+  };
+
+  const activeRoutes = routeResult?.status === "ok" ? routeResult.routes : [];
+  const originLocation = routeResult?.status === "ok" ? routeResult.origin : null;
+  const destinationLocation = routeResult?.status === "ok" ? routeResult.destination : null;
 
   return (
     <div className="space-y-4">
@@ -107,6 +210,38 @@ export function VillageRoadIntelligence() {
             </label>
           </div>
         }
+      />
+
+      {/* Emergency route-planning interface */}
+      <RoutePlannerPanel
+        locations={routeLocations}
+        originId={originId}
+        destinationId={destinationId}
+        vehicle={vehicle}
+        avoidRestricted={avoidRestricted}
+        phase={routePhase}
+        result={routeResult}
+        selectedRouteId={selectedRouteId}
+        errorMessage={routeError}
+        onOriginChange={(id) => {
+          setOriginId(id);
+          if (routePhase !== "idle") setRoutePhase("idle");
+        }}
+        onDestinationChange={(id) => {
+          setDestinationId(id);
+          if (routePhase !== "idle") setRoutePhase("idle");
+        }}
+        onSwap={handleSwapLocations}
+        onVehicleChange={(nextVehicle) => {
+          setVehicle(nextVehicle);
+          setRouteResult(null);
+          setSelectedRouteId(null);
+          setRoutePhase("idle");
+        }}
+        onAvoidRestrictedChange={handleAvoidRestrictedChange}
+        onCalculate={() => handleCalculateRoutes()}
+        onReset={handleResetRoutes}
+        onSelectRoute={setSelectedRouteId}
       />
 
       {/* Restrained summary metrics & condition filter strip */}
@@ -203,6 +338,10 @@ export function VillageRoadIntelligence() {
             selectedRoadId={selectedRoadId}
             onSelectRoad={setSelectedRoadId}
             conditionFilter={conditionFilter}
+            routes={activeRoutes}
+            selectedRouteId={selectedRouteId}
+            originLocation={originLocation}
+            destinationLocation={destinationLocation}
           />
         </div>
         <div className="w-full shrink-0 lg:w-[340px] xl:w-[360px]">

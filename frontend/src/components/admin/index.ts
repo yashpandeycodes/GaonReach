@@ -1,4 +1,1 @@
-/**
- * Panchayat administrator UI components (verification queue, bottleneck summaries) will be added in subsequent phases.
- */
-export {};
+export { VerificationWorkspace } from "@/components/admin/verification-workspace";

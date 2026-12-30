@@ -1,4 +1,1 @@
-/**
- * Accessibility analytics and bottleneck visualization components will be added in subsequent phases.
- */
-export {};
+export { AnalyticsDashboard } from "@/components/analytics/analytics-dashboard";

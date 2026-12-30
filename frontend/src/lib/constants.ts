@@ -36,11 +36,9 @@ export const PRIMARY_NAVIGATION: NavigationItem[] = [
   {
     id: "citizen-reports",
     label: "Citizen Reports",
-    href: "#citizen",
+    href: "/reports",
     icon: "file-warning",
     description: "Village Mapper submissions",
-    badge: "Next",
-    planned: true,
   },
   {
     id: "emergency-routing",
@@ -52,29 +50,23 @@ export const PRIMARY_NAVIGATION: NavigationItem[] = [
   {
     id: "monsoon-sim",
     label: "Monsoon Simulator",
-    href: "#monsoon",
+    href: "/monsoon",
     icon: "cloud-rain",
     description: "Heavy-rainfall reachability scenarios",
-    badge: "Phase 6",
-    planned: true,
   },
   {
     id: "admin-verify",
     label: "Verification",
-    href: "#admin",
+    href: "/verification",
     icon: "shield-check",
     description: "Panchayat review queue",
-    badge: "Next",
-    planned: true,
   },
   {
     id: "analytics",
     label: "Analytics",
-    href: "#analytics",
+    href: "/analytics",
     icon: "bar-chart",
     description: "Bottlenecks & coverage metrics",
-    badge: "Next",
-    planned: true,
   },
 ];
 
