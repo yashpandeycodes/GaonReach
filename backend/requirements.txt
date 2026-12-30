@@ -18,15 +18,18 @@ geoalchemy2>=0.15.2,<1.0
 # Phase 2D — Database migrations
 alembic>=1.14.0,<2.0
 
-# Phase 3 — Supabase Auth async HTTP verification client
+# Phase 3 & 5 — Supabase Auth/Storage async HTTP client & multipart uploads
 httpx>=0.27.0,<1.0
+python-multipart>=0.0.12,<1.0
 
-# Planned for later phases (do not uncomment until corresponding phase):
+# Phase 6 — Member 3 AI/ML intelligence integration
+# Member 3 (`backend/app/intelligence/`) uses Python stdlib urllib.request + Pydantic v2;
+# no extra third-party AI SDK package is required at this stage.
+
+# Phase 7 — Member 4 GIS routing & simulation integration dependencies
+networkx>=3.3,<4.0
+shapely>=2.0.6,<3.0
+pyproj>=3.7.0,<4.0
+
+# Optional future Supabase Python SDK (if ever adopted):
 # supabase>=2.10.0,<3.0
-#
-# Member 4 routing dependencies (coordinated in Phase 7):
-# networkx>=3.3,<4.0
-# shapely>=2.0.6,<3.0
-# pyproj>=3.7.0,<4.0
-#
-# Member 3 AI/ML runtime dependencies: to be coordinated in Phase 6.

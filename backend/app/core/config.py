@@ -11,6 +11,7 @@ from pydantic import AnyHttpUrl, Field, SecretStr, field_validator, model_valida
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
+REPO_ROOT = BACKEND_DIR.parent
 DEFAULT_ENV_FILE = BACKEND_DIR / ".env"
 
 AppEnvironment = Literal["development", "staging", "test", "production"]
@@ -63,6 +64,17 @@ class Settings(BaseSettings):
     media_upload_ttl_seconds: int = Field(default=3600, ge=60, le=86400)
     media_signed_url_ttl_seconds: int = Field(default=900, ge=60, le=3600)
 
+    # Phase 6 AI provider configuration (Member 3 env var names)
+    gemini_api_key: SecretStr | None = Field(default=None)
+    gaonreach_vision_model: str = Field(default="gemini-2.5-flash", min_length=1, max_length=100)
+    gaonreach_vision_timeout_seconds: float = Field(default=30.0, ge=1.0, le=120.0)
+    gaonreach_speech_model: str = Field(default="gemini-2.5-flash", min_length=1, max_length=100)
+    gaonreach_speech_timeout_seconds: float = Field(default=45.0, ge=1.0, le=180.0)
+    fire_truck_allow_provisional_profile: bool = Field(default=False)
+
+    # Phase 7 GIS scenarios & routing dataset path override
+    gis_scenarios_dir: str | None = Field(default=None)
+
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
     log_level: LogLevel = Field(default="INFO")
 
@@ -72,6 +84,8 @@ class Settings(BaseSettings):
         "supabase_url",
         "supabase_publishable_key",
         "supabase_secret_key",
+        "gemini_api_key",
+        "gis_scenarios_dir",
         mode="before",
     )
     @classmethod
@@ -199,6 +213,13 @@ class Settings(BaseSettings):
             and self.supabase_secret_key is not None
             and bool(self.supabase_storage_bucket.strip())
         )
+
+    @property
+    def resolved_gis_scenarios_dir(self) -> Path:
+        """Return configured runtime scenarios directory or canonical repository path."""
+        if self.gis_scenarios_dir is not None and self.gis_scenarios_dir.strip():
+            return Path(self.gis_scenarios_dir.strip())
+        return REPO_ROOT / "datasets" / "gis" / "scenarios"
 
     @model_validator(mode="after")
     def _validate_environment_constraints(self) -> Settings:

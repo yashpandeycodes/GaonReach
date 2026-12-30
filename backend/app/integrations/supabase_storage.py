@@ -217,3 +217,72 @@ class SupabaseStorageClient:
             full_url = f"{self._storage_base}/{cleaned_url}"
 
         return full_url, utc_now() + timedelta(seconds=int(expires_in_seconds))
+
+    async def download_object(
+        self,
+        *,
+        object_path: str,
+        max_bytes: int,
+    ) -> bytes:
+        """Download raw private media bytes with strict size enforcement."""
+        client = self._require_ready()
+        encoded_path = _sanitize_object_path(object_path)
+        encoded_bucket = quote(self._bucket, safe="-_.~")
+        url = f"{self._storage_base}/object/{encoded_bucket}/{encoded_path}"
+
+        headers = self._service_headers()
+        chunks: list[bytes] = []
+        total = 0
+        try:
+            async with client.stream("GET", url, headers=headers) as resp:
+                if resp.status_code == 404:
+                    raise ServiceUnavailableError(
+                        "Stored media object could not be retrieved from private storage.",
+                        code=ErrorCode.DATABASE_UNAVAILABLE,
+                    )
+                if resp.status_code != 200:
+                    logger.warning(
+                        "Supabase Storage rejected private download",
+                        extra={"event": "supabase_storage_download_error", "status_code": resp.status_code},
+                    )
+                    raise ServiceUnavailableError(
+                        "Media storage service failed to retrieve the file.",
+                        code=ErrorCode.DATABASE_UNAVAILABLE,
+                    )
+                async for chunk in resp.aiter_bytes(chunk_size=65_536):
+                    if not chunk:
+                        continue
+                    total += len(chunk)
+                    if total > max_bytes:
+                        raise ServiceUnavailableError(
+                            "Stored media file exceeds maximum supported size.",
+                            code=ErrorCode.FILE_TOO_LARGE,
+                        )
+                    chunks.append(chunk)
+        except ServiceUnavailableError:
+            raise
+        except httpx.TimeoutException:
+            logger.warning(
+                "Supabase Storage download timed out",
+                extra={"event": "supabase_storage_download_timeout"},
+            )
+            raise ServiceUnavailableError(
+                "Media storage retrieval timed out.",
+                code=ErrorCode.DATABASE_UNAVAILABLE,
+            ) from None
+        except httpx.RequestError as exc:
+            logger.warning(
+                "Supabase Storage download network failure",
+                extra={"event": "supabase_storage_download_unavailable", "error_type": type(exc).__name__},
+            )
+            raise ServiceUnavailableError(
+                "Media storage service is temporarily unavailable.",
+                code=ErrorCode.DATABASE_UNAVAILABLE,
+            ) from None
+
+        if total == 0:
+            raise ServiceUnavailableError(
+                "Retrieved media object was empty.",
+                code=ErrorCode.DATABASE_UNAVAILABLE,
+            )
+        return b"".join(chunks)

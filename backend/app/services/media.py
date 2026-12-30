@@ -181,21 +181,27 @@ class MediaService:
                     media_metadata={"sha256": sha256_hex, "ownership_scope": "uploader_only"},
                 )
         except Exception:
-            # Reconcile if commit outcome was ambiguous before compensating deletion
-            persisted = False
+            # Reconcile if commit outcome was ambiguous before compensating deletion;
+            # never delete the storage object unless the DB record is confirmed absent.
+            persisted: bool | None = None
             try:
                 async with session_scope(session_factory) as check_session:
                     persisted = await self._repo.media_record_exists(check_session, media_id)
             except Exception:
-                persisted = False
+                persisted = None
 
-            if not persisted:
+            if persisted is False:
                 deleted = await self._storage.delete_object(object_path=object_path)
                 if not deleted:
                     logger.warning(
                         "Failed compensating storage cleanup after DB persistence error",
                         extra={"event": "media_orphan_cleanup_needed"},
                     )
+            elif persisted is None:
+                logger.warning(
+                    "Skipped storage cleanup because DB commit reconciliation was ambiguous",
+                    extra={"event": "media_orphan_reconciliation_ambiguous"},
+                )
             raise
 
         signed = await self._storage.create_signed_url(

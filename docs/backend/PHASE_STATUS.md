@@ -315,29 +315,39 @@
 
 ---
 
-## Phase 6 — AI Module Integration
-- **Status:** Pending
-- **Objective:** Wire Member 3's `backend/app/intelligence/` vision, voice, and vehicle passability modules into FastAPI services and endpoints (`/api/v1/ai/*`).
-- **Deliverables:** AI integration services, schemas, endpoints, provenance/confidence persistence (`ai_inferred`), integration tests.
-- **Files created:** None yet.
-- **Files modified:** None yet.
-- **Validation performed:** None yet.
-- **Outstanding issues:** None yet.
-- **External dependencies:** Member 3 `app.intelligence` implementation and dependency coordination.
-- **Completion criteria:** AI endpoints invoke Member 3 interfaces in-process and preserve `ai_inferred` vs `verified` boundaries.
+## Phase 6 — AI Module Integration *(Implemented Offline — Awaiting Runtime Merge & Deferred Testing)*
+- **Status:** Adapters & Endpoints Implemented Offline (Awaiting `app.intelligence` Branch Merge & Deferred Test Execution)
+- **Objective:** Wire Member 3's `backend/app/intelligence/` vision, voice, and vehicle passability modules into FastAPI services and endpoints (`/api/v1/ai/*`) without holding DB locks open during external AI calls.
+- **Deliverables:**
+  - `backend/app/schemas/ai.py`, `backend/app/integrations/intelligence_adapter.py` (`load_intelligence_bundle`, bounded AnyIO offloading, `0o700` temp-file media staging, suitability/condition normalization, conservative `fire_truck` profile guard)
+  - `backend/app/repositories/ai.py` (`AIRepository`: report/media ownership checks, `FOR UPDATE` concurrency guard, aggregate `ai_analysis_status` reconciliation preventing stuck `pending`)
+  - `backend/app/services/ai.py` (`AIService`), `backend/app/api/v1/endpoints/ai.py` (`analyzeRoadImage`, `analyzeVoiceReport`, `estimateVehiclePassability`)
+  - `backend/app/integrations/supabase_storage.py` (`download_object` bounded reader) + `backend/app/core/config.py` / `backend/.env.example` AI config keys
+  - Prerequisite Phase 4–5 fixes: `python-multipart` declared in `backend/requirements.txt`; `media_record_exists` (`bool | None`) prevents compensating storage deletion on ambiguous DB reconciliation failures
+- **Files created:** `backend/app/schemas/ai.py`, `backend/app/integrations/intelligence_adapter.py`, `backend/app/repositories/ai.py`, `backend/app/services/ai.py`, `backend/app/api/v1/endpoints/ai.py`, `backend/tests/integration/test_ai_and_routing_api.py`, `docs/backend/AI_ROUTING_INTEGRATION.md`.
+- **Files modified:** `backend/requirements.txt`, `backend/.env.example`, `backend/app/core/config.py`, `backend/app/integrations/supabase_storage.py`, `backend/app/repositories/report.py`, `backend/app/services/media.py`, `backend/app/api/v1/router.py`, `backend/tests/integration/test_health.py`, `docs/backend/{LOCAL_DEVELOPMENT,TEAM_HANDOVER,PHASE_STATUS}.md`.
+- **Validation performed:** Deferred at developer request (`pytest`, live AI provider calls, and live DB writes not executed). Lightweight repository hygiene checks executed.
+- **Outstanding issues:** `backend/app/intelligence/` (`origin/yash` / `origin/main`) is not yet merged into `feature/backend`; runtime calls return truthful `503 AI_SERVICE_UNAVAILABLE` until merged. Dedicated calibrated `fire_truck` profile pending Member 3 confirmation.
+- **External dependencies:** Branch merge/integration of `backend/app/intelligence/`, `GEMINI_API_KEY` in live `.env`, and deferred test execution.
+- **Completion criteria:** All 3 AI endpoints, adapters, privacy guards, and `ai_analyses` lifecycle state persistence implemented; pending runtime merge and test execution.
 
 ---
 
-## Phase 7 — Routing and Simulation Integration
-- **Status:** Pending
-- **Objective:** Wire Member 4's `backend/app/routing/` engine into FastAPI services and endpoints (with runtime adapters: canonical `suitability -> passability`, outcome mapping `no_supported_route -> no_feasible_route`/`insufficient_evidence`, `same_location` handling, and simulation scenario normalization).
-- **Deliverables:** Routing/simulation services, exception-to-HTTP mapping, endpoints, simulation-isolation tests.
-- **Files created:** None yet.
-- **Files modified:** None yet.
-- **Validation performed:** None yet.
-- **Outstanding issues:** None yet.
-- **External dependencies:** Member 4 `RoutingEngineProtocol` implementation and Member 3 suitability records.
-- **Completion criteria:** Routing/simulation endpoints return valid GeoJSON, handle `no_supported_route` cleanly, and never mutate live road state during simulation.
+## Phase 7 — Routing and Simulation Integration *(Implemented Offline — Awaiting Runtime Merge & Deferred Testing)*
+- **Status:** Adapters & Endpoints Implemented Offline (Awaiting `app.routing` + `datasets/gis/scenarios/` Merge & Deferred Test Execution)
+- **Objective:** Wire Member 4's `backend/app/routing/` engine and Monsoon Simulator into FastAPI services and endpoints (`POST /api/v1/routes/calculate`, `POST /api/v1/routes/handover`, `GET /api/v1/simulations/scenarios`, `POST /api/v1/simulations/monsoon`) with DB-assembled fresh graphs, residential privacy guards, and isolated simulations.
+- **Deliverables:**
+  - `backend/app/schemas/routing.py`, `backend/app/schemas/simulations.py`, `SCENARIO_ID_PATTERN` in `backend/app/schemas/villages.py`
+  - `backend/app/integrations/routing_adapter.py` (`load_routing_bundle`, `build_member4_suitability_dicts`, `load_authoritative_scenarios` with strict 5-file allowlist, `build_member4_network_payload`, `normalize_route_outcome`, `normalize_handover_output`, `normalize_simulation_output`)
+  - `backend/app/repositories/routing.py` (`RoutingRepository`: set-based DB network assembly + `RouteHistory` & `SimulationHistory` persistence), `backend/app/services/routing.py` (`RoutingService`: conditional residential access auth + redaction + thread offloading)
+  - `backend/app/api/v1/endpoints/routing.py` (`calculateRoute`, `calculateHandoverPoint`), `backend/app/api/v1/endpoints/simulations.py` (`listSimulationScenarios`, `runMonsoonSimulation`)
+  - Updated `backend/requirements.txt` (`networkx>=3.3,<4.0`, `shapely>=2.0.6,<3.0`, `pyproj>=3.7.0,<4.0`) and `docs/backend/AI_ROUTING_INTEGRATION.md`
+- **Files created:** `backend/app/schemas/routing.py`, `backend/app/schemas/simulations.py`, `backend/app/integrations/routing_adapter.py`, `backend/app/repositories/routing.py`, `backend/app/services/routing.py`, `backend/app/api/v1/endpoints/routing.py`, `backend/app/api/v1/endpoints/simulations.py` (alongside Phase 6 tests & docs above).
+- **Files modified:** `backend/app/schemas/villages.py`, `backend/requirements.txt`, `backend/.env.example`, `backend/app/core/config.py`, `backend/app/api/v1/router.py`, `backend/tests/integration/test_health.py`, `docs/backend/{LOCAL_DEVELOPMENT,TEAM_HANDOVER,PHASE_STATUS}.md`.
+- **Validation performed:** Deferred at developer request (`pytest` and live routing/simulation execution skipped). Lightweight repository hygiene checks executed.
+- **Outstanding issues:** `backend/app/routing/` and `datasets/gis/scenarios/` (`origin/feature/gis-routing` / `origin/main`) are not yet merged into `feature/backend`; runtime engine/scenario calls return truthful `503 ROUTING_SERVICE_UNAVAILABLE` until merged and `networkx`/`shapely`/`pyproj` installed. `same_location` routing outcome remains rejected with `400` pending contract ratification.
+- **External dependencies:** Merge of `app.routing` + `datasets/gis/scenarios/`, installation of `backend/requirements.txt`, and deferred test execution.
+- **Completion criteria:** All 4 routing/simulation endpoints, suitability adapters, scenario allowlist, and non-destructive history persistence implemented; pending runtime merge and test execution.
 
 ---
 

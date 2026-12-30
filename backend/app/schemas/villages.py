@@ -27,6 +27,7 @@ FACILITY_ID_PATTERN = r"^F-[0-9A-Za-z_-]+$"
 LANDMARK_ID_PATTERN = r"^L-[0-9A-Za-z_-]+$"
 RESIDENTIAL_ID_PATTERN = r"^H-[0-9A-Za-z_-]+$"
 OBSERVATION_ID_PATTERN = r"^OBS-[0-9A-Za-z_-]+$"
+SCENARIO_ID_PATTERN = r"^SC-[0-9A-Za-z_-]+$"
 UTC_TS_PATTERN = r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$"
 
 

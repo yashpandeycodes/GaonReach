@@ -151,15 +151,19 @@ class ReportRepository:
         self,
         session: AsyncSession,
         media_id: uuid.UUID,
-    ) -> bool:
-        """Reconcile whether a media row actually committed after an ambiguous DB error."""
+    ) -> bool | None:
+        """Reconcile whether a media row actually committed after an ambiguous DB error.
+
+        Returns True if persisted, False if definitively absent, or None if the
+        reconciliation lookup itself failed (ambiguous outcome).
+        """
         try:
             found = (
                 await session.execute(select(ReportMedia.id).where(ReportMedia.id == media_id))
             ).scalar_one_or_none()
             return found is not None
         except SQLAlchemyError:
-            return False
+            return None
 
     async def resolve_same_village_references(
         self,

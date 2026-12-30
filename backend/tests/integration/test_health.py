@@ -122,6 +122,13 @@ def test_docs_redoc_and_runtime_openapi_expose_only_implemented_routes(
             "/api/v1/reports/media",
             "/api/v1/reports",
             "/api/v1/reports/{id}",
+            "/api/v1/ai/vision",
+            "/api/v1/ai/voice",
+            "/api/v1/ai/passability",
+            "/api/v1/routes/calculate",
+            "/api/v1/routes/handover",
+            "/api/v1/simulations/scenarios",
+            "/api/v1/simulations/monsoon",
         ]
     )
     assert sorted(spec["paths"].keys()) == expected_paths
@@ -129,7 +136,7 @@ def test_docs_redoc_and_runtime_openapi_expose_only_implemented_routes(
         len([m for m in methods if m in {"get", "post", "put", "patch", "delete"}])
         for methods in spec["paths"].values()
     )
-    assert operation_count == 14
+    assert operation_count == 21
     assert spec["paths"]["/api/v1/health"]["get"]["operationId"] == "getHealth"
     assert "security" not in spec["paths"]["/api/v1/health"]["get"]
     me_get = spec["paths"]["/api/v1/users/me"]["get"]
@@ -142,5 +149,9 @@ def test_docs_redoc_and_runtime_openapi_expose_only_implemented_routes(
     assert spec["paths"]["/api/v1/reports"]["post"]["security"] == [{"BearerAuth": []}]
     assert spec["paths"]["/api/v1/reports"]["get"]["security"] == [{"BearerAuth": []}]
     assert spec["paths"]["/api/v1/reports/{id}"]["get"]["security"] == [{"BearerAuth": []}]
+    assert spec["paths"]["/api/v1/ai/vision"]["post"]["security"] == [{"BearerAuth": []}]
+    assert spec["paths"]["/api/v1/ai/voice"]["post"]["security"] == [{"BearerAuth": []}]
+    assert spec["paths"]["/api/v1/ai/passability"]["post"]["security"] == [{"BearerAuth": []}]
     assert spec["components"]["securitySchemes"]["BearerAuth"]["scheme"] == "bearer"
     assert "SUPABASE_SECRET_KEY" not in openapi_resp.text
+    assert "GEMINI_API_KEY" not in openapi_resp.text
