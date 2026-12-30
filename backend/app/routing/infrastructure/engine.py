@@ -580,7 +580,7 @@ class InfrastructureEngine:
                     end_node_id=end,
                     geometry={
                         "type": "LineString",
-                        "coordinates": copy.deepcopy(segment.get("coordinates", [])),
+                        "coordinates": copy.deepcopy(segment["geometry_coords"]),
                     },
                     is_physical_bridge=bool(segment.get("is_bridge")),
                     component_count_before=components_before,
@@ -1604,7 +1604,7 @@ class InfrastructureEngine:
                     "type": "Feature",
                     "geometry": {
                         "type": "LineString",
-                        "coordinates": copy.deepcopy(segment.get("coordinates", [])),
+                        "coordinates": copy.deepcopy(segment["geometry_coords"]),
                     },
                     "properties": props,
                 }
@@ -1655,7 +1655,7 @@ class InfrastructureEngine:
                 "geometry": {
                     "type": "LineString",
                     "coordinates": copy.deepcopy(
-                        self._segments[item.segment_id].get("coordinates", [])
+                        self._segments[item.segment_id]["geometry_coords"]
                     ),
                 },
                 "properties": item.model_dump(mode="json"),

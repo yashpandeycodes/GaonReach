@@ -5,7 +5,20 @@
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
+        "coordinates": [
+          [
+            85.8185,
+            20.2922
+          ],
+          [
+            85.8194,
+            20.2923
+          ],
+          [
+            85.8204,
+            20.2926
+          ]
+        ]
       },
       "properties": {
         "segment_id": "R-001",
@@ -14,7 +27,20 @@
         "end_node_id": "N-002",
         "geometry": {
           "type": "LineString",
-          "coordinates": []
+          "coordinates": [
+            [
+              85.8185,
+              20.2922
+            ],
+            [
+              85.8194,
+              20.2923
+            ],
+            [
+              85.8204,
+              20.2926
+            ]
+          ]
         },
         "is_physical_bridge": false,
         "is_graph_bridge": true,
@@ -67,7 +93,16 @@
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
+        "coordinates": [
+          [
+            85.8295,
+            20.2931
+          ],
+          [
+            85.8308,
+            20.2932
+          ]
+        ]
       },
       "properties": {
         "segment_id": "R-007",
@@ -76,7 +111,16 @@
         "end_node_id": "N-008",
         "geometry": {
           "type": "LineString",
-          "coordinates": []
+          "coordinates": [
+            [
+              85.8295,
+              20.2931
+            ],
+            [
+              85.8308,
+              20.2932
+            ]
+          ]
         },
         "is_physical_bridge": true,
         "is_graph_bridge": true,
@@ -129,7 +173,20 @@
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
+        "coordinates": [
+          [
+            85.828,
+            20.2956
+          ],
+          [
+            85.8288,
+            20.2954
+          ],
+          [
+            85.8296,
+            20.2952
+          ]
+        ]
       },
       "properties": {
         "segment_id": "R-016",
@@ -138,7 +195,20 @@
         "end_node_id": "N-014",
         "geometry": {
           "type": "LineString",
-          "coordinates": []
+          "coordinates": [
+            [
+              85.828,
+              20.2956
+            ],
+            [
+              85.8288,
+              20.2954
+            ],
+            [
+              85.8296,
+              20.2952
+            ]
+          ]
         },
         "is_physical_bridge": false,
         "is_graph_bridge": true,
@@ -191,7 +261,20 @@
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
+        "coordinates": [
+          [
+            85.8241,
+            20.2893
+          ],
+          [
+            85.8247,
+            20.2887
+          ],
+          [
+            85.8253,
+            20.2882
+          ]
+        ]
       },
       "properties": {
         "segment_id": "R-035",
@@ -200,7 +283,20 @@
         "end_node_id": "N-027",
         "geometry": {
           "type": "LineString",
-          "coordinates": []
+          "coordinates": [
+            [
+              85.8241,
+              20.2893
+            ],
+            [
+              85.8247,
+              20.2887
+            ],
+            [
+              85.8253,
+              20.2882
+            ]
+          ]
         },
         "is_physical_bridge": false,
         "is_graph_bridge": true,
@@ -253,7 +349,20 @@
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
+        "coordinates": [
+          [
+            85.8204,
+            20.2926
+          ],
+          [
+            85.8199,
+            20.2935
+          ],
+          [
+            85.8195,
+            20.2944
+          ]
+        ]
       },
       "properties": {
         "segment_id": "R-046",
@@ -262,7 +371,20 @@
         "end_node_id": "N-033",
         "geometry": {
           "type": "LineString",
-          "coordinates": []
+          "coordinates": [
+            [
+              85.8204,
+              20.2926
+            ],
+            [
+              85.8199,
+              20.2935
+            ],
+            [
+              85.8195,
+              20.2944
+            ]
+          ]
         },
         "is_physical_bridge": false,
         "is_graph_bridge": true,
@@ -315,7 +437,20 @@
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
+        "coordinates": [
+          [
+            85.8246,
+            20.2983
+          ],
+          [
+            85.8253,
+            20.2989
+          ],
+          [
+            85.826,
+            20.2994
+          ]
+        ]
       },
       "properties": {
         "segment_id": "R-047",
@@ -324,7 +459,20 @@
         "end_node_id": "N-034",
         "geometry": {
           "type": "LineString",
-          "coordinates": []
+          "coordinates": [
+            [
+              85.8246,
+              20.2983
+            ],
+            [
+              85.8253,
+              20.2989
+            ],
+            [
+              85.826,
+              20.2994
+            ]
+          ]
         },
         "is_physical_bridge": false,
         "is_graph_bridge": true,

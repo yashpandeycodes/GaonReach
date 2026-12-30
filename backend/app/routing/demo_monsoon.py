@@ -122,6 +122,69 @@ def _write_json(path: Path, payload: Any) -> None:
     )
 
 
+def build_preview_case_bundle(
+    comparison_kind: str,
+    rows: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Build compact, computed simulation records for the standalone GIS preview."""
+    if comparison_kind not in {"rainfall", "vehicle"}:
+        raise ValueError("comparison_kind must be 'rainfall' or 'vehicle'.")
+
+    result_fields = (
+        "simulation_id",
+        "village_id",
+        "is_simulation",
+        "provenance",
+        "scenario",
+        "scenario_id",
+        "scenario_name",
+        "rainfall_intensity",
+        "vehicle",
+        "policy",
+        "origin_node_id",
+        "destination_node_id",
+        "baseline",
+        "simulated",
+        "impact",
+        "route_comparison",
+        "accessibility_metrics",
+        "handover",
+        "map_overlays",
+        "explanations",
+        "limitations",
+    )
+    cases: list[dict[str, Any]] = []
+    for row in rows:
+        result = row.get("result")
+        if not isinstance(result, dict):
+            raise ValueError("Comparison row is missing its computed result.")
+        cases.append(
+            {
+                "key": (
+                    f"{result['scenario']}_{result['rainfall_intensity']}"
+                    if comparison_kind == "rainfall"
+                    else str(result["vehicle"])
+                ),
+                "scenario": result["scenario"],
+                "rainfall_intensity": result["rainfall_intensity"],
+                "vehicle": result["vehicle"],
+                "origin_node_id": result["origin_node_id"],
+                "destination_node_id": result["destination_node_id"],
+                "result": {field: result[field] for field in result_fields},
+            }
+        )
+
+    return {
+        "schema_version": 1,
+        "village_id": "V-001",
+        "comparison_kind": comparison_kind,
+        "provenance": "simulated",
+        "is_synthetic": True,
+        "is_simulation": True,
+        "cases": cases,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="GaonReach Phase 6 Monsoon Reachability Simulator CLI")
     parser.add_argument("--scenario", default="heavy_rain", help="Scenario name (normal, light_rain, moderate_rain, heavy_rain, extreme_rain, localized_waterlogging, bridge_closure, restricted_final_lane, custom_closure)")
@@ -131,6 +194,11 @@ def main() -> None:
     parser.add_argument("--destination", default="N-022", help="Destination node ID")
     parser.add_argument("--close", nargs="*", default=[], help="Custom road segment IDs to close")
     parser.add_argument("--export", action="store_true", help="Export Phase 6 JSON suite to datasets/gis/processed/simulations/")
+    parser.add_argument(
+        "--export-preview",
+        action="store_true",
+        help="Export compact computed rainfall and vehicle cases for the GIS preview.",
+    )
     args = parser.parse_args()
 
     sim = MonsoonSimulator.from_dataset()
@@ -255,6 +323,17 @@ def main() -> None:
             },
         )
         print(f"\nExported Phase 6 simulation suite to {SIMULATIONS_EXPORT_DIR}")
+
+    if args.export_preview:
+        _write_json(
+            SIMULATIONS_EXPORT_DIR / "rainfall_preview_cases.json",
+            build_preview_case_bundle("rainfall", intensity_rows),
+        )
+        _write_json(
+            SIMULATIONS_EXPORT_DIR / "vehicle_preview_cases.json",
+            build_preview_case_bundle("vehicle", veh_rows),
+        )
+        print(f"\nExported GIS preview cases to {SIMULATIONS_EXPORT_DIR}")
 
 
 if __name__ == "__main__":

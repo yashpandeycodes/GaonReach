@@ -130,6 +130,7 @@ def test_structural_bridges_deduplicate_bidirectional_edges_and_preserve_paralle
 
     bridges = engine.find_structural_bridges()
     assert [bridge.segment_id for bridge in bridges] == ["R-AB"]
+    assert len(bridges[0].geometry["coordinates"]) == 2
     assert bridges[0].is_physical_bridge is False
     assert bridges[0].component_count_after == 2
     assert len(engine.calculate_edge_centrality()) == 3
@@ -352,8 +353,29 @@ def test_exports_are_valid_geojson_and_include_decision_context(tmp_path) -> Non
     assert overlay["type"] == "FeatureCollection"
     feature = overlay["features"][0]
     assert feature["geometry"]["type"] == "LineString"
+    assert feature["geometry"]["coordinates"] == [
+        [85.8, 20.2],
+        [85.8001, 20.2001],
+    ]
     assert feature["properties"]["segment_id"] == "R-OD"
     assert feature["properties"]["is_simulated"] is True
+
+
+def test_restoration_preview_exports_physical_road_geometry(tmp_path) -> None:
+    engine = InfrastructureEngine.from_dataset()
+
+    engine.export_geojson(
+        tmp_path,
+        origin_node_id="N-001",
+        vehicle="ambulance",
+        scenario="heavy_rain",
+    )
+
+    restoration = json.loads(
+        (tmp_path / "restoration_candidates.geojson").read_text(encoding="utf-8")
+    )
+    assert restoration["features"]
+    assert all(feature["geometry"]["coordinates"] for feature in restoration["features"])
 
 
 def test_cli_reports_invalid_restoration_without_a_traceback(capsys) -> None:

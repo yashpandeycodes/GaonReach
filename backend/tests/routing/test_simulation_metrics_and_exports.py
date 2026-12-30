@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from app.routing.simulation import MonsoonSimulator, compute_accessibility_metrics
+from app.routing.demo_monsoon import build_preview_case_bundle
 
 
 def test_accessibility_metrics_and_zero_denominator() -> None:
@@ -79,3 +80,44 @@ def test_geojson_overlays_and_exported_suite() -> None:
         "simulation_summary.json",
     ):
         assert (export_dir / fname).is_file(), f"Missing exported simulation file: {fname}"
+
+
+def test_preview_case_bundle_keeps_computed_routes_and_overlays() -> None:
+    sim = MonsoonSimulator.from_dataset()
+    rainfall_rows = sim.compare_scenarios(
+        origin_node_id="N-001",
+        destination_node_id="N-022",
+        vehicle="two_wheeler",
+    )
+    rainfall_bundle = build_preview_case_bundle("rainfall", rainfall_rows)
+
+    assert [case["rainfall_intensity"] for case in rainfall_bundle["cases"]] == [
+        0,
+        25,
+        50,
+        75,
+        100,
+    ]
+    assert all(case["result"]["is_simulation"] is True for case in rainfall_bundle["cases"])
+    assert all(
+        "affected_segments_geojson" in case["result"]["map_overlays"]
+        for case in rainfall_bundle["cases"]
+    )
+
+    vehicle_rows = sim.compare_vehicle_accessibility(
+        origin_node_id="N-001",
+        destination_node_id="N-011",
+        scenario="heavy_rain",
+        rainfall_intensity=75,
+    )
+    vehicle_bundle = build_preview_case_bundle("vehicle", vehicle_rows)
+    assert {case["vehicle"] for case in vehicle_bundle["cases"]} == {
+        "two_wheeler",
+        "car",
+        "ambulance",
+        "fire_truck",
+    }
+    assert all(
+        case["result"]["map_overlays"]["route_overlays"]
+        for case in vehicle_bundle["cases"]
+    )

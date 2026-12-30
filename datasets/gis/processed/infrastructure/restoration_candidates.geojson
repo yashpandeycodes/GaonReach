@@ -5,7 +5,20 @@
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
+        "coordinates": [
+          [
+            85.824,
+            20.2934
+          ],
+          [
+            85.8243,
+            20.2924
+          ],
+          [
+            85.8246,
+            20.2913
+          ]
+        ]
       },
       "properties": {
         "segment_id": "R-026",
@@ -31,7 +44,20 @@
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
+        "coordinates": [
+          [
+            85.8246,
+            20.2913
+          ],
+          [
+            85.8255,
+            20.2913
+          ],
+          [
+            85.8264,
+            20.2914
+          ]
+        ]
       },
       "properties": {
         "segment_id": "R-027",
@@ -57,7 +83,20 @@
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
+        "coordinates": [
+          [
+            85.8281,
+            20.2913
+          ],
+          [
+            85.8288,
+            20.2912
+          ],
+          [
+            85.8294,
+            20.2912
+          ]
+        ]
       },
       "properties": {
         "segment_id": "R-031",

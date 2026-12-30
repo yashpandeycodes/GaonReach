@@ -5,7 +5,20 @@
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
+        "coordinates": [
+          [
+            85.8185,
+            20.2922
+          ],
+          [
+            85.8194,
+            20.2923
+          ],
+          [
+            85.8204,
+            20.2926
+          ]
+        ]
       },
       "properties": {
         "rank": 1,
@@ -107,7 +120,20 @@
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
+        "coordinates": [
+          [
+            85.824,
+            20.2934
+          ],
+          [
+            85.8249,
+            20.2936
+          ],
+          [
+            85.8258,
+            20.2937
+          ]
+        ]
       },
       "properties": {
         "rank": 2,
@@ -205,7 +231,20 @@
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
+        "coordinates": [
+          [
+            85.8222,
+            20.2931
+          ],
+          [
+            85.8231,
+            20.2932
+          ],
+          [
+            85.824,
+            20.2934
+          ]
+        ]
       },
       "properties": {
         "rank": 3,
@@ -303,7 +342,16 @@
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
+        "coordinates": [
+          [
+            85.8295,
+            20.2931
+          ],
+          [
+            85.8308,
+            20.2932
+          ]
+        ]
       },
       "properties": {
         "rank": 4,
@@ -379,7 +427,20 @@
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
+        "coordinates": [
+          [
+            85.8244,
+            20.2966
+          ],
+          [
+            85.8253,
+            20.2965
+          ],
+          [
+            85.8263,
+            20.2962
+          ]
+        ]
       },
       "properties": {
         "rank": 6,
@@ -455,7 +516,20 @@
       "type": "Feature",
       "geometry": {
         "type": "LineString",
-        "coordinates": []
+        "coordinates": [
+          [
+            85.828,
+            20.2956
+          ],
+          [
+            85.8288,
+            20.2954
+          ],
+          [
+            85.8296,
+            20.2952
+          ]
+        ]
       },
       "properties": {
         "rank": 10,
