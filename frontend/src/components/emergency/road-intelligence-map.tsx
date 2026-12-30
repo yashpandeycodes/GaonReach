@@ -428,10 +428,12 @@ export function RoadIntelligenceMap({
 
     // Refresh crisp settlement & facility HTML labels (avoids external font/glyph requests)
     markersRef.current.forEach((marker) => marker.remove());
-    markersRef.current = village.landmarks.map((landmark) => {
+    const markers = village.landmarks.map((landmark) => {
       const el = document.createElement("div");
-      el.className = "pointer-events-none select-none flex items-center gap-1.5";
+      el.title = landmark.name;
+      el.className = "select-none flex items-center gap-1.5";
 
+      const isPrimary = landmark.kind !== "hub";
       const dot = document.createElement("span");
       dot.style.width = landmark.kind === "village" ? "8px" : "6px";
       dot.style.height = landmark.kind === "village" ? "8px" : "6px";
@@ -443,26 +445,29 @@ export function RoadIntelligenceMap({
             ? "#e9a23b"
             : "#f8fafc";
       dot.style.boxShadow = "0 0 0 2px rgba(11,20,38,0.85)";
-
-      const label = document.createElement("span");
-      label.textContent = landmark.name;
-      label.style.fontFamily = "var(--gr-font-body)";
-      label.style.fontSize = landmark.kind === "village" ? "11.5px" : "10.5px";
-      label.style.fontWeight = landmark.kind === "village" ? "700" : "500";
-      label.style.color = landmark.kind === "village" ? "#f8fafc" : "#cbd5e1";
-      label.style.backgroundColor = "rgba(11,20,38,0.82)";
-      label.style.border = "1px solid rgba(255,255,255,0.12)";
-      label.style.borderRadius = "4px";
-      label.style.padding = "1px 5px";
-      label.style.whiteSpace = "nowrap";
-
       el.appendChild(dot);
-      el.appendChild(label);
 
-      return new Marker({ element: el, anchor: "left", offset: [4, 0] })
+      if (isPrimary) {
+        const label = document.createElement("span");
+        label.textContent = landmark.name;
+        label.style.fontFamily = "var(--gr-font-body)";
+        label.style.fontSize = landmark.kind === "village" ? "11px" : "10px";
+        label.style.fontWeight = landmark.kind === "village" ? "700" : "500";
+        label.style.color = landmark.kind === "village" ? "#f8fafc" : "#cbd5e1";
+        label.style.backgroundColor = "rgba(11,20,38,0.84)";
+        label.style.border = "1px solid rgba(255,255,255,0.12)";
+        label.style.borderRadius = "4px";
+        label.style.padding = "1px 5px";
+        label.style.whiteSpace = "nowrap";
+        label.style.pointerEvents = "none";
+        el.appendChild(label);
+      }
+
+      return new Marker({ element: el, anchor: isPrimary ? "left" : "center", offset: isPrimary ? [4, 0] : [0, 0] })
         .setLngLat(landmark.coordinates)
         .addTo(map);
     });
+    markersRef.current = markers;
   }, [mapReady, village, filteredRoads]);
 
   // Refit bounds when village changes
@@ -470,7 +475,7 @@ export function RoadIntelligenceMap({
     const map = mapRef.current;
     if (!map || !mapReady) return;
     map.fitBounds(village.bounds, {
-      padding: { top: 56, right: 56, bottom: 72, left: 56 },
+      padding: { top: 64, right: 92, bottom: 76, left: 48 },
       duration: 500,
     });
   }, [village.id, village.bounds, mapReady]);

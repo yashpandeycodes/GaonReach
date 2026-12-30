@@ -318,8 +318,10 @@ export function MonsoonSimulatorMap({
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = village.landmarks.map((lm) => {
       const risk = riskByLandmarkId.get(lm.id);
+      const showLabel = lm.kind !== "hub" || Boolean(risk);
       const el = document.createElement("div");
-      el.className = "pointer-events-none select-none flex items-center gap-1.5";
+      el.title = lm.name;
+      el.className = "select-none flex items-center gap-1.5";
 
       const dot = document.createElement("span");
       dot.style.width = risk ? "9px" : "7px";
@@ -332,25 +334,28 @@ export function MonsoonSimulatorMap({
             ? "#e9a23b"
             : "#34d399";
       dot.style.boxShadow = "0 0 0 2px rgba(11,20,38,0.9)";
-
-      const label = document.createElement("span");
-      label.textContent = lm.name;
-      label.style.fontFamily = "var(--gr-font-body)";
-      label.style.fontSize = "10.5px";
-      label.style.fontWeight = risk ? "700" : "500";
-      label.style.color = risk === "critical" ? "#fecaca" : "#f8fafc";
-      label.style.backgroundColor = "rgba(11,20,38,0.86)";
-      label.style.border =
-        risk === "critical"
-          ? "1px solid rgba(239,68,68,0.55)"
-          : "1px solid rgba(255,255,255,0.14)";
-      label.style.borderRadius = "4px";
-      label.style.padding = "1px 5px";
-      label.style.whiteSpace = "nowrap";
-
       el.appendChild(dot);
-      el.appendChild(label);
-      return new Marker({ element: el, anchor: "left", offset: [4, 0] })
+
+      if (showLabel) {
+        const label = document.createElement("span");
+        label.textContent = lm.name;
+        label.style.fontFamily = "var(--gr-font-body)";
+        label.style.fontSize = "10px";
+        label.style.fontWeight = risk ? "700" : "500";
+        label.style.color = risk === "critical" ? "#fecaca" : "#f8fafc";
+        label.style.backgroundColor = "rgba(11,20,38,0.86)";
+        label.style.border =
+          risk === "critical"
+            ? "1px solid rgba(239,68,68,0.55)"
+            : "1px solid rgba(255,255,255,0.14)";
+        label.style.borderRadius = "4px";
+        label.style.padding = "1px 5px";
+        label.style.whiteSpace = "nowrap";
+        label.style.pointerEvents = "none";
+        el.appendChild(label);
+      }
+
+      return new Marker({ element: el, anchor: showLabel ? "left" : "center", offset: showLabel ? [4, 0] : [0, 0] })
         .setLngLat(lm.coordinates)
         .addTo(map);
     });
@@ -360,7 +365,7 @@ export function MonsoonSimulatorMap({
     const map = mapRef.current;
     if (!map || !mapReady) return;
     map.fitBounds(village.bounds, {
-      padding: { top: 56, right: 56, bottom: 72, left: 56 },
+      padding: { top: 64, right: 92, bottom: 76, left: 48 },
       duration: 500,
     });
   }, [village.id, village.bounds, mapReady]);

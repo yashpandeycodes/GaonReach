@@ -173,6 +173,7 @@ export function VillageRoadIntelligence() {
   };
 
   const handleResetRoutes = () => {
+    setVehicle("ambulance");
     setOriginId(routeLocations[0]?.id ?? "");
     setDestinationId(routeLocations[1]?.id ?? routeLocations[0]?.id ?? "");
     setAvoidRestricted(false);

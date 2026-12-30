@@ -83,7 +83,7 @@ export function Header() {
                 className="h-1.5 w-1.5 rounded-full bg-amber-500"
               />
               <span className="hidden sm:inline">Mock Mode</span>
-              <span className="sr-only sm:hidden">Mock Mode</span>
+              <span className="sm:hidden">Mock</span>
             </Badge>
           ) : (
             <Badge
@@ -96,7 +96,7 @@ export function Header() {
                 className="h-1.5 w-1.5 rounded-full bg-[var(--gr-emerald-500)]"
               />
               <span className="hidden sm:inline">API Connected</span>
-              <span className="sr-only sm:hidden">API Connected</span>
+              <span className="sm:hidden">Live</span>
             </Badge>
           )}
         </div>
