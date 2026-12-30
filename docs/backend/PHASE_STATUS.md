@@ -246,16 +246,25 @@
 
 ---
 
-## Phase 3 — Authentication and Authorization *(Next)*
-- **Status:** Next / Not Started
-- **Objective:** Implement Supabase Auth JWT validation and role-based access control (`citizen`, `emergency_responder`, `panchayat_admin`) plus `GET /api/v1/users/me`.
-- **Deliverables:** `backend/app/integrations/` auth verifier, `core/security.py` RBAC dependencies, `/api/v1/users/me` endpoint, auth tests.
-- **Files created:** None yet.
-- **Files modified:** None yet.
-- **Validation performed:** None yet.
-- **Outstanding issues:** None yet.
-- **External dependencies:** Supabase project URL/keys and Member 1 token header format alignment.
-- **Completion criteria:** Unauthenticated/unauthorized requests return 401/403 and valid role flows pass integration tests.
+## Phase 3 — Authentication and Authorization *(Active — Offline Complete, Live Pending)*
+- **Status:** Implementation Complete Offline (Live Supabase Authentication Verification Pending Developer Execution)
+- **Objective:** Implement Supabase Auth access-token verification (`GET /auth/v1/user`), concurrency-safe citizen profile auto-provisioning (`ON CONFLICT (id) DO NOTHING`), reusable RBAC/account-status dependencies (`citizen`, `emergency_responder`, `administrator`), and canonical `GET /api/v1/users/me`.
+- **Deliverables:**
+  - `backend/requirements.txt` (`httpx>=0.27.0,<1.0` promoted to runtime deps), `backend/.env.example`, updated `backend/app/core/config.py`, `backend/app/main.py` (`lifespan` auth client)
+  - `backend/app/integrations/supabase_auth.py` (`SupabaseAuthClient`, `VerifiedSupabaseIdentity`)
+  - `backend/app/repositories/profile.py` (`ProfileRepository`, `ProfileRecord`), `backend/app/services/auth.py` (`AuthService`, `AuthenticatedUser`, `normalize_display_name`)
+  - `backend/app/schemas/auth.py`, `backend/app/api/dependencies/auth.py`, `backend/app/api/v1/endpoints/users.py`, updated `backend/app/api/v1/router.py`
+  - `backend/tests/integration/{test_auth_configuration,test_supabase_auth,test_profile_provisioning,test_auth_and_rbac}.py` + updated `test_health.py`
+  - `backend/scripts/verify_auth_manual.py`, `docs/backend/AUTHENTICATION.md`, updated `docs/backend/{LOCAL_DEVELOPMENT,TEAM_HANDOVER,PHASE_STATUS}.md`
+- **Files created:** `backend/app/integrations/supabase_auth.py`, `backend/app/repositories/profile.py`, `backend/app/services/auth.py`, `backend/app/schemas/auth.py`, `backend/app/api/dependencies/__init__.py`, `backend/app/api/dependencies/auth.py`, `backend/app/api/v1/endpoints/users.py`, `backend/scripts/verify_auth_manual.py`, `backend/tests/integration/{test_auth_configuration,test_supabase_auth,test_profile_provisioning,test_auth_and_rbac}.py`, `docs/backend/AUTHENTICATION.md`.
+- **Files modified:** `backend/requirements.txt`, `backend/.env.example`, `backend/app/core/config.py`, `backend/app/main.py`, `backend/app/api/v1/router.py`, `backend/tests/integration/test_health.py`, `docs/backend/{LOCAL_DEVELOPMENT,TEAM_HANDOVER,PHASE_STATUS}.md`.
+- **Validation performed:**
+  - **Antigravity Session Offline Validation (`GAONREACH_RUN_LIVE_DB_TESTS` unset):** `148 passed, 6 skipped, 1 warning in 10.68s` (`33` new auth/RBAC/contract/header/lifecycle tests + `115` preserved offline tests), `validate_contracts.py` (`23` paths, `24` ops, `20` schemas, `26` examples), `pip check`, `compileall`, `database.seed --dry-run`, UTF-8/trailing-whitespace checks, and `git diff --check` clean.
+  - **Live End-to-End Auth Verification:** **Pending** manual developer execution (`backend\scripts\verify_auth_manual.py --execute` against a confirmed Supabase test account).
+- **Outstanding issues / Limitations:**
+  - Runtime DB access still uses owner credentials (which bypass PostgreSQL RLS); dedicated non-owner `gaonreach_api_runtime` role & RLS policies are designed in `docs/backend/AUTHENTICATION.md` and deferred to deployment security review.
+- **External dependencies:** Manual developer execution of `verify_auth_manual.py --execute` and Member 1 `src/services/api-client.ts` Bearer token wiring (`NEXT_PUBLIC_SUPABASE_*`).
+- **Completion criteria:** Offline Phase 3 implementation and validation complete; Phase 3 closes fully once developer manual live authentication verification is confirmed.
 
 ---
 

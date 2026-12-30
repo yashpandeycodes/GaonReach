@@ -1,6 +1,6 @@
 # GaonReach — Team Handover Documentation (`Phase 0B`)
 
-> **Contract Version:** `0.1.0` (Drafted & validated offline by Member 2; **cross-team approval pending**).
+> **Contract Version:** `0.1.0` | **Phase 3 Update:** `GET /api/v1/health` and `GET /api/v1/users/me` are implemented (`feature/backend`); domain endpoints follow in Phases 4–9.
 > **Source of Truth:** [contracts/openapi.yaml](file:///d:/GaonReach/contracts/openapi.yaml) and [contracts/schemas/](file:///d:/GaonReach/contracts/schemas/).
 
 ---
@@ -16,7 +16,7 @@
   - AI Intelligence (Provisional): `POST /api/v1/ai/vision`, `POST /api/v1/ai/voice`, `POST /api/v1/ai/passability`
   - Routing & Simulation: `POST /api/v1/routes/calculate`, `POST /api/v1/routes/handover`, `GET /api/v1/simulations/scenarios`, `POST /api/v1/simulations/monsoon` (Public for public landmarks/facilities/synthetic demo; residential destinations require `emergency_responder` or `administrator`)
   - Analytics: `GET /api/v1/villages/{id}/bottlenecks` (Public aggregate/public impacts; residential details require `emergency_responder` or `administrator`), `GET /api/v1/villages/{id}/analytics` (`administrator` only)
-- **Authentication Flow:** Authenticate via Supabase Auth on frontend using public keys only; pass `Authorization: Bearer <access_token>`; fetch role (`citizen`, `emergency_responder`, `administrator`) from `GET /api/v1/users/me`.
+- **Authentication Flow:** Authenticate via Supabase Auth on frontend using public keys only (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`); attach `Authorization: Bearer <access_token>` in `src/services/api-client.ts`; fetch server-resolved `{ user_id, display_name, role, village_id, status, created_at }` from live `GET /api/v1/users/me` (first authenticated call provisions a default `citizen` profile automatically). See [AUTHENTICATION.md](file:///d:/GaonReach/docs/backend/AUTHENTICATION.md).
 - **Request & Response Envelopes:** All JSON responses wrap `data` + `meta` (`request_id`, UTC `timestamp`); errors return `error` (`code`, `message`, `details`) + `meta`.
 - **Error Handling:** Distinguish `401 UNAUTHENTICATED` (re-login) from `403 FORBIDDEN` (insufficient role), and handle `POST /api/v1/routes/calculate` HTTP `200` with `status: "no_feasible_route"` / `"handover_available"` gracefully.
 - **Mock Example Locations:** [contracts/examples/](file:///d:/GaonReach/contracts/examples/) (`auth/`, `villages/`, `reports/`, `intelligence/`, `routing/`, `simulations/`, `analytics/`, `errors/`).

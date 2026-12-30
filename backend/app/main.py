@@ -17,6 +17,7 @@ from app.core.exception_handlers import (
 from app.core.logging import configure_logging
 from app.database.engine import create_db_engine
 from app.database.session import create_session_factory
+from app.integrations.supabase_auth import SupabaseAuthClient
 from app.middleware.request_id import RequestIdMiddleware
 from app.schemas.errors import ErrorResponse
 
@@ -29,23 +30,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         db_engine = create_db_engine(resolved_settings)
+        auth_client = SupabaseAuthClient(resolved_settings)
         app.state.db_engine = db_engine
         app.state.db_sessionmaker = (
             create_session_factory(db_engine) if db_engine is not None else None
         )
+        app.state.supabase_auth_client = auth_client
         logger.info(
             "Starting GaonReach backend",
             extra={
                 "event": "startup",
                 "environment": resolved_settings.app_env,
                 "database_configured": db_engine is not None,
+                "auth_configured": auth_client.is_configured,
             },
         )
         try:
             yield
         finally:
+            await auth_client.aclose()
             if db_engine is not None:
                 await db_engine.dispose()
+            app.state.supabase_auth_client = None
             app.state.db_engine = None
             app.state.db_sessionmaker = None
             logger.info(
@@ -74,6 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = resolved_settings
     app.state.db_engine = None
     app.state.db_sessionmaker = None
+    app.state.supabase_auth_client = None
 
     register_exception_handlers(app)
 

@@ -107,6 +107,11 @@ def test_docs_redoc_and_runtime_openapi_expose_only_implemented_routes(
     spec = openapi_resp.json()
     assert spec["info"]["title"] == "GaonReach"
     assert spec["info"]["version"] == "0.1.0"
-    assert list(spec["paths"].keys()) == ["/api/v1/health"]
+    assert sorted(spec["paths"].keys()) == ["/api/v1/health", "/api/v1/users/me"]
     assert spec["paths"]["/api/v1/health"]["get"]["operationId"] == "getHealth"
+    assert "security" not in spec["paths"]["/api/v1/health"]["get"]
+    me_get = spec["paths"]["/api/v1/users/me"]["get"]
+    assert me_get["operationId"] == "getCurrentUser"
+    assert me_get["security"] == [{"BearerAuth": []}]
+    assert spec["components"]["securitySchemes"]["BearerAuth"]["scheme"] == "bearer"
     assert "SUPABASE_SECRET_KEY" not in openapi_resp.text

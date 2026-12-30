@@ -1,6 +1,6 @@
 # GaonReach — Backend Local Development Guide
 
-> **Current Phase:** Phase 2B — PostgreSQL, PostGIS, and SQLAlchemy Async Infrastructure (`0.1.0`)
+> **Current Phase:** Phase 3 — Supabase Authentication, Profile Provisioning & RBAC (`0.1.0`)
 > **Shell:** Windows PowerShell 5.1 (do not use `&&`; separate sequential commands with `;`).
 
 ---
@@ -86,7 +86,9 @@ From `D:\GaonReach`:
 
 ---
 
-## 8. Current Implementation Limitations (Phase 2B)
+## 8. Current Implementation Scope (Phase 3)
 
-- Only `GET /api/v1/health` is registered on `/api/v1` (with live bounded `SELECT 1` database health checks).
-- ORM models, Alembic migrations, Supabase Auth/Storage, Member 3 AI (`app.intelligence`), and Member 4 Routing (`app.routing`) remain deferred to Phases 2C–7.
+- **Public Endpoint:** `GET /api/v1/health` (service readiness & bounded `SELECT 1` DB status)
+- **Authenticated Endpoint:** `GET /api/v1/users/me` (Supabase Bearer verification, auto-citizen provisioning, canonical role/status response with `Cache-Control: no-store`)
+- **Authentication Guide:** See [AUTHENTICATION.md](file:///d:/GaonReach/docs/backend/AUTHENTICATION.md) for local Supabase Auth setup and `backend\scripts\verify_auth_manual.py --execute`.
+- Domain business endpoints (`villages`, `reports`, `ai`, `routes`, `simulations`, `analytics`) remain deferred to Phases 4–9.

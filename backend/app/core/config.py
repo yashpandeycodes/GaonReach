@@ -55,6 +55,9 @@ class Settings(BaseSettings):
     supabase_publishable_key: SecretStr | None = Field(default=None)
     supabase_secret_key: SecretStr | None = Field(default=None)
     supabase_storage_bucket: str = Field(default="road-reports", min_length=1)
+    auth_request_timeout: float = Field(default=5.0, ge=0.5, le=30.0)
+    auth_require_confirmed_email: bool = Field(default=True)
+    auth_max_token_length: int = Field(default=8192, ge=256, le=32768)
 
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
     log_level: LogLevel = Field(default="INFO")
@@ -148,6 +151,33 @@ class Settings(BaseSettings):
                 )
             validated.append(item)
         return validated
+
+    @field_validator("supabase_url", mode="after")
+    @classmethod
+    def _validate_supabase_url(cls, value: AnyHttpUrl | None) -> AnyHttpUrl | None:
+        if value is None:
+            return None
+        if value.scheme != "https":
+            raise ValueError("SUPABASE_URL must use the 'https://' scheme.")
+        if value.username or value.password or value.query or value.fragment:
+            raise ValueError(
+                "SUPABASE_URL must be a bare project origin without credentials, query, or fragment."
+            )
+        if value.path not in ("", "/"):
+            raise ValueError("SUPABASE_URL must be a bare project origin without a URL path.")
+        host = (value.host or "").strip().lower()
+        allowed_suffixes = (".supabase.co", ".supabase.com")
+        matched_suffix = next((s for s in allowed_suffixes if host.endswith(s)), None)
+        if not host or matched_suffix is None or len(host) <= len(matched_suffix):
+            raise ValueError(
+                "SUPABASE_URL must target a verified '*.supabase.co' or '*.supabase.com' origin."
+            )
+        return value
+
+    @property
+    def is_auth_configured(self) -> bool:
+        """Return True when both Supabase Auth URL and publishable key are configured."""
+        return self.supabase_url is not None and self.supabase_publishable_key is not None
 
     @model_validator(mode="after")
     def _validate_environment_constraints(self) -> Settings:
