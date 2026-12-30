@@ -1,8 +1,8 @@
-"""Evidence confidence, freshness, and verification tracking module.
+"""Evidence confidence, freshness, conflict, and verification intelligence module."""
 
-Planned responsibility (later phase):
-- Implement `EvidenceEvaluator` to measure report freshness and confidence.
-- Detect duplicates (never count copies as independent confirmation) and flag
-  conflicting reports.
-- Keep `community_reported`, `ai_inferred`, and `field_verified` counts separate.
-"""
+from .evaluator import EVIDENCE_DISCLAIMER, RuleBasedEvidenceEvaluator
+
+__all__ = [
+    "RuleBasedEvidenceEvaluator",
+    "EVIDENCE_DISCLAIMER",
+]

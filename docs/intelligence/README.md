@@ -79,6 +79,8 @@ python -m pytest backend/tests/intelligence -v
 - [VISION.md](./VISION.md) — Phase 2 computer vision approach, environment variables, validation rules, supported categories, and limitations.
 - [SPEECH.md](./SPEECH.md) — Phase 3 voice intelligence (speech-to-text) approach, privacy rules, supported audio formats, language support, and limitations.
 - [EXTRACTION.md](./EXTRACTION.md) — Phase 4 explainable rule-based information extraction and Speech → Extraction pipeline.
+- [PASSABILITY.md](./PASSABILITY.md) — Phase 5 explainable vehicle-specific passability rules, configurable profiles, and Member 4 export format.
+- [EVIDENCE.md](./EVIDENCE.md) — Phase 6 evidence freshness, quality, duplicate flagging, conflict handling, and verification separation.
 
 ---
 
@@ -87,13 +89,13 @@ python -m pytest backend/tests/intelligence -v
 - **Vision (Phase 2 implemented):** Pluggable multimodal image understanding (`GeminiVisionProvider`) with strict image validation and offline-mocked tests.
 - **Speech (Phase 3 implemented):** Pluggable Hindi/English/Hinglish speech-to-text (`GeminiSpeechProvider`) with audio header validation, privacy safeguards, and offline-mocked tests.
 - **Extraction (Phase 4 implemented):** Explainable offline rule-based extractor (`RuleBasedReportExtractor`) for Hindi, English, and Hinglish plus `extract_from_transcription()` pipeline helper.
-- **Passability:** Pure Python explainable rules covering vehicle type (including ambulance), surface, width, water depth, and obstructions.
-- **Evidence:** Deterministic freshness decay, duplicate fingerprinting, and conflict detection.
+- **Passability (Phase 5 implemented):** Pure Python explainable rules (`RuleBasedPassabilityAssessor`) with configurable `VehicleProfile` defaults and Member 4 export helper.
+- **Evidence (Phase 6 implemented):** Non-destructive freshness, quality, conflict, and duplicate evaluator (`RuleBasedEvidenceEvaluator`) with strict source separation.
 
 ---
 
 ## 7. Known Limitations
 
-- Phase 4 implements vision (`vision/`), speech (`speech/`), and extraction (`extraction/`). Passability rules and evidence scoring are not implemented yet.
+- Phase 6 implements vision, speech, extraction, passability, and evidence modules. Evaluation benchmarks (`evaluation/`) are planned for the next phase.
 - Model predictions cannot guarantee physical road safety and must be paired with human review (e.g., Panchayat verification) before critical emergency decisions.
 - Exact integration with Member 2's backend schemas/API and Member 4's road-segment IDs will be finalized when those branches are integrated.

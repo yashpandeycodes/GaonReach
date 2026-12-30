@@ -71,12 +71,13 @@ class SourceType(str, Enum):
     """Where a piece of information originated.
 
     Keeping these separate ensures AI guesses are never confused with
-    citizen reports or verified field inspections.
+    citizen reports, administrator reviews, or verified field inspections.
     """
 
     COMMUNITY_REPORTED = "community_reported"
     AI_INFERRED = "ai_inferred"
     FIELD_VERIFIED = "field_verified"
+    ADMIN_REVIEWED = "admin_reviewed"
     SYSTEM_DERIVED = "system_derived"
 
 
@@ -318,6 +319,10 @@ class VehiclePassabilityRequest(IntelligenceBaseModel):
     has_obstruction: Optional[bool] = None
     evidence_freshness: EvidenceFreshness = EvidenceFreshness.UNKNOWN
     evidence_confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    evidence_sources: list[SourceType] = Field(default_factory=list)
+    has_field_verification: bool = False
+    has_conflicting_evidence: bool = False
+    report_age_hours: Optional[float] = Field(default=None, ge=0.0)
 
 
 class VehiclePassabilityResult(IntelligenceBaseModel):
@@ -331,9 +336,12 @@ class VehiclePassabilityResult(IntelligenceBaseModel):
     status: ProcessingStatus
     passability: PassabilityStatus = PassabilityStatus.UNKNOWN
     source_type: SourceType = SourceType.SYSTEM_DERIVED
+    profile_name: Optional[str] = None
     confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     timestamp: datetime = Field(default_factory=utc_now)
     reasons: list[str] = Field(default_factory=list)
+    evidence_used: list[str] = Field(default_factory=list)
+    missing_information: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(
         default_factory=lambda: [
             "Assessment is informational only and does not guarantee safe passage."
@@ -370,19 +378,28 @@ class EvidenceAssessmentRequest(IntelligenceBaseModel):
 
 
 class EvidenceAssessmentResult(IntelligenceBaseModel):
-    """Aggregated freshness, confidence, conflict, and duplication summary."""
+    """Aggregated freshness, quality, conflict, and duplication summary."""
 
     road_segment_id: str
     status: ProcessingStatus
     source_type: SourceType = SourceType.SYSTEM_DERIVED
     freshness: EvidenceFreshness = EvidenceFreshness.UNKNOWN
+    evidence_quality: str = "unknown"
     confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    verification_status: str = "unverified"
+    is_verified: bool = False
     community_report_count: int = Field(default=0, ge=0)
     ai_inferred_count: int = Field(default=0, ge=0)
     field_verified_count: int = Field(default=0, ge=0)
+    admin_reviewed_count: int = Field(default=0, ge=0)
     duplicate_count: int = Field(default=0, ge=0)
+    has_possible_duplicates: bool = False
+    duplicate_evidence_ids: list[str] = Field(default_factory=list)
     independent_source_count: int = Field(default=0, ge=0)
     has_conflict: bool = False
+    conflict_details: list[str] = Field(default_factory=list)
+    missing_information: list[str] = Field(default_factory=list)
+    review_recommended: bool = True
     timestamp: datetime = Field(default_factory=utc_now)
     reasons: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)

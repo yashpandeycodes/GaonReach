@@ -1,8 +1,16 @@
-"""Explainable vehicle-specific passability assessment module.
+"""Explainable vehicle-specific passability assessment module."""
 
-Planned responsibility (later phase):
-- Implement `PassabilityAssessor` using transparent Python rules.
-- Evaluate road conditions, water depth, width, obstructions, and vehicle type.
-- Return `suitable`, `restricted`, `unsuitable`, or `unknown` with clear reasons
-  and non-safety-guarantee warnings.
-"""
+from .engine import (
+    PASSABILITY_DISCLAIMER,
+    RuleBasedPassabilityAssessor,
+    export_segment_suitability,
+)
+from .profiles import DEFAULT_VEHICLE_PROFILES, VehicleProfile
+
+__all__ = [
+    "RuleBasedPassabilityAssessor",
+    "PASSABILITY_DISCLAIMER",
+    "export_segment_suitability",
+    "VehicleProfile",
+    "DEFAULT_VEHICLE_PROFILES",
+]
