@@ -110,9 +110,27 @@ export const apiClient: AxiosInstance = axios.create({
   },
 });
 
+export type AuthTokenProvider = () => string | null | Promise<string | null>;
+
+let authTokenProvider: AuthTokenProvider | null = null;
+
+/**
+ * Registers an async or sync provider returning the active Supabase access token.
+ * Passing `null` clears the provider (e.g., on sign-out).
+ */
+export function setAuthTokenProvider(provider: AuthTokenProvider | null): void {
+  authTokenProvider = provider;
+}
+
 apiClient.interceptors.request.use(
-  (config) => {
-    // Future integration point for Supabase Bearer token injection
+  async (config) => {
+    if (authTokenProvider) {
+      const token = await authTokenProvider();
+      if (token) {
+        config.headers = config.headers ?? {};
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    }
     return config;
   },
   (error: unknown) => Promise.reject(normalizeApiError(error)),

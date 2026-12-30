@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import maplibregl, { type Map as MapLibreMap } from "maplibre-gl";
+import * as maplibregl from "maplibre-gl";
+import type { Map as MapLibreMap } from "maplibre-gl";
 import {
   MAP_CONFIG,
   createOfflineBaseStyle,
@@ -82,7 +83,6 @@ export function useVillageMap({
         minZoom: MAP_CONFIG.minZoom,
         maxZoom: MAP_CONFIG.maxZoom,
         attributionControl: { compact: true },
-        preserveDrawingBuffer: false,
       });
 
       mapRef.current = instance;

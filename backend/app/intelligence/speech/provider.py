@@ -19,7 +19,7 @@ from ..interfaces import IntelligenceModuleError
 from ..schemas import LanguageCode
 from .validation import ValidatedAudio
 
-DEFAULT_SPEECH_MODEL = "gemini-2.5-flash"
+DEFAULT_SPEECH_MODEL = "gemini-3-flash-preview"
 DEFAULT_TIMEOUT_SECONDS = 45.0
 DEFAULT_PROMPT_PATH = (
     Path(__file__).resolve().parents[1] / "prompts" / "road_report_speech.txt"

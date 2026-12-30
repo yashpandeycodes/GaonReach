@@ -344,6 +344,7 @@ def build_member4_network_payload(
                     "geometry": {"type": "Point", "coordinates": list(r["coordinates"])},
                     "properties": {
                         "id": str(r["access_code"]),
+                        "node_id": str(r["node_code"]),
                         "access_node_id": str(r["node_code"]),
                         "cluster_name": str(r["cluster_name"]),
                         "is_synthetic": bool(r["is_synthetic"]),
