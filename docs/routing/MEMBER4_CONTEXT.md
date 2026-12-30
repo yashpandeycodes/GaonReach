@@ -121,7 +121,7 @@ No separate FastAPI app or nested Next.js app may be created.
 | Phase 3 | Graph construction and shortest path | Completed |
 | Phase 4 | Vehicle-aware intelligent routing | Completed |
 | Phase 5 | Alternative routing and handover points | Completed |
-| Phase 6 | Monsoon Reachability Simulator | Pending |
+| Phase 6 | Monsoon Reachability Simulator | Completed |
 | Phase 7 | Infrastructure bottleneck intelligence | Pending |
 | Phase 8 | Advanced map visualisation | Pending |
 | Phase 9 | Backend and AI integration | Pending |

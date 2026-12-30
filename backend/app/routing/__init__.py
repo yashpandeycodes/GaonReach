@@ -83,6 +83,7 @@ from .route_ranking import rank_and_enrich_alternatives
 from .routing_engine import RoutingEngine
 from .routing_policy import CostWeightsConfig, RoutingPolicy, parse_routing_policy
 from .shortest_path import calculate_shortest_path
+from .simulation import MonsoonSimulator
 from .spatial_matching import (
     DEFAULT_MAX_SNAP_DISTANCE_M,
     find_nearest_node,
@@ -102,7 +103,7 @@ from .vehicle_profiles import (
 )
 from .vehicle_routing import calculate_vehicle_route
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "__version__",
@@ -193,4 +194,6 @@ __all__ = [
     "find_handover_point",
     "AccessibilityStatus",
     "analyse_accessibility",
+    # Phase 6 monsoon simulator
+    "MonsoonSimulator",
 ]

@@ -1,0 +1,50 @@
+[
+  {
+    "vehicle": "two_wheeler",
+    "baseline_route_status": "route_found",
+    "simulated_route_status": "route_found",
+    "baseline_distance_m": 969.42,
+    "simulated_distance_m": 969.42,
+    "baseline_households": 12,
+    "simulated_households": 12,
+    "baseline_facilities": 8,
+    "simulated_facilities": 8,
+    "simulated_alternatives_count": 3
+  },
+  {
+    "vehicle": "car",
+    "baseline_route_status": "route_found",
+    "simulated_route_status": "route_found",
+    "baseline_distance_m": 1269.2,
+    "simulated_distance_m": 1269.2,
+    "baseline_households": 8,
+    "simulated_households": 8,
+    "baseline_facilities": 8,
+    "simulated_facilities": 8,
+    "simulated_alternatives_count": 2
+  },
+  {
+    "vehicle": "ambulance",
+    "baseline_route_status": "route_found",
+    "simulated_route_status": "route_found",
+    "baseline_distance_m": 1269.2,
+    "simulated_distance_m": 1269.2,
+    "baseline_households": 7,
+    "simulated_households": 7,
+    "baseline_facilities": 8,
+    "simulated_facilities": 8,
+    "simulated_alternatives_count": 2
+  },
+  {
+    "vehicle": "fire_truck",
+    "baseline_route_status": "route_found",
+    "simulated_route_status": "route_found",
+    "baseline_distance_m": 1269.2,
+    "simulated_distance_m": 1269.2,
+    "baseline_households": 4,
+    "simulated_households": 4,
+    "baseline_facilities": 8,
+    "simulated_facilities": 8,
+    "simulated_alternatives_count": 2
+  }
+]

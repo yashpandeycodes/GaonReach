@@ -1,0 +1,18 @@
+{
+  "scenario_id": "SC-007",
+  "village_id": "V-001",
+  "name": "Moderate Rainfall",
+  "scenario_type": "moderate_rain",
+  "severity_index": 50,
+  "is_simulation": true,
+  "provenance": "simulated",
+  "model_version": "1.0.0-synthetic",
+  "reference_timestamp": "2026-12-30T10:00:00+05:30",
+  "description": "Synthetic moderate rainfall scenario (severity index 50/100) degrading low-lying pond-side and earthen segments.",
+  "explanation": "Demonstrates progressive degradation of waterlogging-prone segments before full closures occur.",
+  "parameters": {
+    "rainfall_intensity_index": 50,
+    "seed": 42
+  },
+  "affected_segments": []
+}

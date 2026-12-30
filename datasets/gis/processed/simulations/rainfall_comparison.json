@@ -1,0 +1,62 @@
+[
+  {
+    "scenario": "normal",
+    "rainfall_intensity": 0.0,
+    "affected_road_count": 0,
+    "closed_road_count": 0,
+    "accessible_households": 12,
+    "accessible_facilities": 8,
+    "route_status": "route_found",
+    "route_distance_m": 976.63,
+    "rerouted": false,
+    "handover_status": "not_required"
+  },
+  {
+    "scenario": "light_rain",
+    "rainfall_intensity": 25.0,
+    "affected_road_count": 4,
+    "closed_road_count": 0,
+    "accessible_households": 12,
+    "accessible_facilities": 8,
+    "route_status": "route_found",
+    "route_distance_m": 1045.26,
+    "rerouted": true,
+    "handover_status": "not_required"
+  },
+  {
+    "scenario": "moderate_rain",
+    "rainfall_intensity": 50.0,
+    "affected_road_count": 13,
+    "closed_road_count": 0,
+    "accessible_households": 12,
+    "accessible_facilities": 8,
+    "route_status": "route_found",
+    "route_distance_m": 1045.26,
+    "rerouted": true,
+    "handover_status": "not_required"
+  },
+  {
+    "scenario": "heavy_rain",
+    "rainfall_intensity": 75.0,
+    "affected_road_count": 16,
+    "closed_road_count": 3,
+    "accessible_households": 12,
+    "accessible_facilities": 8,
+    "route_status": "route_found",
+    "route_distance_m": 1045.26,
+    "rerouted": true,
+    "handover_status": "not_required"
+  },
+  {
+    "scenario": "extreme_rain",
+    "rainfall_intensity": 100.0,
+    "affected_road_count": 29,
+    "closed_road_count": 6,
+    "accessible_households": 11,
+    "accessible_facilities": 8,
+    "route_status": "route_found",
+    "route_distance_m": 1045.26,
+    "rerouted": true,
+    "handover_status": "not_required"
+  }
+]

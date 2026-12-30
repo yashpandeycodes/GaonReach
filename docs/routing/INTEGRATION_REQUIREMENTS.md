@@ -224,4 +224,11 @@ All generated synthetic assets live in `datasets/gis/` (documented in `docs/rout
 - **Member 1:** Exported sample JSON (`datasets/gis/processed/phase5/phase5_accessibility_export.json`) includes `RouteOverlayItem`-compatible `primary` and `alternative` overlays plus `handover_demo` (`handover_candidate`, `vehicle_route`, `remaining_network_distance_m`, `requires_human_confirmation`).
 - Guides: `docs/routing/ALTERNATIVE_ROUTING_GUIDE.md`, `docs/routing/HANDOVER_INTELLIGENCE_GUIDE.md`, `docs/routing/PHASE5_RESULTS.md`.
 
+---
+
+## 9. Phase 6 Monsoon Reachability Simulator Integration
+
+- **Member 1 (UI):** See `docs/routing/SIMULATOR_UI_INTEGRATION.md` and sample payloads in `datasets/gis/processed/simulations/`.
+- **Member 2 (API):** See `docs/routing/SIMULATOR_API_INTEGRATION.md` (`POST /api/v1/simulations/monsoon`, `MonsoonSimulator`).
+
 
