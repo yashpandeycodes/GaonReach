@@ -25,12 +25,13 @@ export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { notify } = useNotifications();
-  const headerLocationLabel =
-    pathname?.startsWith("/live-map") ||
-    pathname?.startsWith("/emergency") ||
-    pathname?.startsWith("/monsoon")
-      ? "India Live Map"
-      : activeVillageName;
+  const headerLocationLabel = pathname?.startsWith("/live-map")
+    ? "India Live Map"
+    : pathname?.startsWith("/emergency")
+      ? "Emergency Route Intelligence"
+      : pathname?.startsWith("/monsoon")
+        ? "Monsoon Scenario Lab"
+        : activeVillageName;
 
   const mockActive = isMockMode();
 
