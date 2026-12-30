@@ -48,8 +48,26 @@ from .interfaces import (
     SimulationResponse,
     VehicleSuitabilityAssessment,
 )
+from .graph_builder import (
+    RoadGraphBuilder,
+    VillageRoadGraph,
+    build_graph_from_dataset,
+    build_road_graph,
+)
+from .graph_validation import compute_graph_statistics, validate_road_graph
+from .route_geometry import build_route_geometry
+from .route_metrics import compute_route_metrics
+from .route_serialization import to_frontend_route_overlay
+from .routing_engine import RoutingEngine
+from .shortest_path import calculate_shortest_path
+from .spatial_matching import (
+    DEFAULT_MAX_SNAP_DISTANCE_M,
+    find_nearest_node,
+    find_nearest_segment,
+    snap_location_to_network,
+)
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "__version__",
@@ -89,4 +107,20 @@ __all__ = [
     "BottleneckAnalysisResult",
     "RoadNetworkGraph",
     "RoutingEngineProtocol",
+    # Phase 3 routing engine
+    "VillageRoadGraph",
+    "RoadGraphBuilder",
+    "build_road_graph",
+    "build_graph_from_dataset",
+    "validate_road_graph",
+    "compute_graph_statistics",
+    "DEFAULT_MAX_SNAP_DISTANCE_M",
+    "find_nearest_node",
+    "find_nearest_segment",
+    "snap_location_to_network",
+    "build_route_geometry",
+    "compute_route_metrics",
+    "calculate_shortest_path",
+    "to_frontend_route_overlay",
+    "RoutingEngine",
 ]
