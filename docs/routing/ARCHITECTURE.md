@@ -86,6 +86,7 @@ No routing graph algorithms run in the browser. No map rendering logic lives in 
   - Critical bottlenecks, articulation nodes, and emergency handover marker.
   - Landmarks and essential facilities (PHC/hospital, school, shelter, panchayat office).
 - Interactive callbacks allow Member 1's pages to capture origin/destination clicks, hovered/selected segments, and route selection without coupling to global app state.
+- **Phase 2 Implementation Status:** Completed across `frontend/src/gis/` (`types`, `constants`, `utils`, `layers`, `hooks`, `data`) and `frontend/src/components/maps/` (`VillageMap`, `RoadLayer`, `FacilityLayer`, `LandmarkLayer`, `ResidentialLayer`, `RouteLayer`, `SimulationLayer`, `MapControls`, `MapLegend`, `MapToolbar`, `MapPopup`, `RoadDetailsPanel`, `MapSearch`, `LocationMarker`, `MapLoadingState`, `MapErrorState`, `MapPreview`). Includes automatic offline basemap fallback if external OSM raster tiles fail.
 
 ### J. Integration with Member 2 and Member 3
 - **Member 2 (FastAPI + PostGIS):** imports `backend/app/routing/` inside API route handlers, supplies road nodes/segments/facilities from PostGIS, and returns Member 4's Pydantic responses directly as JSON/GeoJSON.

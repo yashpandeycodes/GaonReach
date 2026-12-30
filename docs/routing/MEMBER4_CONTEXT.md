@@ -117,7 +117,7 @@ No separate FastAPI app or nested Next.js app may be created.
 |---|---|---|
 | Phase 0 | Repository setup and branch isolation | Completed |
 | Phase 1 | Village dataset and geospatial foundation | Completed |
-| Phase 2 | Interactive MapLibre map | Pending |
+| Phase 2 | Interactive MapLibre map | Completed |
 | Phase 3 | Graph construction and shortest path | Pending |
 | Phase 4 | Vehicle-aware intelligent routing | Pending |
 | Phase 5 | Alternative routing and handover points | Pending |

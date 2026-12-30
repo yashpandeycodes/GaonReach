@@ -65,14 +65,27 @@ Track only verified, completed work as `Completed`. Update this file at the end 
 - **Relevant commit references:** Phase 1 commit on `feature/gis-routing` (`feat(gis): build synthetic village network, geospatial datasets and scenario validation`).
 
 ## Phase 2 — Interactive MapLibre map
-- **Status:** Pending
-- **Implemented features:** Not started.
-- **Files created:** None.
-- **Tests executed:** None.
-- **Remaining issues:** Requires Member 1 Next.js initialization and `maplibre-gl` installation for live browser testing.
-- **Dependencies on other members:** Member 1 (`maplibre-gl`, `@types/geojson`, container sizing).
-- **Integration requirements:** See Member 1 section in `INTEGRATION_REQUIREMENTS.md`.
-- **Relevant commit references:** N/A.
+- **Status:** Completed
+- **Implemented features:**
+  - Implemented typed GIS layer (`frontend/src/gis/`): types, constants (`mapConfig`, `mapColors`, `layerIds`), geodesic/bounds/search/GeoJSON utilities, MapLibre style builders (`roadStyles`, `markerStyles`, `routeStyles`), React hooks (`useVillageMap`, `useMapLayers`, `useMapSelection`, `useGeolocation`), and `demoDataLoader`.
+  - Implemented reusable `VillageMap` and modular MapLibre components (`frontend/src/components/maps/`): `RoadLayer`, `FacilityLayer`, `LandmarkLayer`, `ResidentialLayer`, `RouteLayer`, `SimulationLayer`, `MapControls`, `MapLegend`, `MapToolbar`, `MapPopup`, `RoadDetailsPanel`, `MapSearch`, `LocationMarker`, `MapLoadingState`, `MapErrorState`, `MapContainer`, `MapPreview`, and `VillageMap.module.css`.
+  - Supports 5 modes (`citizen`, `emergency`, `admin`, `simulation`, `preview`), light/dark component themes, automatic offline basemap fallback, nearest-node snapping with distance rejection, road hover/click selection, local search across names/IDs/aliases, browser geolocation (opt-in only), non-destructive simulation overlay, and connected route fixture visualisation.
+  - Created isolated Vite preview runner at `docs/routing/map-preview/` without modifying `frontend/package.json`.
+  - Created Member 1 handover guide at `docs/routing/MAP_INTEGRATION_GUIDE.md`.
+- **Files created:**
+  - `frontend/src/gis/{types,constants,utils,layers,hooks,data}/*`
+  - `frontend/src/components/maps/*` (20 files)
+  - `docs/routing/map-preview/*` (isolated Vite config, `package.json`, `package-lock.json`, `tsconfig.json`, `src/main.tsx`, `.gitignore`)
+  - `docs/routing/MAP_INTEGRATION_GUIDE.md`
+- **Tests executed:**
+  - `npm run typecheck` (`tsc --noEmit` strict mode): **0 errors**.
+  - `npm run build` (`vite build`): **succeeded** (79 modules transformed).
+  - `pytest backend/tests/routing -v -p no:cacheprovider`: **19 passed in 2.45s**.
+  - Browser visual/interactive automation: not executed in this environment (isolated Vite preview ready locally via `npm run dev` on port `5178`).
+- **Remaining issues:** Live browser testing awaits user opening `http://localhost:5178` or Member 1 Next.js integration.
+- **Dependencies on other members:** Member 1 to install `maplibre-gl` + `@types/geojson` and embed `VillageMap` per `MAP_INTEGRATION_GUIDE.md`.
+- **Integration requirements:** Documented in `docs/routing/MAP_INTEGRATION_GUIDE.md` and `docs/routing/INTEGRATION_REQUIREMENTS.md` (Section 5).
+- **Relevant commit references:** Phase 2 commit on `feature/gis-routing` (`feat(gis): implement interactive MapLibre village map, layers, location selection and GIS controls`).
 
 ## Phase 3 — Graph construction and shortest path
 - **Status:** Pending

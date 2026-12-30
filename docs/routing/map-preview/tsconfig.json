@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "typeRoots": ["./node_modules/@types"],
+    "paths": {
+      "@maps/*": ["../../../frontend/src/components/maps/*"],
+      "@gis/*": ["../../../frontend/src/gis/*"],
+      "@datasets/*": ["../../../datasets/gis/*"],
+      "maplibre-gl": ["./node_modules/maplibre-gl"],
+      "geojson": ["./node_modules/@types/geojson"],
+      "react": ["./node_modules/@types/react"],
+      "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"],
+      "react-dom": ["./node_modules/@types/react-dom"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "../../../frontend/src/components/maps/**/*.ts",
+    "../../../frontend/src/components/maps/**/*.tsx",
+    "../../../frontend/src/gis/**/*.ts",
+    "../../../frontend/src/gis/**/*.tsx"
+  ]
+}
