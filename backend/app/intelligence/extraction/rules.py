@@ -65,6 +65,7 @@ CONDITION_PATTERNS: dict[RoadConditionLabel, tuple[str, ...]] = {
         "sadak tuti",
         "टूटी सड़क",
         "सड़क टूटी",
+        "टूटी है",
         "सड़क खराब",
         "क्षतिग्रस्त",
     ),
@@ -85,8 +86,10 @@ CONDITION_PATTERNS: dict[RoadConditionLabel, tuple[str, ...]] = {
         "too narrow",
         "narrow",
         "sankri",
+        "sankra",
         "patli sadak",
         "संकरी",
+        "संकरा",
         "पतली सड़क",
     ),
     RoadConditionLabel.OBSTRUCTION: (

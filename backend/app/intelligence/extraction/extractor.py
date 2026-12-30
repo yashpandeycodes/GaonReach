@@ -42,10 +42,20 @@ def normalize_text(text: str) -> str:
     return _WHITESPACE_RE.sub(" ", text).strip().lower()
 
 
+def _phrase_matches(normalized: str, phrase: str) -> bool:
+    """Match ASCII phrases on word boundaries to prevent substring false positives
+    (for example, preventing 'mandi' from matching inside 'mandir').
+    Non-ASCII/Devanagari phrases fall back to substring matching.
+    """
+    if phrase.isascii():
+        return re.search(rf"\b{re.escape(phrase)}\b", normalized) is not None
+    return phrase in normalized
+
+
 def _match_conditions(normalized: str) -> list[RoadConditionLabel]:
     found: list[RoadConditionLabel] = []
     for label, phrases in CONDITION_PATTERNS.items():
-        if any(phrase in normalized for phrase in phrases):
+        if any(_phrase_matches(normalized, phrase) for phrase in phrases):
             found.append(label)
     return found
 
@@ -53,7 +63,7 @@ def _match_conditions(normalized: str) -> list[RoadConditionLabel]:
 def _match_severity(normalized: str) -> tuple[SeverityLevel, str | None]:
     for level, phrases in SEVERITY_RULES:
         for phrase in phrases:
-            if phrase in normalized:
+            if _phrase_matches(normalized, phrase):
                 return level, f"Report uses severity phrase: '{phrase}'."
     return SeverityLevel.UNKNOWN, None
 
@@ -61,7 +71,7 @@ def _match_severity(normalized: str) -> tuple[SeverityLevel, str | None]:
 def _match_landmarks(normalized: str) -> list[str]:
     found: list[str] = []
     for canonical, phrases in LANDMARK_TERMS.items():
-        if any(phrase in normalized for phrase in phrases):
+        if any(_phrase_matches(normalized, phrase) for phrase in phrases):
             # Avoid duplicating 'school' when 'primary school' already matched.
             if canonical == "school" and "primary school" in found:
                 continue

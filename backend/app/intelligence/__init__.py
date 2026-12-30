@@ -41,8 +41,11 @@ from .schemas import (
     VehiclePassabilityResult,
     VehicleType,
 )
+from .service import GaonReachIntelligenceService
 
 __all__ = [
+    # Orchestration service
+    "GaonReachIntelligenceService",
     # Interfaces & exceptions
     "IntelligenceModuleError",
     "ModuleNotImplementedError",

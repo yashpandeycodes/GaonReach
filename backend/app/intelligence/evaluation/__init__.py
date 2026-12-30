@@ -1,7 +1,11 @@
-"""Evaluation utilities, benchmarks, and metrics for intelligence modules.
+"""Evaluation utilities, benchmarks, and metrics for GaonReach intelligence modules."""
 
-Planned responsibility (later phase):
-- Measure accuracy, precision/recall, and uncertainty calibration on curated
-  samples in `datasets/ai/`.
-- Document failure modes and limitations in `docs/intelligence/`.
-"""
+from .metrics import BinaryCounts, compute_multilabel_counts
+from .runner import evaluate_extraction_fixtures, evaluate_passability_fixtures
+
+__all__ = [
+    "BinaryCounts",
+    "compute_multilabel_counts",
+    "evaluate_extraction_fixtures",
+    "evaluate_passability_fixtures",
+]

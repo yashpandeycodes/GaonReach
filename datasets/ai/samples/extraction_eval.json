@@ -1,0 +1,82 @@
+[
+  {
+    "id": "ext-01",
+    "language": "hi",
+    "text": "स्कूल के पास पानी भरा है और बाइक निकलने में दिक्कत हो रही है।",
+    "expected_conditions": ["waterlogging"],
+    "expected_landmarks": ["school"],
+    "expected_severity": "moderate"
+  },
+  {
+    "id": "ext-02",
+    "language": "en",
+    "text": "Fallen tree has completely blocked the road near Rampur village bridge since morning.",
+    "expected_conditions": ["obstruction"],
+    "expected_landmarks": ["bridge"],
+    "expected_severity": "critical"
+  },
+  {
+    "id": "ext-03",
+    "language": "hi_en",
+    "text": "Primary school ke paas bahut paani bhara hai aur mud bhi hai, ambulance nahi ja sakti.",
+    "expected_conditions": ["waterlogging", "mud"],
+    "expected_landmarks": ["primary school"],
+    "expected_severity": "high"
+  },
+  {
+    "id": "ext-04",
+    "language": "en",
+    "text": "Deep potholes on the road after rain.",
+    "expected_conditions": ["pothole"],
+    "expected_landmarks": [],
+    "expected_severity": "unknown"
+  },
+  {
+    "id": "ext-05",
+    "language": "hi_en",
+    "text": "Mandir ke paas keechad hai subah se.",
+    "expected_conditions": ["mud"],
+    "expected_landmarks": ["temple"],
+    "expected_severity": "unknown"
+  },
+  {
+    "id": "ext-06",
+    "language": "hi",
+    "text": "अस्पताल वाली कच्ची सड़क बहुत खराब और टूटी है।",
+    "expected_conditions": ["unpaved", "damaged_surface"],
+    "expected_landmarks": ["hospital"],
+    "expected_severity": "unknown"
+  },
+  {
+    "id": "ext-07",
+    "language": "en",
+    "text": "Road is clear near the bus stand today.",
+    "expected_conditions": ["normal"],
+    "expected_landmarks": ["bus stand"],
+    "expected_severity": "unknown"
+  },
+  {
+    "id": "ext-08",
+    "language": "hi_en",
+    "text": "Road condition is very kharab, big problem.",
+    "expected_conditions": ["uncertain"],
+    "expected_landmarks": [],
+    "expected_severity": "unknown"
+  },
+  {
+    "id": "ext-09",
+    "language": "en",
+    "text": "Something strange happened near the market.",
+    "expected_conditions": ["uncertain"],
+    "expected_landmarks": ["market"],
+    "expected_severity": "unknown"
+  },
+  {
+    "id": "ext-10",
+    "language": "hi",
+    "text": "तालाब के पास सड़क पर कटाव है और रास्ता संकरा है।",
+    "expected_conditions": ["erosion", "narrow_passage"],
+    "expected_landmarks": ["pond"],
+    "expected_severity": "unknown"
+  }
+]
