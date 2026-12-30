@@ -1,0 +1,204 @@
+{
+  "type": "FeatureCollection",
+  "name": "anandapur_facilities",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "EPSG:4326"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82455,
+          20.29685
+        ]
+      },
+      "properties": {
+        "id": "F-001",
+        "village_id": "V-001",
+        "name": "Primary Health Centre",
+        "category": "health_centre",
+        "access_node_id": "N-011",
+        "description": "Primary rural medical clinic (synthetic demonstration building).",
+        "accessibility_metadata": {
+          "emergency_priority": true,
+          "ramp_available": true
+        },
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8265,
+          20.2964
+        ]
+      },
+      "properties": {
+        "id": "F-002",
+        "village_id": "V-001",
+        "name": "Government School",
+        "category": "school",
+        "access_node_id": "N-012",
+        "description": "Government primary and secondary school (synthetic).",
+        "accessibility_metadata": {
+          "emergency_priority": false,
+          "shelter_capable": true
+        },
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82585,
+          20.29395
+        ]
+      },
+      "properties": {
+        "id": "F-003",
+        "village_id": "V-001",
+        "name": "Gram Panchayat Office",
+        "category": "government_office",
+        "access_node_id": "N-005",
+        "description": "Local administrative office (synthetic).",
+        "accessibility_metadata": {
+          "emergency_priority": true,
+          "parking_available": true
+        },
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82635,
+          20.29115
+        ]
+      },
+      "properties": {
+        "id": "F-004",
+        "village_id": "V-001",
+        "name": "Community Centre",
+        "category": "community_centre",
+        "access_node_id": "N-022",
+        "description": "Multi-purpose village community hall (synthetic).",
+        "accessibility_metadata": {
+          "emergency_priority": true,
+          "shelter_capable": true
+        },
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8221,
+          20.29335
+        ]
+      },
+      "properties": {
+        "id": "F-005",
+        "village_id": "V-001",
+        "name": "Village Market",
+        "category": "market",
+        "access_node_id": "N-003",
+        "description": "Weekly agricultural and daily-needs market area (synthetic).",
+        "accessibility_metadata": {
+          "emergency_priority": false,
+          "peak_congestion": true
+        },
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.82665,
+          20.2916
+        ]
+      },
+      "properties": {
+        "id": "F-006",
+        "village_id": "V-001",
+        "name": "Anganwadi Centre",
+        "category": "child_care",
+        "access_node_id": "N-022",
+        "description": "Early childhood nutrition and care centre near Community Centre (synthetic).",
+        "accessibility_metadata": {
+          "emergency_priority": false,
+          "foot_access_required": false
+        },
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8333,
+          20.29305
+        ]
+      },
+      "properties": {
+        "id": "F-007",
+        "village_id": "V-001",
+        "name": "Emergency Assembly Point",
+        "category": "emergency_assembly",
+        "access_node_id": "N-030",
+        "description": "Elevated open assembly ground east of the canal (synthetic).",
+        "accessibility_metadata": {
+          "emergency_priority": true,
+          "shelter_capable": true
+        },
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.8282,
+          20.2958
+        ]
+      },
+      "properties": {
+        "id": "F-008",
+        "village_id": "V-001",
+        "name": "Water Supply Station",
+        "category": "water_supply",
+        "access_node_id": "N-013",
+        "description": "Overhead tank and village water pumping station (synthetic).",
+        "accessibility_metadata": {
+          "emergency_priority": true,
+          "utility_critical": true
+        },
+        "source": "synthetic",
+        "verification_status": "unverified"
+      }
+    }
+  ]
+}

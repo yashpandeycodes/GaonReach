@@ -1,0 +1,231 @@
+{
+  "village_name": "Anandapur Demo Village",
+  "village_id": "V-001",
+  "provenance": "synthetic",
+  "is_synthetic": true,
+  "crs": "EPSG:4326",
+  "bounding_box": {
+    "bbox": [
+      85.8185,
+      20.2882,
+      85.8333,
+      20.2994
+    ],
+    "min_lon": 85.8185,
+    "min_lat": 20.2882,
+    "max_lon": 85.8333,
+    "max_lat": 20.2994,
+    "center": [
+      85.8259,
+      20.2938
+    ]
+  },
+  "total_road_nodes": 34,
+  "total_road_segments": 48,
+  "total_road_length_m": 9853.61,
+  "average_segment_length_m": 205.28,
+  "average_known_road_width_m": 3.5,
+  "surface_type_distribution": {
+    "concrete": 5,
+    "dirt": 8,
+    "gravel": 15,
+    "mixed": 4,
+    "paved": 16
+  },
+  "road_type_distribution": {
+    "agricultural_road": 5,
+    "approach_road": 2,
+    "bridge": 1,
+    "main_road": 4,
+    "residential_lane": 9,
+    "secondary_road": 21,
+    "service_road": 6
+  },
+  "total_facilities": 8,
+  "total_landmarks": 10,
+  "total_residential_access_points": 12,
+  "waterlogging_prone_road_count": 6,
+  "narrow_road_demo_threshold_m": 2.5,
+  "narrow_road_count": 7,
+  "connected_component_count": 1,
+  "bridge_count": 6,
+  "critical_segment_ids": [
+    "R-001",
+    "R-007",
+    "R-016",
+    "R-035",
+    "R-046",
+    "R-047"
+  ],
+  "independent_cycle_count": 15,
+  "scenario_validation_results": {
+    "demo_a_narrow_lane_vs_bypass": {
+      "origin": "N-001",
+      "destination": "N-011",
+      "shortest_path": {
+        "reachable": true,
+        "nodes": [
+          "N-001",
+          "N-002",
+          "N-003",
+          "N-009",
+          "N-010",
+          "N-011"
+        ],
+        "segments": [
+          "R-001",
+          "R-002",
+          "R-008",
+          "R-009",
+          "R-011"
+        ],
+        "length_m": 969.42
+      },
+      "wide_bypass": {
+        "reachable": true,
+        "nodes": [
+          "N-001",
+          "N-002",
+          "N-003",
+          "N-004",
+          "N-005",
+          "N-012",
+          "N-011"
+        ],
+        "segments": [
+          "R-001",
+          "R-002",
+          "R-003",
+          "R-004",
+          "R-012",
+          "R-013"
+        ],
+        "length_m": 1269.2
+      },
+      "shortest_uses_narrow_lane": true,
+      "bypass_distance_diff_m": 299.78,
+      "passed": true
+    },
+    "demo_b_monsoon_rerouting": {
+      "origin": "N-001",
+      "destination": "N-022",
+      "scenario": "localized_waterlogging",
+      "closed_segments": [
+        "R-027"
+      ],
+      "baseline_route": {
+        "reachable": true,
+        "nodes": [
+          "N-001",
+          "N-002",
+          "N-019",
+          "N-020",
+          "N-021",
+          "N-022"
+        ],
+        "segments": [
+          "R-001",
+          "R-023",
+          "R-024",
+          "R-028",
+          "R-027"
+        ],
+        "length_m": 976.63
+      },
+      "detour_route": {
+        "reachable": true,
+        "nodes": [
+          "N-001",
+          "N-002",
+          "N-003",
+          "N-004",
+          "N-005",
+          "N-022"
+        ],
+        "segments": [
+          "R-001",
+          "R-002",
+          "R-003",
+          "R-004",
+          "R-029"
+        ],
+        "length_m": 1045.26
+      },
+      "baseline_uses_closed_segment": true,
+      "detour_distance_diff_m": 68.63,
+      "passed": true
+    },
+    "demo_c_disconnected_cluster": {
+      "reference_facility": "F-001",
+      "reference_node": "N-011",
+      "scenario": "bridge_closure",
+      "closed_segments": [
+        "R-007"
+      ],
+      "disconnected_nodes": [
+        "N-008",
+        "N-029",
+        "N-030",
+        "N-031",
+        "N-032"
+      ],
+      "disconnected_residential_ids": [
+        "H-009",
+        "H-010",
+        "H-011"
+      ],
+      "disconnected_facility_ids": [
+        "F-007"
+      ],
+      "passed": true
+    },
+    "demo_d_handover_candidate": {
+      "origin": "N-001",
+      "handover_node": "N-026",
+      "destination_node": "N-027",
+      "scenario": "restricted_final_lane",
+      "closed_segments": [
+        "R-035"
+      ],
+      "handover_reachable": true,
+      "final_destination_isolated": true,
+      "passed": true
+    },
+    "demo_e_infrastructure_prioritisation": {
+      "bridge_impacts": [
+        {
+          "segment_id": "R-001",
+          "disconnected_residential_count": 12,
+          "disconnected_facility_count": 8
+        },
+        {
+          "segment_id": "R-007",
+          "disconnected_residential_count": 3,
+          "disconnected_facility_count": 1
+        },
+        {
+          "segment_id": "R-016",
+          "disconnected_residential_count": 1,
+          "disconnected_facility_count": 0
+        },
+        {
+          "segment_id": "R-035",
+          "disconnected_residential_count": 1,
+          "disconnected_facility_count": 0
+        },
+        {
+          "segment_id": "R-046",
+          "disconnected_residential_count": 1,
+          "disconnected_facility_count": 0
+        },
+        {
+          "segment_id": "R-047",
+          "disconnected_residential_count": 0,
+          "disconnected_facility_count": 0
+        }
+      ],
+      "passed": true
+    },
+    "baseline_graph_immutable": true
+  }
+}

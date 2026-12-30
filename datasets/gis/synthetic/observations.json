@@ -1,0 +1,119 @@
+{
+  "village_id": "V-001",
+  "reference_timestamp": "2026-12-30T10:00:00+05:30",
+  "is_synthetic": true,
+  "provenance": "synthetic",
+  "note": "Synthetic baseline observations separated from permanent road geometry. No AI confidence scores or real-world verified claims are fabricated.",
+  "observations": [
+    {
+      "observation_id": "OBS-001",
+      "segment_id": "R-001",
+      "condition": "normal",
+      "severity": "none",
+      "observed_at": "2026-12-30T08:30:00+05:30",
+      "source_type": "community_report",
+      "verification_state": "simulated_verified",
+      "description": "Approach road clear and dry in baseline check (synthetic).",
+      "is_synthetic": true
+    },
+    {
+      "observation_id": "OBS-002",
+      "segment_id": "R-003",
+      "condition": "potholes",
+      "severity": "low",
+      "observed_at": "2026-12-30T07:45:00+05:30",
+      "source_type": "community_report",
+      "verification_state": "unverified",
+      "description": "Minor scattered potholes near Market Main Road (synthetic).",
+      "is_synthetic": true
+    },
+    {
+      "observation_id": "OBS-003",
+      "segment_id": "R-026",
+      "condition": "damaged",
+      "severity": "moderate",
+      "observed_at": "2026-12-29T18:10:00+05:30",
+      "source_type": "voice_report_placeholder",
+      "verification_state": "unverified",
+      "description": "Edge erosion reported near Village Pond West Bank (synthetic).",
+      "is_synthetic": true
+    },
+    {
+      "observation_id": "OBS-004",
+      "segment_id": "R-027",
+      "condition": "waterlogging",
+      "severity": "high",
+      "observed_at": "2026-12-30T06:20:00+05:30",
+      "source_type": "community_report",
+      "verification_state": "unverified",
+      "description": "Standing water along low-lying Pond-Side Road (synthetic).",
+      "is_synthetic": true
+    },
+    {
+      "observation_id": "OBS-005",
+      "segment_id": "R-027",
+      "condition": "normal",
+      "severity": "none",
+      "observed_at": "2026-12-29T11:00:00+05:30",
+      "source_type": "community_report",
+      "verification_state": "disputed",
+      "description": "Conflicting earlier report claiming Pond-Side Road was passable (synthetic).",
+      "is_synthetic": true
+    },
+    {
+      "observation_id": "OBS-006",
+      "segment_id": "R-018",
+      "condition": "muddy",
+      "severity": "moderate",
+      "observed_at": "2026-12-28T16:40:00+05:30",
+      "source_type": "community_report",
+      "verification_state": "unverified",
+      "description": "Soft muddy patches reported on North Cluster Dirt Road (synthetic).",
+      "is_synthetic": true
+    },
+    {
+      "observation_id": "OBS-007",
+      "segment_id": "R-044",
+      "condition": "obstruction",
+      "severity": "moderate",
+      "observed_at": "2026-12-30T09:05:00+05:30",
+      "source_type": "community_report",
+      "verification_state": "unverified",
+      "description": "Temporary debris partially narrowing East Cluster Loop South (synthetic).",
+      "is_synthetic": true
+    },
+    {
+      "observation_id": "OBS-008",
+      "segment_id": "R-016",
+      "condition": "unknown",
+      "severity": "unknown",
+      "observed_at": "2026-11-15T10:00:00+05:30",
+      "source_type": "historical_placeholder",
+      "verification_state": "stale",
+      "description": "No recent report available for North Canal Link; evidence is stale (synthetic).",
+      "is_synthetic": true
+    },
+    {
+      "observation_id": "OBS-009",
+      "segment_id": "R-019",
+      "condition": "unknown",
+      "severity": "unknown",
+      "observed_at": "2026-11-10T09:30:00+05:30",
+      "source_type": "historical_placeholder",
+      "verification_state": "stale",
+      "description": "Incomplete condition evidence on North Cluster Ridge Lane (synthetic).",
+      "is_synthetic": true
+    },
+    {
+      "observation_id": "OBS-010",
+      "segment_id": "R-035",
+      "condition": "damaged",
+      "severity": "high",
+      "observed_at": "2026-12-29T14:20:00+05:30",
+      "source_type": "community_report",
+      "verification_state": "unverified",
+      "description": "Uneven surface and narrow clearance on South Restricted Final Lane (synthetic).",
+      "is_synthetic": true
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "scenario_id": "SC-005",
+  "village_id": "V-001",
+  "name": "Restricted Final Lane (Handover Demo)",
+  "scenario_type": "custom_closure",
+  "is_simulation": true,
+  "provenance": "simulated",
+  "reference_timestamp": "2026-12-30T10:00:00+05:30",
+  "description": "Simulated restriction on the final narrow dirt lane (R-035) serving the South Dead-End Cluster (N-027).",
+  "explanation": "Demonstrates emergency handover point identification: the handover candidate junction N-026 remains reachable along gravel/secondary roads when R-035 is restricted for larger vehicles.",
+  "parameters": {
+    "restriction_type": "narrow_final_lane",
+    "seed": 42
+  },
+  "affected_segments": [
+    {
+      "segment_id": "R-035",
+      "condition": "damaged",
+      "closed": true,
+      "severity": "high",
+      "reason": "Simulated restriction on narrow final residential lane R-035."
+    }
+  ]
+}

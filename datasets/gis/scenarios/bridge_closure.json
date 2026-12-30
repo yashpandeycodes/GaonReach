@@ -1,0 +1,24 @@
+{
+  "scenario_id": "SC-004",
+  "village_id": "V-001",
+  "name": "Canal Bridge Closure",
+  "scenario_type": "custom_closure",
+  "is_simulation": true,
+  "provenance": "simulated",
+  "reference_timestamp": "2026-12-30T10:00:00+05:30",
+  "description": "Simulated structural or flooding closure of the single Canal Bridge (R-007) linking the main village to the East Canal Cluster.",
+  "explanation": "Demonstrates critical bottleneck vulnerability: closing R-007 disconnects the entire East Canal Cluster residential nodes and Emergency Assembly Point from the Primary Health Centre.",
+  "parameters": {
+    "closure_cause": "simulated_bridge_inundation",
+    "seed": 42
+  },
+  "affected_segments": [
+    {
+      "segment_id": "R-007",
+      "condition": "obstruction",
+      "closed": true,
+      "severity": "critical",
+      "reason": "Simulated canal bridge closure isolating East Canal Cluster."
+    }
+  ]
+}

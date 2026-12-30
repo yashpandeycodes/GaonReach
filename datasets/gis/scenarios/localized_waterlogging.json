@@ -1,0 +1,32 @@
+{
+  "scenario_id": "SC-003",
+  "village_id": "V-001",
+  "name": "Localized Waterlogging",
+  "scenario_type": "waterlogging",
+  "is_simulation": true,
+  "provenance": "simulated",
+  "reference_timestamp": "2026-12-30T10:00:00+05:30",
+  "description": "Single-corridor waterlogging closure along Pond-Side Road (R-027) between Pond West Bank and Community Centre Junction.",
+  "explanation": "Demonstrates monsoon rerouting: trips between the main entrance and the Community Centre detour onto the paved/concrete central spine via R-005 and R-029 with a longer total distance.",
+  "parameters": {
+    "rainfall_mm_hr": 35,
+    "waterlogging_level": "localized_high",
+    "seed": 42
+  },
+  "affected_segments": [
+    {
+      "segment_id": "R-027",
+      "condition": "waterlogging",
+      "closed": true,
+      "severity": "high",
+      "reason": "Simulated localized waterlogging closure on Pond-Side Road."
+    },
+    {
+      "segment_id": "R-026",
+      "condition": "waterlogging",
+      "closed": false,
+      "severity": "moderate",
+      "reason": "Simulated pooling reported adjacent to Pond West Bank."
+    }
+  ]
+}

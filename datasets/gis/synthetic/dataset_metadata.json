@@ -1,0 +1,40 @@
+{
+  "dataset_id": "gaonreach-anandapur-v1",
+  "village_id": "V-001",
+  "village_name": "Anandapur Demo Village",
+  "version": "1.0.0",
+  "is_synthetic": true,
+  "provenance": "synthetic",
+  "seed": 42,
+  "generated_reference_timestamp": "2026-12-30T10:00:00+05:30",
+  "crs": "EPSG:4326",
+  "distance_unit": "metres",
+  "width_unit": "metres",
+  "narrow_road_demo_threshold_m": 2.5,
+  "generator_module": "backend/app/routing/data_generation/village_generator.py",
+  "counts": {
+    "nodes": 34,
+    "roads": 48,
+    "facilities": 8,
+    "landmarks": 10,
+    "residential_access": 12,
+    "observations": 10,
+    "scenarios": 5
+  },
+  "bounding_box": {
+    "bbox": [
+      85.8185,
+      20.2882,
+      85.8333,
+      20.2994
+    ],
+    "min_lon": 85.8185,
+    "min_lat": 20.2882,
+    "max_lon": 85.8333,
+    "max_lat": 20.2994,
+    "center": [
+      85.8259,
+      20.2938
+    ]
+  }
+}
