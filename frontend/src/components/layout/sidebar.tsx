@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BarChart3,
+  ChevronRight,
   CloudRain,
   Compass,
   FileWarning,
@@ -29,6 +30,8 @@ const ICON_MAP: Record<NavigationItem["icon"], typeof Compass> = {
   "shield-check": ShieldCheck,
   "bar-chart": BarChart3,
 };
+
+const GENERAL_IDS = new Set(["foundation", "reports", "emergency", "monsoon"]);
 
 const FOCUS_RING_CLASS =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gr-focus-ring)]/75 focus-visible:ring-offset-0";
@@ -114,85 +117,135 @@ function SidebarContent({
         </div>
       ) : null}
 
-      {/* Primary navigation */}
+      {/* Primary navigation — grouped Pro Sidebar rhythm in GaonReach palette */}
       <nav
         aria-label="Primary navigation"
         className={cn(
-          "flex-1 overflow-y-auto py-4",
-          collapsed ? "px-2.5" : "px-3",
+          "flex-1 overflow-y-auto py-5",
+          collapsed ? "px-2.5" : "px-3.5",
         )}
       >
-        {!collapsed ? (
-          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400/90">
-            Workspace Modules
-          </p>
-        ) : null}
-        <ul className="space-y-1">
-          {PRIMARY_NAVIGATION.map((item) => {
-            const Icon = ICON_MAP[item.icon];
-            const isActive = isRouteActive(pathname, item);
+        {[
+          {
+            heading: "General",
+            items: PRIMARY_NAVIGATION.filter((item) => GENERAL_IDS.has(item.id)),
+          },
+          {
+            heading: "Operations",
+            items: PRIMARY_NAVIGATION.filter((item) => !GENERAL_IDS.has(item.id)),
+          },
+        ]
+          .filter((group) => group.items.length > 0)
+          .map((group, groupIndex) => (
+            <div
+              key={group.heading}
+              className={cn(groupIndex > 0 ? "mt-6" : undefined)}
+            >
+              {!collapsed ? (
+                <p className="mb-2.5 px-3 text-[11px] font-semibold tracking-wide text-slate-400/75">
+                  {group.heading}
+                </p>
+              ) : groupIndex > 0 ? (
+                <div
+                  aria-hidden="true"
+                  className="mx-auto my-3 h-px w-6 bg-white/[0.08]"
+                />
+              ) : null}
 
-            return (
-              <li key={item.id}>
-                <Link
-                  href={item.href}
-                  onClick={(e) => handleNavClick(item, e)}
-                  aria-current={isActive ? "page" : undefined}
-                  aria-label={collapsed ? item.label : undefined}
-                  title={collapsed ? item.label : undefined}
-                  className={cn(
-                    "group relative flex items-center rounded-md py-2 text-[13.5px] font-medium transition-colors duration-150",
-                    collapsed ? "justify-center px-2" : "justify-between gap-2 px-3",
-                    FOCUS_RING_CLASS,
-                    isActive
-                      ? "bg-[var(--gr-emerald-500)]/[0.11] text-[var(--gr-text-inverse)] ring-1 ring-inset ring-[var(--gr-emerald-400)]/25"
-                      : "text-slate-300/90 hover:bg-white/[0.05] hover:text-[var(--gr-text-inverse)]",
-                  )}
-                >
-                  {/* Emerald active-state rail */}
-                  {isActive ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-1.5 bottom-1.5 left-0 w-[2.5px] rounded-r-full bg-[var(--gr-emerald-500)]"
-                    />
-                  ) : null}
+              <ul className="space-y-1">
+                {group.items.map((item) => {
+                  const Icon = ICON_MAP[item.icon];
+                  const isActive = isRouteActive(pathname, item);
 
-                  <span
-                    className={cn(
-                      "flex min-w-0 items-center",
-                      collapsed ? "justify-center" : "gap-2.5",
-                    )}
-                  >
-                    <Icon
-                      className={cn(
-                        "h-[17px] w-[17px] shrink-0 transition-colors duration-150",
-                        isActive
-                          ? "text-[var(--gr-emerald-400)]"
-                          : "text-slate-400 group-hover:text-slate-200",
-                      )}
-                    />
-                    {!collapsed ? (
-                      <span className="truncate leading-5">{item.label}</span>
-                    ) : null}
-                  </span>
+                  return (
+                    <li key={item.id}>
+                      <Link
+                        href={item.href}
+                        onClick={(e) => handleNavClick(item, e)}
+                        aria-current={isActive ? "page" : undefined}
+                        aria-label={collapsed ? item.label : undefined}
+                        title={collapsed ? item.label : undefined}
+                        className={cn(
+                          "group relative flex items-center rounded-lg py-2.5 text-[13.5px] font-medium transition-all duration-150",
+                          collapsed
+                            ? "justify-center px-2"
+                            : "justify-between gap-2 px-3",
+                          FOCUS_RING_CLASS,
+                          isActive
+                            ? "bg-[var(--gr-emerald-500)]/[0.12] text-[var(--gr-text-inverse)] ring-1 ring-inset ring-[var(--gr-emerald-400)]/25"
+                            : "text-slate-300/90 hover:bg-white/[0.05] hover:text-[var(--gr-text-inverse)]",
+                        )}
+                      >
+                        {/* Emerald active-state rail */}
+                        {isActive ? (
+                          <span
+                            aria-hidden="true"
+                            className="absolute top-2 bottom-2 left-0 w-[3px] rounded-r-full bg-[var(--gr-emerald-400)]"
+                          />
+                        ) : null}
 
-                  {!collapsed && item.badge ? (
-                    <span
-                      className={cn(
-                        "shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-medium leading-none tracking-wide",
-                        isActive
-                          ? "border-[var(--gr-emerald-400)]/30 bg-[var(--gr-emerald-500)]/15 text-[var(--gr-emerald-100)]"
-                          : "border-white/[0.08] bg-white/[0.04] text-slate-300/85 group-hover:border-white/[0.14] group-hover:text-slate-200",
-                      )}
-                    >
-                      {item.badge}
-                    </span>
-                  ) : null}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                        <span
+                          className={cn(
+                            "flex min-w-0 items-center",
+                            collapsed ? "justify-center gap-1.5" : "gap-3",
+                          )}
+                        >
+                          <Icon
+                            className={cn(
+                              "h-[18px] w-[18px] shrink-0 transition-colors duration-150",
+                              isActive
+                                ? "text-[var(--gr-emerald-400)]"
+                                : "text-[var(--gr-emerald-400)]/75 group-hover:text-[var(--gr-emerald-400)]",
+                            )}
+                          />
+                          {!collapsed ? (
+                            <span className="truncate leading-5">
+                              {item.label}
+                            </span>
+                          ) : (
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                "h-1 w-1 rounded-full transition-colors",
+                                isActive
+                                  ? "bg-[var(--gr-emerald-400)]"
+                                  : "bg-white/25 group-hover:bg-[var(--gr-emerald-400)]/70",
+                              )}
+                            />
+                          )}
+                        </span>
+
+                        {!collapsed ? (
+                          <span className="flex shrink-0 items-center gap-2">
+                            {item.badge ? (
+                              <span
+                                className={cn(
+                                  "rounded-full px-2 py-0.5 text-[10px] font-semibold leading-none tracking-wide",
+                                  isActive
+                                    ? "bg-[var(--gr-emerald-500)]/25 text-[var(--gr-emerald-100)]"
+                                    : "bg-[var(--gr-emerald-500)]/15 text-[var(--gr-emerald-300)] group-hover:bg-[var(--gr-emerald-500)]/25",
+                                )}
+                              >
+                                {item.badge}
+                              </span>
+                            ) : null}
+                            <ChevronRight
+                              className={cn(
+                                "h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5",
+                                isActive
+                                  ? "text-[var(--gr-emerald-400)]"
+                                  : "text-slate-500 group-hover:text-slate-300",
+                              )}
+                            />
+                          </span>
+                        ) : null}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
       </nav>
 
       {/* Bottom status panel */}
