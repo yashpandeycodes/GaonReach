@@ -57,8 +57,14 @@ export async function calculateRoutes(
   >("/routes/calculate", {
     village_id: request.village.id,
     vehicle: mappedVehicle.value,
-    origin: { type: "Point", coordinates: origin.coordinates },
-    destination: { type: "Point", coordinates: destination.coordinates },
+    origin: {
+      node_id: origin.nodeId,
+      coordinates: origin.coordinates,
+    },
+    destination: {
+      node_id: destination.nodeId,
+      coordinates: destination.coordinates,
+    },
   });
 
   return {

@@ -118,7 +118,7 @@ export function CitizenReportsWorkspace() {
       if (!isMockMode() && files.length > 0) {
         const uploaded = await uploadReportMedia(
           files[0],
-          "photo",
+          "image",
           newReport.villageId,
         );
         photoMediaId = uploaded.media_id;

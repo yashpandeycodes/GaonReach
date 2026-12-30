@@ -137,12 +137,21 @@ export interface CanonicalRouteItem {
   explanation: string;
 }
 
+export interface CanonicalRouteEndpointRef {
+  node_id?: string | null;
+  coordinates?: [number, number] | null;
+}
+
 export interface CanonicalRouteCalculateRequest {
   village_id: string;
   vehicle: CanonicalVehicleCategory;
-  origin: CanonicalGeoJsonPoint;
-  destination: CanonicalGeoJsonPoint;
+  origin: CanonicalRouteEndpointRef;
+  destination: CanonicalRouteEndpointRef;
   scenario_id?: string | null;
+  max_alternatives?: number;
+  avoid_segment_ids?: string[];
+  prefer_verified_roads?: boolean;
+  requested_at?: string | null;
 }
 
 export interface CanonicalRouteCalculateResponse {
@@ -182,9 +191,21 @@ export interface CanonicalReportSubmitRequest {
 
 export interface CanonicalMediaUploadResponse {
   media_id: string;
-  media_type: "photo" | "voice";
-  signed_preview_url: string;
+  media_type: "image" | "voice";
+  signed_preview_url: string | null;
   expires_at: string;
+}
+
+export interface CanonicalPaginationMeta {
+  page: number;
+  page_size: number;
+  total_items: number;
+  total_pages: number;
+}
+
+export interface CanonicalReportListData {
+  items: CanonicalReportSummary[];
+  pagination: CanonicalPaginationMeta;
 }
 
 export interface CanonicalReportSummary {
