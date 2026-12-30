@@ -74,5 +74,5 @@ export const VEHICLE_CATEGORIES = [
   { id: "two-wheeler", label: "Two-Wheeler" },
   { id: "car", label: "Light Car / Jeep" },
   { id: "ambulance", label: "Ambulance" },
-  { id: "truck", label: "Heavy / Relief Vehicle" },
+  { id: "truck", label: "Fire Tender" },
 ] as const;

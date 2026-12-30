@@ -21,7 +21,12 @@ import {
   type ReportStatus,
 } from "@/lib/mock-reports";
 import { useNotifications } from "@/hooks/use-notifications";
-import { normalizeApiError, submitReport } from "@/services";
+import {
+  isMockMode,
+  normalizeApiError,
+  submitReport,
+  uploadReportMedia,
+} from "@/services";
 import { formatTimestamp, cn } from "@/lib/utils";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -107,8 +112,18 @@ export function CitizenReportsWorkspace() {
     setSortBy("newest");
   };
 
-  const handleSubmitReport = async (newReport: CitizenReport) => {
+  const handleSubmitReport = async (newReport: CitizenReport, files: File[] = []) => {
     try {
+      let photoMediaId: string | null = null;
+      if (!isMockMode() && files.length > 0) {
+        const uploaded = await uploadReportMedia(
+          files[0],
+          "photo",
+          newReport.villageId,
+        );
+        photoMediaId = uploaded.media_id;
+      }
+
       await submitReport({
         village_id: newReport.villageId,
         segment_id: newReport.roadCode,
@@ -122,7 +137,7 @@ export function CitizenReportsWorkspace() {
         description: newReport.description,
         landmark_text: newReport.landmark || null,
         observed_at: newReport.submittedAt,
-        photo_media_id: null,
+        photo_media_id: photoMediaId,
         voice_media_id: null,
       });
     } catch (err) {
@@ -139,7 +154,9 @@ export function CitizenReportsWorkspace() {
     setSelectedReportId(newReport.id);
     notify({
       title: `Report ${newReport.id} saved locally`,
-      message: "Added to your demo session (no backend API called).",
+      message: isMockMode()
+        ? "Added to your demo session (no backend API called)."
+        : "Uploaded media and submitted report to backend API.",
       variant: "success",
     });
   };

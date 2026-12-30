@@ -33,7 +33,7 @@ import {
 import { cn } from "@/lib/utils";
 
 interface SubmitReportFormProps {
-  onSubmitReport: (report: CitizenReport) => void;
+  onSubmitReport: (report: CitizenReport, files?: File[]) => void | Promise<void>;
   onViewReport: (reportId: string) => void;
 }
 
@@ -70,6 +70,7 @@ export function SubmitReportForm({
 
   // Attachments & form state
   const [attachments, setAttachments] = useState<ReportAttachment[]>([]);
+  const [rawFilesById, setRawFilesById] = useState<Record<string, File>>({});
   const [errors, setErrors] = useState<FormErrors>({});
   const [submittedReport, setSubmittedReport] = useState<CitizenReport | null>(null);
 
@@ -143,6 +144,7 @@ export function SubmitReportForm({
     }
 
     const nextItems: ReportAttachment[] = [];
+    const nextFileMap: Record<string, File> = {};
     for (const file of files) {
       if (!file.type.startsWith("image/")) {
         setErrors((prev) => ({
@@ -160,10 +162,12 @@ export function SubmitReportForm({
         event.target.value = "";
         return;
       }
+      const id = createClientId("img");
       const previewUrl = URL.createObjectURL(file);
       objectUrlsRef.current.push(previewUrl);
+      nextFileMap[id] = file;
       nextItems.push({
-        id: createClientId("img"),
+        id,
         name: file.name,
         previewUrl,
         sizeLabel: `${Math.max(1, Math.round(file.size / 1024))} KB`,
@@ -171,12 +175,18 @@ export function SubmitReportForm({
     }
 
     setAttachments((prev) => [...prev, ...nextItems]);
+    setRawFilesById((prev) => ({ ...prev, ...nextFileMap }));
     setErrors((prev) => ({ ...prev, photos: undefined }));
     event.target.value = "";
   };
 
   const handleRemoveAttachment = (id: string) => {
     setAttachments((prev) => prev.filter((item) => item.id !== id));
+    setRawFilesById((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
   };
 
   const validate = (): { ok: boolean; coords: ReportCoordinates | null } => {
@@ -272,7 +282,10 @@ export function SubmitReportForm({
       isMock: true,
     };
 
-    onSubmitReport(newReport);
+    const filesToUpload = attachments
+      .map((a) => rawFilesById[a.id])
+      .filter((f): f is File => Boolean(f));
+    onSubmitReport(newReport, filesToUpload);
     setSubmittedReport(newReport);
   };
 
@@ -286,6 +299,7 @@ export function SubmitReportForm({
     setGpsStatus("idle");
     setGpsMessage("");
     setAttachments([]);
+    setRawFilesById({});
     setErrors({});
     setSubmittedReport(null);
   };

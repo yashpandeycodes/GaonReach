@@ -164,14 +164,15 @@ export function simulateRoad(
 ): SimulatedRoadResult {
   const baselineStatus = getBaselineStatus(road);
   const clampedRain = Math.max(0, Math.min(120, rainfallMmHr));
-  const rainFactor = clampedRain / 110; // normalized ~0..1.09
+  // Normalize strictly onto 0..1 across the full 0..120 mm/hr slider range
+  const rainFactor = clampedRain / 120;
   const surfaceSensitivity = getSurfaceSensitivity(road.surfaceType);
   const baseRisk = getConditionBaseRisk(road.condition);
 
   const rawScore =
     clampedRain === 0
       ? baseRisk
-      : baseRisk + rainFactor * surfaceSensitivity * 68;
+      : baseRisk + rainFactor * surfaceSensitivity * (100 - baseRisk);
   const riskScore = Math.round(Math.max(0, Math.min(100, rawScore)));
 
   let simulatedStatus: AccessibilityStatus = baselineStatus;

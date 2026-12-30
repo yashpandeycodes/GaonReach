@@ -12,13 +12,18 @@ All backend communication is isolated under `src/services/` and gated by `isMock
 | Service | Endpoints | UI Status |
 |---|---|---|
 | `routes.service.ts` | `POST /api/v1/routes/calculate` | Connected in `/emergency` |
-| `reports.service.ts` | `GET /POST /api/v1/reports`, `POST /api/v1/reports/media` | `submitReport` connected in `/reports` |
-| `verification.service.ts` | `POST /api/v1/reports/{id}/verify` | `verifyReport` connected in `/verification` |
+| `reports.service.ts` | `GET /POST /api/v1/reports`, `POST /api/v1/reports/media` | 2-step media upload + `submitReport` connected in `/reports` |
+| `verification.service.ts` | `POST /api/v1/reports/{id}/verify` | `verifyReport` connected in `/verification` (`approved → confirmed`, `rejected → rejected`, `needs_info → disputed`) |
 | `villages.service.ts` | `GET /api/v1/villages/*` | Ready; UI uses canonical `V-001` JSON fixtures |
 | `analytics.service.ts` | `GET /api/v1/villages/{id}/analytics`, `/bottlenecks` | Ready; UI aggregates local datasets |
-| `simulations.service.ts` | `GET /api/v1/simulations/scenarios`, `POST /api/v1/simulations/monsoon` | Ready; UI runs deterministic demo simulation |
+| `simulations.service.ts` | `GET /api/v1/simulations/scenarios`, `POST /api/v1/simulations/monsoon` | Ready; UI runs deterministic `0–100` demo simulation |
 
-## Pending Team Decisions
-1. **Vehicle enum:** Frontend `"truck"` (*Heavy / Relief Vehicle*) is intentionally kept **unresolved** in `toCanonicalVehicle()` — never silently mapped to `fire_truck` until Member 2 & Member 4 confirm.
-2. **Verification `needs_info`:** Currently maps to canonical `disputed`; confirm whether a dedicated workflow state will be added.
-3. **Auth:** Attach Supabase Bearer JWT in the request interceptor of `api-client.ts` once auth is wired (`NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` only).
+## Phase 4A Alignment Status
+1. **Vehicle enum:** Frontend `"truck"` (**Fire Tender**) now maps bidirectionally to canonical `"fire_truck"`, matching `vehicle_profiles.json` and `ENUMS.md`.
+2. **Two-step report media upload:** In live mode (`!isMockMode()`), `citizen-reports-workspace.tsx` uploads the selected photo via `POST /api/v1/reports/media` first and passes `photo_media_id` to `POST /api/v1/reports`.
+3. **Monsoon severity index:** Strictly normalized onto `0–100` across the full `0–120 mm/hr` slider range using `baseRisk + (rain / 120) * surfaceSensitivity * (100 - baseRisk)`.
+4. **Verification compatibility:** All verification decisions map cleanly to canonical backend enums (`confirmed`, `rejected`, `disputed`).
+
+## Remaining Before Full Live Cutover
+- Install `@supabase/supabase-js`, add `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and attach the Bearer JWT in `api-client.ts` once Member 2 enables `GET /api/v1/users/me`.
+- Flip `NEXT_PUBLIC_USE_MOCK_DATA=false` after Member 2 implements the domain FastAPI endpoints.
