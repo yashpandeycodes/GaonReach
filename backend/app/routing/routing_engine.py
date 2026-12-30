@@ -10,6 +10,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Collection, Sequence
 
+from .access_boundary import detect_access_boundary
+from .accessibility_analysis import analyse_accessibility as _analyse_accessibility
+from .alternatives import calculate_alternative_routes as _calculate_alternative_routes
 from .constants import SimulationScenario, VehicleCategory
 from .exceptions import InvalidCoordinateError
 from .graph_builder import (
@@ -18,9 +21,12 @@ from .graph_builder import (
     build_road_graph,
 )
 from .graph_validation import compute_graph_statistics, validate_road_graph
+from .handover import find_handover_point as _find_handover_point
 from .interfaces import (
+    AlternativeRoute,
     GeoJSONLineString,
     GeoJSONPoint,
+    HandoverPointResult,
     NearestSegmentMatch,
     NoSupportedRouteResponse,
     RoadNode,
@@ -29,8 +35,10 @@ from .interfaces import (
     RouteCalculationResponse,
     VehicleSuitabilityAssessment,
 )
+from .reachability import analyze_reachability as _analyze_reachability
 from .route_comparison import compare_routes as _compare_routes
 from .route_comparison import compare_vehicles as _compare_vehicles
+from .route_diversity import DiversityConfig
 from .route_serialization import to_frontend_route_overlay
 from .routing_policy import CostWeightsConfig, RoutingPolicy
 from .shortest_path import calculate_shortest_path
@@ -469,4 +477,188 @@ class RoutingEngine:
             scenario_overrides=scenario_overrides,
             reference_time=reference_time,
             algorithm=algorithm,
+        )
+
+    def alternative_routes(
+        self,
+        origin_node_id: str,
+        destination_node_id: str,
+        *,
+        vehicle: VehicleCategory | str = VehicleCategory.AMBULANCE,
+        assessments: Sequence[VehicleSuitabilityAssessment | dict[str, Any]] | None = None,
+        policy: RoutingPolicy | str = RoutingPolicy.VEHICLE_AWARE,
+        max_alternatives: int = 3,
+        excluded_segment_ids: Collection[str] | None = None,
+        scenario_overrides: dict[str, Any] | Sequence[dict[str, Any]] | None = None,
+        reference_time: datetime | None = None,
+        algorithm: str = "dijkstra",
+        diversity_config: DiversityConfig | None = None,
+    ) -> dict[str, Any]:
+        """Compute primary vehicle-aware route plus diverse alternatives."""
+        return _calculate_alternative_routes(
+            self._road_graph,
+            origin_node_id,
+            destination_node_id,
+            vehicle=vehicle,
+            assessments=assessments,
+            policy=policy,
+            max_alternatives=max_alternatives,
+            excluded_segment_ids=excluded_segment_ids,
+            scenario_overrides=scenario_overrides,
+            reference_time=reference_time,
+            algorithm=algorithm,
+            diversity_config=diversity_config,
+        )
+
+    def calculate_alternative_routes(
+        self,
+        request: RouteCalculationRequest,
+        suitability: Sequence[VehicleSuitabilityAssessment] = (),
+        *,
+        policy: RoutingPolicy | str = RoutingPolicy.VEHICLE_AWARE,
+    ) -> list[AlternativeRoute]:
+        """Phase 0 protocol-compatible alternative route list."""
+        try:
+            origin_snap = self.snap_location(request.origin.coordinates)
+            dest_snap = self.snap_location(request.destination.coordinates)
+        except InvalidCoordinateError:
+            return []
+
+        bundle = self.alternative_routes(
+            origin_snap["nearest_node_id"],
+            dest_snap["nearest_node_id"],
+            vehicle=request.vehicle,
+            assessments=suitability,
+            policy=policy,
+            max_alternatives=request.max_alternatives,
+            excluded_segment_ids=request.avoid_segment_ids,
+            reference_time=request.requested_at,
+        )
+        return [
+            AlternativeRoute(
+                route_id=alt["route_id"],
+                rank=alt["rank"],
+                segment_ids=alt["segment_ids"],
+                geometry=GeoJSONLineString(
+                    coordinates=[tuple(pt) for pt in alt["geometry"]["coordinates"]]
+                ),
+                total_distance_m=alt["total_distance_m"],
+                cost_score=alt["cost_score"],
+                uncertainty_flags=alt.get("uncertainty_flags", []),
+                similarity_ratio=alt.get("overlap_ratio"),
+                explanation=alt.get("explanation"),
+            )
+            for alt in bundle["alternatives"]
+        ]
+
+    def reachable_network(
+        self,
+        origin_node_id: str,
+        *,
+        vehicle: VehicleCategory | str = VehicleCategory.AMBULANCE,
+        assessments: Sequence[VehicleSuitabilityAssessment | dict[str, Any]] | None = None,
+        policy: RoutingPolicy | str = RoutingPolicy.VEHICLE_AWARE,
+        excluded_segment_ids: Collection[str] | None = None,
+        scenario_overrides: dict[str, Any] | Sequence[dict[str, Any]] | None = None,
+        reference_time: datetime | None = None,
+    ) -> dict[str, Any]:
+        """Compute vehicle-reachable nodes, segments, facilities, and residences."""
+        return _analyze_reachability(
+            self._road_graph,
+            origin_node_id,
+            vehicle=vehicle,
+            assessments=assessments,
+            policy=policy,
+            excluded_segment_ids=excluded_segment_ids,
+            scenario_overrides=scenario_overrides,
+            reference_time=reference_time,
+        )
+
+    def access_boundary(
+        self,
+        origin_node_id: str,
+        destination_node_id: str,
+        *,
+        vehicle: VehicleCategory | str = VehicleCategory.AMBULANCE,
+        assessments: Sequence[VehicleSuitabilityAssessment | dict[str, Any]] | None = None,
+        policy: RoutingPolicy | str = RoutingPolicy.VEHICLE_AWARE,
+        excluded_segment_ids: Collection[str] | None = None,
+        scenario_overrides: dict[str, Any] | Sequence[dict[str, Any]] | None = None,
+        reference_time: datetime | None = None,
+    ) -> dict[str, Any]:
+        """Identify boundary edges separating reachable and blocked regions."""
+        return detect_access_boundary(
+            self._road_graph,
+            origin_node_id,
+            destination_node_id,
+            vehicle=vehicle,
+            assessments=assessments,
+            policy=policy,
+            excluded_segment_ids=excluded_segment_ids,
+            scenario_overrides=scenario_overrides,
+            reference_time=reference_time,
+        )
+
+    def find_handover_point(
+        self,
+        origin_node_id: str,
+        destination_node_id: str,
+        *,
+        vehicle: VehicleCategory | str = VehicleCategory.AMBULANCE,
+        assessments: Sequence[VehicleSuitabilityAssessment | dict[str, Any]] | None = None,
+        policy: RoutingPolicy | str = RoutingPolicy.VEHICLE_AWARE,
+        handover_candidates: Sequence[dict[str, Any]] | None = None,
+        excluded_segment_ids: Collection[str] | None = None,
+        scenario_overrides: dict[str, Any] | Sequence[dict[str, Any]] | None = None,
+        reference_time: datetime | None = None,
+        algorithm: str = "dijkstra",
+    ) -> dict[str, Any]:
+        """Evaluate emergency handover candidates when direct access is unavailable."""
+        return _find_handover_point(
+            self._road_graph,
+            origin_node_id,
+            destination_node_id,
+            vehicle=vehicle,
+            assessments=assessments,
+            policy=policy,
+            handover_candidates=handover_candidates,
+            excluded_segment_ids=excluded_segment_ids,
+            scenario_overrides=scenario_overrides,
+            reference_time=reference_time,
+            algorithm=algorithm,
+        )
+
+    def analyse_accessibility(
+        self,
+        origin_node_id: str,
+        destination_node_id: str,
+        *,
+        vehicle: VehicleCategory | str = VehicleCategory.AMBULANCE,
+        assessments: Sequence[VehicleSuitabilityAssessment | dict[str, Any]] | None = None,
+        policy: RoutingPolicy | str = RoutingPolicy.VEHICLE_AWARE,
+        max_alternatives: int = 3,
+        excluded_segment_ids: Collection[str] | None = None,
+        scenario_overrides: dict[str, Any] | Sequence[dict[str, Any]] | None = None,
+        handover_candidates: Sequence[dict[str, Any]] | None = None,
+        reference_time: datetime | None = None,
+        algorithm: str = "dijkstra",
+        diversity_config: DiversityConfig | None = None,
+        include_reachability: bool = True,
+    ) -> dict[str, Any]:
+        """Combined Phase 5 accessibility, alternatives, boundary, and handover analysis."""
+        return _analyse_accessibility(
+            self._road_graph,
+            origin_node_id,
+            destination_node_id,
+            vehicle=vehicle,
+            assessments=assessments,
+            policy=policy,
+            max_alternatives=max_alternatives,
+            excluded_segment_ids=excluded_segment_ids,
+            scenario_overrides=scenario_overrides,
+            handover_candidates=handover_candidates,
+            reference_time=reference_time,
+            algorithm=algorithm,
+            diversity_config=diversity_config,
+            include_reachability=include_reachability,
         )

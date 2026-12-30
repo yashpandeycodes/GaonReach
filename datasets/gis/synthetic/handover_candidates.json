@@ -1,0 +1,58 @@
+{
+  "dataset_id": "gaonreach-handover-candidates-v1",
+  "village_id": "V-001",
+  "is_synthetic": true,
+  "is_simulated": true,
+  "provenance": "synthetic_demo_config",
+  "disclaimer": "Synthetic demonstration handover candidates for Anandapur Demo Village (V-001). None of these locations are field-verified emergency staging sites.",
+  "candidates": [
+    {
+      "candidate_id": "HP-001",
+      "node_id": "N-026",
+      "name": "South Lane Handover Point",
+      "category": "junction_turnaround",
+      "source": "synthetic",
+      "verification_state": "simulated_verified",
+      "is_simulated": true,
+      "supported_vehicles": ["two_wheeler", "car", "ambulance", "fire_truck"],
+      "last_assessed_at": "2026-12-30T09:00:00+05:30",
+      "notes": "Synthetic staging junction before narrow South Restricted Final Lane (R-035)."
+    },
+    {
+      "candidate_id": "HP-002",
+      "node_id": "N-007",
+      "name": "Canal West Bank Junction",
+      "category": "bridge_staging",
+      "source": "synthetic",
+      "verification_state": "simulated_verified",
+      "is_simulated": true,
+      "supported_vehicles": ["two_wheeler", "car", "ambulance", "fire_truck"],
+      "last_assessed_at": "2026-12-30T09:00:00+05:30",
+      "notes": "Synthetic staging point on the west bank before Canal Bridge (R-007)."
+    },
+    {
+      "candidate_id": "HP-003",
+      "node_id": "N-013",
+      "name": "Water Tank North-East Junction",
+      "category": "open_junction",
+      "source": "synthetic",
+      "verification_state": "unverified",
+      "is_simulated": true,
+      "supported_vehicles": ["two_wheeler", "car", "ambulance"],
+      "last_assessed_at": "2026-11-20T10:00:00+05:30",
+      "notes": "Unverified junction near Water Tank; requires field confirmation before operational use."
+    },
+    {
+      "candidate_id": "HP-004",
+      "node_id": "N-025",
+      "name": "South-West Field Junction",
+      "category": "field_turnaround",
+      "source": "synthetic",
+      "verification_state": "unverified",
+      "is_simulated": true,
+      "supported_vehicles": ["two_wheeler", "car", "ambulance"],
+      "last_assessed_at": "2026-12-28T15:00:00+05:30",
+      "notes": "Unverified secondary junction along South-West Field Road."
+    }
+  ]
+}

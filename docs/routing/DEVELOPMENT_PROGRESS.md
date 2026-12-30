@@ -133,14 +133,24 @@ Track only verified, completed work as `Completed`. Update this file at the end 
 - **Relevant commit references:** Phase 4 commit on `feature/gis-routing` (`feat(routing): implement explainable vehicle-aware routing and configurable road constraints`).
 
 ## Phase 5 — Alternative routing and handover points
-- **Status:** Pending
-- **Implemented features:** Not started.
-- **Files created:** None.
-- **Tests executed:** None.
-- **Remaining issues:** None.
-- **Dependencies on other members:** None.
-- **Integration requirements:** None yet.
-- **Relevant commit references:** N/A.
+- **Status:** Completed
+- **Implemented features:**
+  - Implemented Yen's K-shortest loopless path algorithm on `MultiDiGraph` (`alternatives.py`) preserving parallel edges and Phase 4 vehicle constraints.
+  - Implemented distance-weighted overlap & diversity filtering (`route_diversity.py`, default max overlap `0.80`) and deterministic ranking/explanations (`route_ranking.py`).
+  - Implemented directed reachability analysis (`reachability.py`), destination-relevant boundary detection (`access_boundary.py`), emergency handover candidate validation & ranking (`handover.py`), and unified `analyse_accessibility` (`accessibility_analysis.py`).
+  - Created synthetic handover candidates fixture (`datasets/gis/synthetic/handover_candidates.json`) and Phase 5 export (`datasets/gis/processed/phase5/phase5_accessibility_export.json`).
+  - Extended `RoutingEngine` and created `demo_advanced_routing.py`.
+- **Files created:**
+  - `backend/app/routing/{route_diversity.py,route_ranking.py,alternatives.py,reachability.py,access_boundary.py,handover.py,accessibility_analysis.py,demo_advanced_routing.py}`
+  - `datasets/gis/synthetic/handover_candidates.json`
+  - `datasets/gis/processed/phase5/phase5_accessibility_export.json`
+  - `backend/tests/routing/{test_route_diversity.py,test_alternative_routes.py,test_reachability_and_boundary.py,test_handover_and_accessibility.py}`
+  - `docs/routing/{ALTERNATIVE_ROUTING_GUIDE.md,HANDOVER_INTELLIGENCE_GUIDE.md,PHASE5_RESULTS.md}`
+- **Tests executed:** `pytest backend/tests/routing -v -p no:cacheprovider` (Phase 1–5 suite).
+- **Remaining issues:** Full Monsoon Reachability Simulator (Phase 6) and bottleneck vulnerability prioritization (Phase 7).
+- **Dependencies on other members:** Member 1 UI marker/route integration; Member 2 FastAPI endpoints.
+- **Integration requirements:** Documented in `docs/routing/INTEGRATION_REQUIREMENTS.md`.
+- **Relevant commit references:** Phase 5 commit on `feature/gis-routing` (`feat(routing): implement diverse alternative routes and emergency handover intelligence`).
 
 ## Phase 6 — Monsoon Reachability Simulator
 - **Status:** Pending

@@ -58,6 +58,9 @@ from .graph_validation import compute_graph_statistics, validate_road_graph
 from .route_geometry import build_route_geometry
 from .route_metrics import compute_route_metrics
 from .route_serialization import to_frontend_route_overlay
+from .access_boundary import detect_access_boundary
+from .accessibility_analysis import AccessibilityStatus, analyse_accessibility
+from .alternatives import calculate_alternative_routes
 from .constraint_engine import (
     ConstraintClassification,
     ReasonCode,
@@ -65,8 +68,18 @@ from .constraint_engine import (
     evaluate_segment_constraint,
 )
 from .edge_cost import compute_edge_cost_breakdown
+from .handover import find_handover_point, load_handover_candidates
+from .reachability import (
+    analyze_reachability,
+    get_reachable_facilities,
+    get_reachable_nodes,
+    get_reachable_residential_points,
+    get_unreachable_nodes,
+)
 from .route_comparison import compare_routes, compare_vehicles
+from .route_diversity import DiversityConfig, compute_route_overlap
 from .route_explanation import build_vehicle_route_explanation
+from .route_ranking import rank_and_enrich_alternatives
 from .routing_engine import RoutingEngine
 from .routing_policy import CostWeightsConfig, RoutingPolicy, parse_routing_policy
 from .shortest_path import calculate_shortest_path
@@ -89,7 +102,7 @@ from .vehicle_profiles import (
 )
 from .vehicle_routing import calculate_vehicle_route
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "__version__",
@@ -165,4 +178,19 @@ __all__ = [
     "calculate_vehicle_route",
     "compare_routes",
     "compare_vehicles",
+    # Phase 5 alternatives & handover intelligence
+    "DiversityConfig",
+    "compute_route_overlap",
+    "rank_and_enrich_alternatives",
+    "calculate_alternative_routes",
+    "analyze_reachability",
+    "get_reachable_nodes",
+    "get_unreachable_nodes",
+    "get_reachable_facilities",
+    "get_reachable_residential_points",
+    "detect_access_boundary",
+    "load_handover_candidates",
+    "find_handover_point",
+    "AccessibilityStatus",
+    "analyse_accessibility",
 ]

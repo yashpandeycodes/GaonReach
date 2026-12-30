@@ -216,4 +216,12 @@ All generated synthetic assets live in `datasets/gis/` (documented in `docs/rout
 - **Member 3:** Supply `VehicleSuitabilityAssessment` records (`passability`, `condition`, `restriction_codes`, `explanation`, `confidence`, `evidence_timestamp`, `freshness_status`). Missing records are flagged as uncertain rather than assumed safe.
 - **Frontend:** No frontend files were modified in Phase 4 while Member 1 handles map rendering integration. Exported Phase 4 fixture is available at `datasets/gis/processed/demo_vehicle_routes.json`.
 
+---
+
+## 8. Phase 5 Alternative Routing & Handover Integration (Member 1 & Member 2)
+
+- **Member 2:** Import `engine.alternative_routes(...)`, `engine.calculate_alternative_routes(request, suitability)`, `engine.reachable_network(...)`, `engine.access_boundary(...)`, `engine.find_handover_point(...)`, and `engine.analyse_accessibility(...)` from `app.routing`.
+- **Member 1:** Exported sample JSON (`datasets/gis/processed/phase5/phase5_accessibility_export.json`) includes `RouteOverlayItem`-compatible `primary` and `alternative` overlays plus `handover_demo` (`handover_candidate`, `vehicle_route`, `remaining_network_distance_m`, `requires_human_confirmation`).
+- Guides: `docs/routing/ALTERNATIVE_ROUTING_GUIDE.md`, `docs/routing/HANDOVER_INTELLIGENCE_GUIDE.md`, `docs/routing/PHASE5_RESULTS.md`.
+
 
