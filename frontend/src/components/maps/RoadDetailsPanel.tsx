@@ -68,7 +68,7 @@ export function RoadDetailsPanel({
         <span className={styles.kvKey}>Verification</span>
         <span>{observation?.verification_state ?? p.verification_status}</span>
         <span className={styles.kvKey}>Vehicle ({selectedVehicle})</span>
-        <span>Suitability pending Member 3 AI assessment</span>
+        <span>Pending field or AI suitability check</span>
       </div>
 
       {observation?.description ? (

@@ -19,9 +19,17 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: `${APP_META.name} — ${APP_META.tagline}`,
+  title: {
+    default: `${APP_META.name} — Rural Last-Mile Reachability & Emergency Intelligence`,
+    template: `%s | ${APP_META.name}`,
+  },
   description:
-    "AI-powered rural last-mile reachability and emergency route intelligence platform.",
+    "AI-powered rural road reachability, citizen condition reporting, vehicle-aware emergency routing, and monsoon resilience intelligence for India.",
+  applicationName: APP_META.name,
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/icon.svg"],
+  },
 };
 
 export default function RootLayout({

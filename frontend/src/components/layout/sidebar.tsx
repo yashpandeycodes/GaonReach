@@ -263,19 +263,19 @@ function SidebarContent({
                 className="h-2 w-2 shrink-0 rounded-full bg-[var(--gr-emerald-400)] ring-4 ring-[var(--gr-emerald-500)]/15"
               />
               <span className="text-xs font-semibold tracking-tight text-[var(--gr-text-inverse)]">
-                Phase 0 Foundation
+                System Operational
               </span>
             </div>
             <p className="mt-1.5 text-[11px] leading-[1.45] text-slate-300/80">
-              UI shell ready. Mock mode active until shared backend contracts are connected.
+              AI road intelligence, vehicle routing, and verification tools are active.
             </p>
           </div>
         ) : (
           <div
             className="flex justify-center py-1"
             role="status"
-            aria-label="Phase 0 Foundation"
-            title="Phase 0 Foundation"
+            aria-label="System Operational"
+            title="System Operational"
           >
             <span
               aria-hidden="true"

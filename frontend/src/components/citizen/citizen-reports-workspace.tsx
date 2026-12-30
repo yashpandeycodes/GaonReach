@@ -170,13 +170,13 @@ export function CitizenReportsWorkspace() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Village Mapper · Citizen Module"
+        eyebrow="Community Reporting"
         title="Citizen Reports"
-        description="Submit road-condition observations, review community reports, and track verification status (mock local workflow)."
+        description="Submit road-condition observations with photos or voice notes, browse updates, and track verification progress."
         actions={
           <>
-            <Badge variant="warning" className="h-8 rounded-md px-2.5 text-xs font-medium">
-              Mock Mode · Local State
+            <Badge variant="emerald" className="h-8 rounded-md px-2.5 text-xs font-medium">
+              Community Feed
             </Badge>
             <Button
               variant="emerald"
