@@ -1,0 +1,94 @@
+{
+  "manifest_version": "1.0.0",
+  "pinned_commit": "ae4857a64e33fb9689e419a3f16b66e6cece632e",
+  "dataset_id": "gaonreach-anandapur-v1",
+  "dataset_version": "1.0.0",
+  "village_code": "V-001",
+  "village_name": "Anandapur Demo Village",
+  "state": "Odisha",
+  "country_code": "IN",
+  "crs": "EPSG:4326",
+  "coordinate_order": ["longitude", "latitude"],
+  "reference_timestamp": "2026-12-30T10:00:00+05:30",
+  "total_baseline_records": 123,
+  "allowlisted_files": {
+    "datasets/gis/synthetic/village.json": {
+      "filename": "village.json",
+      "table": "villages",
+      "bytes": 775,
+      "sha256": "d799f388afe9300c9858d5483be609bc9aa4c1141c5c136cd6fa1a7672cae759",
+      "expected_count": 1,
+      "identifier_prefix": "V-",
+      "id_range": ["V-001"]
+    },
+    "datasets/gis/synthetic/nodes.geojson": {
+      "filename": "nodes.geojson",
+      "table": "road_nodes",
+      "bytes": 16390,
+      "sha256": "56263d9c2cf55f38a59a82d4f845b476d5a219dd995ffdbfba13afe6df37bee9",
+      "expected_count": 34,
+      "identifier_prefix": "N-",
+      "id_range": ["N-001", "N-034"]
+    },
+    "datasets/gis/synthetic/roads.geojson": {
+      "filename": "roads.geojson",
+      "table": "road_segments",
+      "bytes": 42339,
+      "sha256": "2d00b8a0106d821a1e0d3fd84054cc5933114afe2066c5e743ad4f87578edacd",
+      "expected_count": 48,
+      "identifier_prefix": "R-",
+      "id_range": ["R-001", "R-048"]
+    },
+    "datasets/gis/synthetic/facilities.geojson": {
+      "filename": "facilities.geojson",
+      "table": "facilities",
+      "bytes": 5288,
+      "sha256": "803a6aa5296b4f872fd7061634da538cd4492a903a5321f02a89298223fc6fa2",
+      "expected_count": 8,
+      "identifier_prefix": "F-",
+      "id_range": ["F-001", "F-008"]
+    },
+    "datasets/gis/synthetic/landmarks.geojson": {
+      "filename": "landmarks.geojson",
+      "table": "landmarks",
+      "bytes": 7253,
+      "sha256": "f210a259fabf8109e54235badc392651dfdc59a3f2f4a0d64005cbcedaddd90f",
+      "expected_count": 10,
+      "identifier_prefix": "L-",
+      "id_range": ["L-001", "L-010"]
+    },
+    "datasets/gis/synthetic/residential_access.geojson": {
+      "filename": "residential_access.geojson",
+      "table": "residential_access_points",
+      "bytes": 5403,
+      "sha256": "72403af7ac704d3254d91da0e56e341ccc053c4c1cb1248a124e453645d2b23a",
+      "expected_count": 12,
+      "identifier_prefix": "H-",
+      "id_range": ["H-001", "H-012"]
+    },
+    "datasets/gis/synthetic/observations.json": {
+      "filename": "observations.json",
+      "table": "road_observations",
+      "bytes": 4214,
+      "sha256": "aa7350824d83e5f42f958143302a14e208a8ed174cad5da6ca566faba3ab7c89",
+      "expected_count": 10,
+      "identifier_prefix": "OBS-",
+      "id_range": ["OBS-001", "OBS-010"]
+    }
+  },
+  "metadata_file": {
+    "path": "datasets/gis/synthetic/dataset_metadata.json",
+    "filename": "dataset_metadata.json",
+    "bytes": 885,
+    "sha256": "a5cad28883104695f2de02b4406624af313578850a48f268ada2177da63d9fb9"
+  },
+  "excluded_categories": [
+    "vehicle_profiles.json",
+    "suitability_assessments.json",
+    "handover_candidates.json",
+    "datasets/gis/scenarios/*.json",
+    "simulation_config.json",
+    "infrastructure_config.json",
+    "datasets/gis/processed/*"
+  ]
+}

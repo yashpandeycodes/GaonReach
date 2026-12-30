@@ -205,34 +205,49 @@
 
 ---
 
-## Phase 2E — GIS Dataset Importing *(Next Phase)*
-- **Status:** Pending (Next Phase)
-- **Objective:** Implement idempotent dataset seeding under `database/seed/` using Member 4's `app.routing.dataset_loader` to load pilot village GIS entities (`V-001`) into PostGIS.
-- **Deliverables:** Seed scripts under `database/seed/` preserving `is_synthetic`, `provenance`, `verification_status`, and nullable widths (`NULL` never coerced to `0`).
-- **Files created:** None yet.
-- **Files modified:** None yet.
-- **Validation performed:** None yet.
-- **Outstanding issues:** None yet.
-- **External dependencies:** Phase 2D migrated tables and Member 4 `dataset_loader` available on merged branch (`d628d91` ancestry verified).
-- **Completion criteria:** Synthetic pilot village seeds cleanly without losing provenance or violating composite village FKs.
+## Phase 2E — GIS Dataset Importing
+- **Status:** Completed (`Phase 2E.1` Audit, `Phase 2E.2` Offline Importer & Review, and Developer-Verified `Phase 2E.3` Live Import + Idempotency Runs)
+- **Objective:** Audit Member 4's pinned GIS datasets (`ae4857a`) offline (`Phase 2E.1`), implement and review a deterministic idempotent baseline importer under `database/seed/` (`Phase 2E.2`), and execute controlled live seeding into Supabase PostGIS (`Phase 2E.3`).
+- **Deliverables:**
+  - `docs/backend/GIS_IMPORT_AUDIT.md`, `docs/backend/GIS_IMPORTER.md`, `database/seed/README.md`
+  - `database/seed/{__init__,__main__,errors,source,validation,mapping,persistence,gis_importer}.py` and `database/seed/manifest.json`
+  - `backend/tests/integration/{test_gis_seed_source,test_gis_seed_validation,test_gis_seed_mapping,test_gis_seed_persistence}.py`
+- **Files created:** `database/seed/{__init__,__main__,errors,source,validation,mapping,persistence,gis_importer}.py`, `database/seed/{manifest.json,README.md}`, `backend/tests/integration/test_gis_seed_{source,validation,mapping,persistence}.py`, `docs/backend/{GIS_IMPORT_AUDIT,GIS_IMPORTER}.md`.
+- **Files modified:** `docs/backend/PHASE_STATUS.md`.
+- **Validation performed:**
+  - **Antigravity Session Offline Verification (`Phase 2E.2` + Persistence Review):** Default `--dry-run` verified pinned commit `ae4857a64e33fb9689e419a3f16b66e6cece632e`, `7/7` SHA-256 checksums, `123` records (`1+34+48+8+10+12+10`), `123` unique deterministic UUIDv5 IDs, `0` missing refs, `0` geometry errors, `5` unknown road conditions, `OBS-001` (`simulated_verified`), `OBS-008`/`OBS-009` (`stale` metadata + `2026-11-15T04:30:00Z` / `2026-11-10T04:00:00Z`). Persistence review hardened `extensions.ST_OrderingEquals` + `ST_SRID` geometry checks, `sqlalchemy.null()` `JSONB` handling, and Supabase target validation (`106 passed, 1 skipped` in offline pytest prior to Phase 2F).
+  - **Developer-Confirmed Live Import Results (`Phase 2E.3`, Executed Twice Against Target Supabase DB):**
+    - First execution (`--apply --confirm V-001`): `Planned=123`, `Inserted=123`, `Skipped=0`, `Conflicted=0`, `status=committed`, `SSL active=YES`, exit code `0`.
+    - Second execution (repeat run): `Planned=123`, `Inserted=0`, `Skipped=123`, `Conflicted=0`, `Database writes performed=NO`, `status=committed`, exit code `0`.
+    - Manual SQL record-count verification passed across all `7` seeded tables (`123` total records).
+- **Outstanding issues:** None for Phase 2E.
+- **External dependencies:** Resolved for Phase 2E.
+- **Completion criteria:** Met — offline validation, persistence hardening review, live initial import, and repeat idempotency execution all passed.
 
 ---
 
 ## Phase 2F — Database Integration Testing
-- **Status:** Pending
-- **Objective:** Verify repository CRUD, spatial PostGIS distance/containment queries, transaction rollback, and RLS isolation tests against migrated schema.
-- **Deliverables:** Database integration tests under `backend/tests/integration/`.
-- **Files created:** None yet.
-- **Files modified:** None yet.
-- **Validation performed:** None yet.
-- **Outstanding issues:** None yet.
-- **External dependencies:** Phases 2D and 2E completed.
-- **Completion criteria:** Live/containerized DB integration tests pass cleanly without leaking credentials or mutating seed provenance.
+- **Status:** Completed (Offline Regression Suite + Developer-Verified Live Execution on Supabase)
+- **Objective:** Implement strictly read-only, opt-in live PostgreSQL/PostGIS regression tests (`GAONREACH_RUN_LIVE_DB_TESTS=1`) verifying applied Phase 2 schema/constraints/indexes/Auth FK, exact `123`-record `V-001` GIS baseline integrity, PostGIS spatial/geodesic checks, synthetic provenance/freshness/SQL `NULL` `JSONB` integrity, and RLS + Data API role privilege lockdown.
+- **Deliverables:**
+  - `backend/tests/integration/test_live_database_integrity.py` (`9` offline SQL-guard, client-TLS, timeout-diagnostic, and consolidated-ACL/query regression tests + `5` opt-in `READ ONLY` live DB tests)
+  - `docs/backend/DATABASE_VERIFICATION.md`, updated `docs/backend/{GIS_IMPORTER,PHASE_STATUS}.md`
+- **Files created:** `backend/tests/integration/test_live_database_integrity.py`, `docs/backend/DATABASE_VERIFICATION.md`.
+- **Files modified:** `docs/backend/{GIS_IMPORTER,PHASE_STATUS}.md`.
+- **Validation performed:**
+  - **Antigravity Session Offline Validation:** `115 passed, 6 skipped, 1 warning in 9.53s` (`GAONREACH_RUN_LIVE_DB_TESTS` unset), covering read-only SQL guard rejections, client-side `pgconn.ssl_in_use` TLS verification vs. pooler `pg_stat_ssl`, separated `25s`/`30s`/`90s` timeout stages with sanitized diagnostics, `aclexplode`/`acldefault`/`has_any_column_privilege` query checks, contract validation, `--dry-run`, `compileall`, `pip check`, UTF-8/whitespace checks, and `git diff --check`.
+  - **Developer-Confirmed Live Test Execution (`GAONREACH_RUN_LIVE_DB_TESTS=1`):**
+    - **`121 passed, 0 failed, 0 skipped, 1 existing StarletteDeprecationWarning in 24.39s`** across the full integration test suite.
+    - All `6` live database tests passed: (1) PostgreSQL and PostGIS connectivity, (2) schema, migrations, constraints, and indexes, (3) GIS baseline identity and referential integrity, (4) spatial geometry and geodesic integrity, (5) provenance, freshness, and JSONB SQL `NULL` handling, and (6) RLS and database role privileges.
+- **Phase 2 Closure Summary:** **Overall Phase 2 (`2A`–`2F`) — COMPLETED.**
+- **Security Note:** Live Phase 2F database checks executed via the schema-owner connection role (which bypasses PostgreSQL RLS) confirm RLS enablement and zero direct Data API/role privileges, **not** ordinary application-user RLS isolation; owner-role database verification does **not** replace future Phase 3+ application authorization tests (Supabase JWT validation, RBAC enforcement, and least-privilege runtime DB role verification).
+- **External dependencies:** Resolved for Phase 2.
+- **Completion criteria:** Met — offline regression suite, live `V-001` baseline import + idempotency checks, and all `6` live read-only Supabase verification tests passed cleanly.
 
 ---
 
-## Phase 3 — Authentication and Authorization
-- **Status:** Pending
+## Phase 3 — Authentication and Authorization *(Next)*
+- **Status:** Next / Not Started
 - **Objective:** Implement Supabase Auth JWT validation and role-based access control (`citizen`, `emergency_responder`, `panchayat_admin`) plus `GET /api/v1/users/me`.
 - **Deliverables:** `backend/app/integrations/` auth verifier, `core/security.py` RBAC dependencies, `/api/v1/users/me` endpoint, auth tests.
 - **Files created:** None yet.
