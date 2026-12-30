@@ -21,6 +21,7 @@ import {
   type ReportStatus,
 } from "@/lib/mock-reports";
 import { useNotifications } from "@/hooks/use-notifications";
+import { normalizeApiError, submitReport } from "@/services";
 import { formatTimestamp, cn } from "@/lib/utils";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -106,7 +107,34 @@ export function CitizenReportsWorkspace() {
     setSortBy("newest");
   };
 
-  const handleSubmitReport = (newReport: CitizenReport) => {
+  const handleSubmitReport = async (newReport: CitizenReport) => {
+    try {
+      await submitReport({
+        village_id: newReport.villageId,
+        segment_id: newReport.roadCode,
+        location: newReport.coordinates
+          ? {
+              type: "Point",
+              coordinates: [newReport.coordinates.lng, newReport.coordinates.lat],
+            }
+          : null,
+        issue_category: newReport.category,
+        description: newReport.description,
+        landmark_text: newReport.landmark || null,
+        observed_at: newReport.submittedAt,
+        photo_media_id: null,
+        voice_media_id: null,
+      });
+    } catch (err) {
+      const normalized = normalizeApiError(err);
+      notify({
+        title: "Report submission failed",
+        message: normalized.message,
+        variant: "error",
+      });
+      return;
+    }
+
     setReports((prev) => [newReport, ...prev]);
     setSelectedReportId(newReport.id);
     notify({

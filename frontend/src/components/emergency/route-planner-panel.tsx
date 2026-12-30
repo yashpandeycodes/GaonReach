@@ -316,7 +316,7 @@ export function RoutePlannerPanel({
                       </span>
                       <span className="inline-flex items-center gap-1 font-mono text-[var(--gr-text-secondary)]">
                         <Clock className="h-3 w-3 text-[var(--gr-text-muted)]" />
-                        ~{route.etaMinutes} min (demo)
+                        {route.etaMinutes !== null ? `~${route.etaMinutes} min (demo)` : "ETA N/A"}
                       </span>
                     </div>
 

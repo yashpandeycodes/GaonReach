@@ -53,7 +53,7 @@ export interface RouteOption {
   roadNames: string[];
   coordinates: [number, number][];
   distanceKm: number;
-  etaMinutes: number;
+  etaMinutes: number | null;
   criticalCount: number;
   warningCount: number;
   unknownCount: number;

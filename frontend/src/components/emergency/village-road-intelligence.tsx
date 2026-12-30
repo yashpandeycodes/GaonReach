@@ -9,11 +9,12 @@ import {
   type RoadCondition,
 } from "@/lib/demo-roads";
 import {
-  calculateDemoRoutes,
   getRouteLocations,
   type DemoRouteResult,
   type VehicleKey,
 } from "@/lib/demo-routing";
+import { adaptCanonicalRouteResponse } from "@/lib/contracts/adapters";
+import { calculateRoutes, normalizeApiError } from "@/services";
 import { useAppStore } from "@/store/app-store";
 import { useNotifications } from "@/hooks/use-notifications";
 import { PageHeader } from "@/components/layout/page-header";
@@ -107,19 +108,30 @@ export function VillageRoadIntelligence() {
     });
   };
 
-  const handleCalculateRoutes = (overrideAvoid?: boolean) => {
+  const handleCalculateRoutes = async (overrideAvoid?: boolean) => {
     const avoid = overrideAvoid ?? avoidRestricted;
     setRoutePhase("calculating");
     setRouteError(null);
 
     try {
-      const nextResult = calculateDemoRoutes({
+      const response = await calculateRoutes({
         village: activeVillage,
         originId,
         destinationId,
         vehicle,
         avoidRestricted: avoid,
       });
+
+      const origin = routeLocations.find((l) => l.id === originId);
+      const destination = routeLocations.find((l) => l.id === destinationId);
+
+      const nextResult: DemoRouteResult =
+        response.mode === "mock"
+          ? response.result
+          : origin && destination
+            ? adaptCanonicalRouteResponse(response.result, origin, destination, vehicle)
+            : { status: "invalid", reason: "Select valid origin and destination locations." };
+
       setRouteResult(nextResult);
 
       if (nextResult.status === "ok") {
@@ -138,8 +150,15 @@ export function VillageRoadIntelligence() {
         setRoutePhase("unreachable");
       }
     } catch (err) {
+      const normalized = normalizeApiError(err);
       setSelectedRouteId(null);
-      setRouteError(err instanceof Error ? err.message : "Failed to compute demo route.");
+      setRouteError(
+        normalized.status === 401
+          ? "Sign-in required to access this routing endpoint (401)."
+          : normalized.status === 403
+            ? "Permission denied for this route request (403)."
+            : normalized.message,
+      );
       setRoutePhase("error");
     }
   };

@@ -35,6 +35,7 @@ import {
   type VerificationStatus,
 } from "@/lib/mock-verification";
 import { useNotifications } from "@/hooks/use-notifications";
+import { normalizeApiError, verifyReport } from "@/services";
 import { createClientId, formatTimestamp, cn } from "@/lib/utils";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -149,7 +150,7 @@ export function VerificationWorkspace() {
     setActionError(null);
   };
 
-  const confirmDecision = () => {
+  const confirmDecision = async () => {
     if (!selectedRecord || !pendingAction) return;
 
     const trimmed = remarksInput.trim();
@@ -165,6 +166,20 @@ export function VerificationWorkspace() {
     const nowIso = new Date().toISOString();
     const finalRemarks =
       trimmed || "Approved after evidence review (local mock decision).";
+
+    try {
+      await verifyReport(selectedRecord.id, pendingAction, finalRemarks);
+    } catch (err) {
+      const normalized = normalizeApiError(err);
+      setActionError(
+        normalized.status === 401
+          ? "Authentication required (401)."
+          : normalized.status === 403
+            ? "Administrator role required to verify reports (403)."
+            : normalized.message,
+      );
+      return;
+    }
 
     const stepState: "completed" | "rejected" | "current" =
       pendingAction === "approved"
