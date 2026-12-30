@@ -279,10 +279,16 @@ class ReportExtractionResult(IntelligenceBaseModel):
     report_id: str
     status: ProcessingStatus
     source_type: SourceType = SourceType.AI_INFERRED
+    original_text: Optional[str] = None
     condition_labels: list[RoadConditionLabel] = Field(default_factory=list)
     severity: SeverityLevel = SeverityLevel.UNKNOWN
+    severity_description: Optional[str] = None
     landmarks: list[str] = Field(default_factory=list)
+    village_name: Optional[str] = None
     time_references: list[str] = Field(default_factory=list)
+    obstruction_details: Optional[str] = None
+    waterlogging_or_mud_description: Optional[str] = None
+    vehicle_restrictions: list[str] = Field(default_factory=list)
     extracted_facts: list[str] = Field(default_factory=list)
     uncertain_interpretations: list[str] = Field(default_factory=list)
     location: Optional[GeoLocation] = None

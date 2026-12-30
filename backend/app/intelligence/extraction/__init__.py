@@ -1,8 +1,10 @@
-"""Structured information extraction from transcribed reports.
+"""Structured information extraction from citizen road reports."""
 
-Planned responsibility (later phase):
-- Implement `ReportExtractor` to pull road conditions, severity, landmarks,
-  and time references from citizen text/transcripts.
-- Keep verified facts separate from uncertain interpretations.
-- Never invent GPS coordinates or landmarks.
-"""
+from .extractor import RuleBasedReportExtractor, normalize_text
+from .pipeline import extract_from_transcription
+
+__all__ = [
+    "RuleBasedReportExtractor",
+    "normalize_text",
+    "extract_from_transcription",
+]

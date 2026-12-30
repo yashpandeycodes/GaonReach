@@ -77,14 +77,16 @@ python -m pytest backend/tests/intelligence -v
 ## 5. Phase Documentation
 
 - [VISION.md](./VISION.md) — Phase 2 computer vision approach, environment variables, validation rules, supported categories, and limitations.
+- [SPEECH.md](./SPEECH.md) — Phase 3 voice intelligence (speech-to-text) approach, privacy rules, supported audio formats, language support, and limitations.
+- [EXTRACTION.md](./EXTRACTION.md) — Phase 4 explainable rule-based information extraction and Speech → Extraction pipeline.
 
 ---
 
 ## 6. Planned AI Components (Future Phases)
 
 - **Vision (Phase 2 implemented):** Pluggable multimodal image understanding (`GeminiVisionProvider`) with strict image validation and offline-mocked tests.
-- **Speech:** Pretrained speech-to-text model/API prioritizing Hindi (`hi`) and English (`en`).
-- **Extraction:** Structured extraction (rule-based + lightweight LLM/API if needed) separating facts from interpretations.
+- **Speech (Phase 3 implemented):** Pluggable Hindi/English/Hinglish speech-to-text (`GeminiSpeechProvider`) with audio header validation, privacy safeguards, and offline-mocked tests.
+- **Extraction (Phase 4 implemented):** Explainable offline rule-based extractor (`RuleBasedReportExtractor`) for Hindi, English, and Hinglish plus `extract_from_transcription()` pipeline helper.
 - **Passability:** Pure Python explainable rules covering vehicle type (including ambulance), surface, width, water depth, and obstructions.
 - **Evidence:** Deterministic freshness decay, duplicate fingerprinting, and conflict detection.
 
@@ -92,6 +94,6 @@ python -m pytest backend/tests/intelligence -v
 
 ## 7. Known Limitations
 
-- Phase 2 implements only the computer vision module (`vision/`). Speech transcription, text extraction, passability rules, and evidence scoring are not implemented yet.
+- Phase 4 implements vision (`vision/`), speech (`speech/`), and extraction (`extraction/`). Passability rules and evidence scoring are not implemented yet.
 - Model predictions cannot guarantee physical road safety and must be paired with human review (e.g., Panchayat verification) before critical emergency decisions.
 - Exact integration with Member 2's backend schemas/API and Member 4's road-segment IDs will be finalized when those branches are integrated.
