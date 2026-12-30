@@ -45,15 +45,50 @@ interface VehicleAssessment {
   warnings: string[];
 }
 
+interface RoadRestriction {
+  type: string;
+  severity: "high" | "moderate" | "caution" | "info" | string;
+  label: string;
+  source: string;
+}
+
+interface EvidenceSummary {
+  freshness: string;
+  evidence_quality: string;
+  verification_status: string;
+  is_verified: boolean;
+  has_conflict: boolean;
+  duplicate_count: number;
+  independent_source_count: number;
+  review_recommended: boolean;
+  uncertainty_level: string;
+  uncertainty_reasons: string[];
+  provenance: string[];
+}
+
 interface OSRMRouteResponse {
   status: "route_found" | "no_route";
   message?: string;
+  route_label?: string;
+  route_reason?: string;
+  switched_from_direct?: boolean;
+  reports_checked?: number;
+  db_reports_loaded?: boolean;
+  matched_reports?: Array<{
+    id: string;
+    issue_category: string;
+    landmark_text?: string | null;
+    verification_status: string;
+    distance_m: number;
+  }>;
   distance_km?: number;
   eta_minutes?: number;
   primary_route?: GeoJSON.Feature | null;
   alternatives?: GeoJSON.Feature[];
   weather?: WeatherInfo;
   vehicle_assessment?: VehicleAssessment;
+  road_restrictions?: RoadRestriction[];
+  evidence_summary?: EvidenceSummary;
   note?: string;
 }
 
@@ -597,15 +632,40 @@ export function LiveIndiaMap({
             </div>
           ) : null}
 
+          <div className="pointer-events-none absolute top-3 right-3 z-10 flex flex-col gap-1.5 rounded-xl border border-slate-700/80 bg-[#08131d]/90 px-3 py-2 text-[10px] text-slate-200 backdrop-blur-md shadow-lg">
+            <span className="inline-flex items-center gap-2 font-medium">
+              <span className="h-1 w-4 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]" />
+              Recommended route
+            </span>
+            <span className="inline-flex items-center gap-2 font-medium">
+              <span className="h-0 w-4 border-t-2 border-dashed border-amber-400" />
+              Alternative / bypass
+            </span>
+            <span className="inline-flex items-center gap-2 text-slate-300">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" /> Origin
+              <span className="ml-1 h-2 w-2 rounded-full bg-rose-400" /> Destination
+            </span>
+          </div>
+
           {routeData?.status === "route_found" ? (
-            <div className="absolute right-3 bottom-10 left-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-400/40 bg-[#072133]/92 px-3.5 py-2.5 text-xs text-sky-100 backdrop-blur-md">
-              <span className="inline-flex items-center gap-2 font-semibold">
-                <Navigation className="h-4 w-4 text-sky-400" />
-                Live Route ({vehicle.replace("_", " ")})
-              </span>
-              <span className="font-mono font-bold text-sky-200">
-                {routeData.distance_km} km · ~{routeData.eta_minutes} min
-              </span>
+            <div className="absolute right-14 bottom-10 left-3 flex flex-col gap-1 rounded-xl border border-sky-400/40 bg-[#072133]/92 px-3.5 py-2.5 text-xs text-sky-100 backdrop-blur-md">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 font-semibold">
+                  <Navigation className="h-4 w-4 text-sky-400" />
+                  {routeData.route_label ?? `Live Route (${vehicle.replace("_", " ")})`}
+                  {routeData.switched_from_direct ? (
+                    <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-bold text-amber-300 border border-amber-400/40">
+                      Detour Active
+                    </span>
+                  ) : null}
+                </span>
+                <span className="font-mono font-bold text-sky-200">
+                  {routeData.distance_km} km · ~{routeData.eta_minutes} min
+                </span>
+              </div>
+              {routeData.route_reason ? (
+                <p className="text-[11px] text-sky-200/85">{routeData.route_reason}</p>
+              ) : null}
             </div>
           ) : routeData?.status === "no_route" ? (
             <div className="absolute right-3 bottom-10 left-3 flex items-start gap-2 rounded-xl border border-rose-400/50 bg-[#2a0c12]/92 px-3.5 py-2.5 text-xs text-rose-100 backdrop-blur-md">
@@ -615,7 +675,7 @@ export function LiveIndiaMap({
           ) : null}
         </div>
 
-        <aside className="flex flex-col gap-3 border-t border-slate-800 bg-[#0b1824] p-4 lg:col-span-3 lg:border-t-0 lg:border-l">
+        <aside className="flex max-h-[660px] flex-col gap-3 overflow-y-auto border-t border-slate-800 bg-[#0b1824] p-4 lg:col-span-3 lg:border-t-0 lg:border-l">
           <div className="rounded-xl border border-slate-700/80 bg-slate-900/70 p-3.5 space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               Route Summary
@@ -639,7 +699,7 @@ export function LiveIndiaMap({
           <div className={`rounded-xl border p-3.5 space-y-2 ${assessmentColor}`}>
             <div className="flex items-center justify-between">
               <p className="text-[11px] font-semibold uppercase tracking-wider">
-                Vehicle Intelligence
+                Vehicle Suitability
               </p>
               <CheckCircle2 className="h-4 w-4" />
             </div>
@@ -648,13 +708,131 @@ export function LiveIndiaMap({
             </p>
             {routeData?.vehicle_assessment?.reasons?.length ? (
               <ul className="space-y-1 text-[11px] leading-snug opacity-90">
-                {routeData.vehicle_assessment.reasons.slice(0, 2).map((r) => (
+                {routeData.vehicle_assessment.reasons.slice(0, 3).map((r) => (
                   <li key={r}>• {r}</li>
                 ))}
               </ul>
             ) : (
               <p className="text-[11px] opacity-80">
                 Pick From &amp; To (or click <strong>Sindri → Dhanbad</strong>) to run live vehicle passability.
+              </p>
+            )}
+            {routeData?.status === "route_found" ? (
+              <div className="mt-1 border-t border-white/10 pt-2 text-[10px] opacity-85 space-y-0.5">
+                <p>
+                  Alternatives evaluated:{" "}
+                  <strong>{(routeData.alternatives?.length ?? 0) + 1}</strong>
+                </p>
+                <p>
+                  Supabase reports checked:{" "}
+                  <strong>
+                    {routeData.db_reports_loaded ? routeData.reports_checked ?? 0 : "Offline"}
+                  </strong>
+                  {routeData.matched_reports?.length
+                    ? ` (${routeData.matched_reports.length} near route)`
+                    : ""}
+                </p>
+              </div>
+            ) : null}
+          </div>
+
+          {/* Road Restrictions Card */}
+          <div className="rounded-xl border border-slate-700/80 bg-slate-900/70 p-3.5 space-y-2">
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                Road Restrictions
+              </p>
+              <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
+            </div>
+            {routeData?.road_restrictions?.length ? (
+              <ul className="space-y-1.5">
+                {routeData.road_restrictions.map((item, idx) => (
+                  <li
+                    key={`${item.type}-${idx}`}
+                    className={`rounded-lg border px-2.5 py-1.5 text-[11px] leading-snug ${
+                      item.severity === "high"
+                        ? "border-rose-500/40 bg-rose-500/10 text-rose-200"
+                        : item.severity === "moderate" || item.severity === "caution"
+                          ? "border-amber-400/40 bg-amber-400/10 text-amber-100"
+                          : "border-slate-700 bg-slate-800/70 text-slate-200"
+                    }`}
+                  >
+                    <p>{item.label}</p>
+                    <p className="mt-0.5 text-[9px] uppercase tracking-wider opacity-75">
+                      Source: {item.source}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[11px] text-slate-400">
+                Select a route to inspect waterlogging, hazards, and width warnings.
+              </p>
+            )}
+          </div>
+
+          {/* Route Evidence & Uncertainty Card */}
+          <div className="rounded-xl border border-slate-700/80 bg-slate-900/70 p-3.5 space-y-2">
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-sky-300">
+                Evidence &amp; Uncertainty
+              </p>
+              {routeData?.evidence_summary ? (
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${
+                    routeData.evidence_summary.uncertainty_level === "low"
+                      ? "bg-emerald-500/20 text-emerald-300"
+                      : routeData.evidence_summary.uncertainty_level === "medium"
+                        ? "bg-amber-400/20 text-amber-200"
+                        : "bg-rose-500/20 text-rose-200"
+                  }`}
+                >
+                  {routeData.evidence_summary.uncertainty_level} uncertainty
+                </span>
+              ) : null}
+            </div>
+            {routeData?.evidence_summary ? (
+              <div className="space-y-2 text-[11px]">
+                <div className="grid grid-cols-2 gap-1.5 text-[10px]">
+                  <div className="rounded-md bg-slate-800/80 px-2 py-1">
+                    <span className="text-slate-400 block">Freshness</span>
+                    <strong className="capitalize text-slate-100">
+                      {routeData.evidence_summary.freshness}
+                    </strong>
+                  </div>
+                  <div className="rounded-md bg-slate-800/80 px-2 py-1">
+                    <span className="text-slate-400 block">Verification</span>
+                    <strong className="capitalize text-slate-100">
+                      {routeData.evidence_summary.verification_status.replace("_", " ")}
+                    </strong>
+                  </div>
+                </div>
+                {routeData.evidence_summary.has_conflict ? (
+                  <p className="rounded-md border border-rose-500/40 bg-rose-500/10 px-2 py-1 text-[10px] text-rose-200">
+                    Conflicting reports detected — field verification recommended.
+                  </p>
+                ) : null}
+                <div className="flex flex-wrap gap-1">
+                  {routeData.evidence_summary.provenance.map((p) => (
+                    <span
+                      key={p}
+                      className="rounded border border-slate-700 bg-slate-800/70 px-1.5 py-0.5 text-[9px] text-slate-300"
+                    >
+                      {p}
+                    </span>
+                  ))}
+                </div>
+                {routeData.evidence_summary.uncertainty_reasons.length > 0 ? (
+                  <ul className="space-y-0.5 text-[10px] text-slate-300">
+                    {routeData.evidence_summary.uncertainty_reasons.slice(0, 3).map((r) => (
+                      <li key={r}>• {r}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ) : (
+              <p className="text-[11px] text-slate-400">
+                Displays evidence freshness, conflicts, provenance, and confidence gaps.
               </p>
             )}
           </div>
