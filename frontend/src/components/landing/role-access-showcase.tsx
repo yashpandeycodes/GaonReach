@@ -101,10 +101,10 @@ export function RoleAccessShowcase() {
                 onClick={() => setActiveId(card.id)}
                 layout
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border bg-[#0b3d30]/70 p-6 text-left backdrop-blur-xl transition-colors duration-300 ${
+                className={`group relative flex w-full cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border bg-[#0b3d30]/70 p-5 text-left backdrop-blur-xl transition-colors duration-300 sm:p-6 ${
                   isActive
-                    ? `${card.ring} flex-[1.9] shadow-[0_24px_70px_-24px_rgba(0,0,0,0.65)]`
-                    : "flex-[1] border-white/10 hover:border-white/25"
+                    ? `${card.ring} md:flex-[1.9] shadow-[0_24px_70px_-24px_rgba(0,0,0,0.65)]`
+                    : "md:flex-[1] border-white/10 hover:border-white/25"
                 }`}
               >
                 <div

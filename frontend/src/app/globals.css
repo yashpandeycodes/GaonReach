@@ -40,6 +40,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
@@ -49,6 +50,8 @@
     font-size: var(--gr-text-body);
     line-height: var(--gr-leading-normal);
     min-height: 100vh;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   * {

@@ -137,10 +137,10 @@ export function LandingPage() {
   const currentContext = HISTORICAL_CONTEXT[activeContext];
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen overflow-x-clip bg-white text-slate-900">
       {/* Top navigation */}
       <header className="sticky top-0 z-30 border-b border-emerald-950/10 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
           <Link href="/" className="shrink-0">
             <BrandLogo tone="dark" size="sm" />
           </Link>
@@ -161,18 +161,18 @@ export function LandingPage() {
               Public Context
             </a>
           </nav>
-          <div className="flex items-center gap-2.5">
-            <Button asChild variant="ghost" size="sm" className="text-slate-700">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            <Button asChild variant="ghost" size="sm" className="px-2 text-xs text-slate-700 sm:px-3 sm:text-sm">
               <Link href="/login">Sign in</Link>
             </Button>
             <Button
               asChild
               size="sm"
-              className="rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-600 text-white hover:from-emerald-800 hover:to-emerald-700"
+              className="rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-600 px-2.5 text-xs text-white hover:from-emerald-800 hover:to-emerald-700 sm:px-3.5 sm:text-sm"
             >
               <Link href="/signup">
                 Get Started
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="hidden h-3.5 w-3.5 sm:inline" />
               </Link>
             </Button>
           </div>
@@ -189,7 +189,7 @@ export function LandingPage() {
               "radial-gradient(circle at 80% 20%, #fbbf24 0%, transparent 35%), radial-gradient(circle at 20% 80%, #34d399 0%, transparent 40%)",
           }}
         />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-12 lg:px-8">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 sm:py-16 md:py-24 lg:grid-cols-12 lg:gap-12 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
