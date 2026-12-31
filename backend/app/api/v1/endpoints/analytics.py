@@ -262,12 +262,35 @@ async def get_live_analytics_summary(request: Request) -> dict[str, Any]:
 
 
 @router.get(
+    "/live-media/{filename}",
+    operation_id="getLiveReportMedia",
+    summary="Serve a persisted citizen road photograph safely",
+)
+async def get_live_report_media(filename: str) -> Response:
+    """Serve uploaded road photos from backend/media/uploads with strict filename validation."""
+    import re
+    from pathlib import Path
+    from fastapi import HTTPException
+    from fastapi.responses import FileResponse
+
+    if not re.fullmatch(r"[a-f0-9-]{36}\.(jpg|jpeg|png|webp)", filename):
+        raise HTTPException(status_code=400, detail="Invalid media filename.")
+
+    uploads_dir = (Path(__file__).resolve().parents[4] / "media" / "uploads").resolve()
+    target = (uploads_dir / filename).resolve()
+    if target.parent != uploads_dir or not target.is_file():
+        raise HTTPException(status_code=404, detail="Photo not found.")
+
+    return FileResponse(path=str(target))
+
+
+@router.get(
     "/live-reports",
     operation_id="listLiveReports",
     summary="List live citizen road reports from Supabase",
 )
 async def list_live_reports(request: Request) -> dict[str, Any]:
-    """Return active citizen road reports with village metadata and coordinates."""
+    """Return active citizen road reports with village metadata, coordinates, and attached photos."""
     from sqlalchemy import text
 
     session_factory = getattr(request.app.state, "db_sessionmaker", None)
@@ -294,9 +317,20 @@ async def list_live_reports(request: Request) -> dict[str, Any]:
                         r.verification_status,
                         r.observed_at,
                         ST_X(r.gps_geom) AS lon,
-                        ST_Y(r.gps_geom) AS lat
+                        ST_Y(r.gps_geom) AS lat,
+                        rm.storage_bucket AS media_bucket,
+                        rm.storage_object_path AS media_path
                     FROM reports r
                     JOIN villages v ON v.id = r.village_id
+                    LEFT JOIN LATERAL (
+                        SELECT storage_bucket, storage_object_path
+                        FROM report_media
+                        WHERE report_id = r.id
+                          AND media_type = 'image'
+                          AND attachment_status = 'attached'
+                        ORDER BY uploaded_at DESC
+                        LIMIT 1
+                    ) rm ON true
                     ORDER BY r.observed_at DESC
                     LIMIT 100
                     """
@@ -333,6 +367,11 @@ async def list_live_reports(request: Request) -> dict[str, Any]:
                     "observed_at": r["observed_at"].isoformat() if r["observed_at"] else None,
                     "lon": float(r["lon"]),
                     "lat": float(r["lat"]),
+                    "photo_url": (
+                        f"/live-media/{r['media_path']}"
+                        if r["media_bucket"] == "local-live-media" and r["media_path"]
+                        else None
+                    ),
                 }
                 for r in rows
             ],
@@ -518,6 +557,42 @@ async def create_live_report(request: Request) -> dict[str, Any]:
                 },
             )
 
+            # Attach persisted road photograph to report_media so verifiers see it
+            import re as _re
+            from datetime import timedelta as _timedelta
+            photo_filename = str(payload.get("photo_filename") or "").strip()
+            photo_url: str | None = None
+            if photo_filename and _re.fullmatch(r"[a-f0-9-]{36}\.(jpg|jpeg|png|webp)", photo_filename):
+                photo_size = max(1, min(10485760, int(payload.get("photo_size_bytes") or 1)))
+                photo_mime = str(payload.get("photo_mime") or "image/jpeg").strip()[:64]
+                await session.execute(
+                    text(
+                        """
+                        INSERT INTO report_media (
+                            id, uploaded_by, village_id, report_id,
+                            media_type, mime_type, storage_bucket, storage_object_path,
+                            size_bytes, attachment_status, attached_at, expires_at, uploaded_at
+                        ) VALUES (
+                            :id, :rep, :vid, :rid,
+                            'image', :mime, 'local-live-media', :path,
+                            :size, 'attached', :now, :exp, :now
+                        )
+                        """
+                    ),
+                    {
+                        "id": uuid.uuid4(),
+                        "rep": reporter_id,
+                        "vid": vrow["id"],
+                        "rid": report_id,
+                        "mime": photo_mime,
+                        "path": photo_filename,
+                        "size": photo_size,
+                        "now": now,
+                        "exp": now + _timedelta(days=365),
+                    },
+                )
+                photo_url = f"/live-media/{photo_filename}"
+
     return {
         "data": {
             "id": str(report_id),
@@ -532,6 +607,7 @@ async def create_live_report(request: Request) -> dict[str, Any]:
             "observed_at": now.isoformat(),
             "lon": lon,
             "lat": lat,
+            "photo_url": photo_url,
         },
         "meta": build_response_meta(request),
     }
@@ -540,10 +616,17 @@ async def create_live_report(request: Request) -> dict[str, Any]:
 @router.post(
     "/live-reports/{report_id}/verify",
     operation_id="verifyLiveReport",
-    summary="Approve, dispute, or reject a citizen road report in Supabase",
+    summary="Approve, dispute, or reject a citizen road report (Administrator JWT required)",
 )
-async def verify_live_report(report_id: str, request: Request) -> dict[str, Any]:
-    """Update workflow_status & verification_status directly in Supabase."""
+async def verify_live_report(
+    report_id: str,
+    request: Request,
+    _administrator: AuthenticatedUser = Depends(require_administrator),
+) -> dict[str, Any]:
+    """Update workflow_status & verification_status directly in Supabase.
+
+    Enforces real Supabase Bearer JWT authentication and active administrator role.
+    """
     import uuid
     from datetime import datetime, timezone
     from fastapi import HTTPException
@@ -608,8 +691,7 @@ async def verify_live_report(report_id: str, request: Request) -> dict[str, Any]
 )
 async def live_analyze_road_image(request: Request) -> dict[str, Any]:
     """Accept multipart image upload, run Member 3 RoadVisionAnalyzer, and return structured JSON."""
-    import os
-    import tempfile
+    import uuid
     from pathlib import Path
     from fastapi import HTTPException
     from starlette.datastructures import UploadFile
@@ -630,21 +712,17 @@ async def live_analyze_road_image(request: Request) -> dict[str, Any]:
     data = await upload.read()
     if not data:
         raise HTTPException(status_code=422, detail="Uploaded image file is empty.")
+    if len(data) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Uploaded image exceeds 10 MB limit.")
 
-    tmp_path = ""
-    try:
-        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
-            tmp.write(data)
-            tmp_path = tmp.name
+    uploads_dir = (Path(__file__).resolve().parents[4] / "media" / "uploads").resolve()
+    uploads_dir.mkdir(parents=True, exist_ok=True)
+    saved_filename = f"{uuid.uuid4()}{suffix}"
+    saved_path = uploads_dir / saved_filename
+    saved_path.write_bytes(data)
 
-        analyzer = RoadVisionAnalyzer()
-        result = analyzer.analyze(ImageAnalysisRequest(image_path=tmp_path))
-    finally:
-        if tmp_path and os.path.exists(tmp_path):
-            try:
-                os.unlink(tmp_path)
-            except OSError:
-                pass
+    analyzer = RoadVisionAnalyzer()
+    result = analyzer.analyze(ImageAnalysisRequest(image_path=str(saved_path)))
 
     return {
         "data": {
@@ -657,6 +735,10 @@ async def live_analyze_road_image(request: Request) -> dict[str, Any]:
             "uncertainty_level": result.uncertainty.level.value if result.uncertainty else "high",
             "model_name": result.model_name,
             "errors": [e.message for e in result.errors],
+            "photo_filename": saved_filename,
+            "photo_url": f"/live-media/{saved_filename}",
+            "photo_mime": upload.content_type or f"image/{suffix.lstrip('.')}",
+            "photo_size_bytes": len(data),
         },
         "meta": build_response_meta(request),
     }
