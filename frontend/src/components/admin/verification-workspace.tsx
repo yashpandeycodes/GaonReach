@@ -322,6 +322,9 @@ export function VerificationWorkspace() {
                         <img
                           src={`${baseUrl}${r.photo_url}`}
                           alt={`Submitted road photo for ${r.village_name}`}
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
                           className="h-24 w-36 rounded-lg border border-[var(--gr-border)] object-cover transition hover:opacity-90"
                         />
                       </a>

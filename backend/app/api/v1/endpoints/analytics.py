@@ -264,17 +264,36 @@ async def get_live_analytics_summary(request: Request) -> dict[str, Any]:
 @router.get(
     "/live-media/{filename}",
     operation_id="getLiveReportMedia",
-    summary="Serve a persisted citizen road photograph safely",
+    summary="Serve a persisted citizen road photograph from Supabase Storage or local disk",
 )
-async def get_live_report_media(filename: str) -> Response:
-    """Serve uploaded road photos from backend/media/uploads with strict filename validation."""
+async def get_live_report_media(filename: str, request: Request) -> Response:
+    """Serve uploaded road photos from Supabase Storage (persistent) with local disk fallback."""
     import re
     from pathlib import Path
+    import httpx
     from fastapi import HTTPException
-    from fastapi.responses import FileResponse
+    from fastapi.responses import FileResponse, Response as FastAPIResponse
 
     if not re.fullmatch(r"[a-f0-9-]{36}\.(jpg|jpeg|png|webp)", filename):
         raise HTTPException(status_code=400, detail="Invalid media filename.")
+
+    settings: Settings = getattr(request.app.state, "settings", None) or get_settings()
+    if settings.is_storage_configured and settings.supabase_url and settings.supabase_secret_key:
+        secret = settings.supabase_secret_key.get_secret_value().strip()
+        headers = {"apikey": secret}
+        if secret.startswith("eyJ") and secret.count(".") == 2:
+            headers["Authorization"] = f"Bearer {secret}"
+        bucket = settings.supabase_storage_bucket
+        obj_url = f"{str(settings.supabase_url).rstrip('/')}/storage/v1/object/{bucket}/live-reports/{filename}"
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                r = await client.get(obj_url, headers=headers)
+            if r.status_code == 200:
+                ext = filename.rsplit(".", 1)[-1]
+                mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
+                return FastAPIResponse(content=r.content, media_type=r.headers.get("content-type", mime))
+        except Exception:
+            pass
 
     uploads_dir = (Path(__file__).resolve().parents[4] / "media" / "uploads").resolve()
     target = (uploads_dir / filename).resolve()
@@ -370,8 +389,8 @@ async def list_live_reports(request: Request) -> dict[str, Any]:
                     "lon": float(r["lon"]),
                     "lat": float(r["lat"]),
                     "photo_url": (
-                        f"/live-media/{r['media_path']}"
-                        if r["media_bucket"] == "local-live-media" and r["media_path"]
+                        f"/live-media/{r['media_path'].rsplit('/', 1)[-1]}"
+                        if r["media_path"] and r["media_bucket"] in ("local-live-media", "road-reports")
                         else None
                     ),
                 }
@@ -784,11 +803,30 @@ async def live_analyze_road_image(request: Request) -> dict[str, Any]:
     if len(data) > 10 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="Uploaded image exceeds 10 MB limit.")
 
+    saved_filename = f"{uuid.uuid4()}{suffix}"
+    content_type = upload.content_type or f"image/{'jpeg' if suffix in ('.jpg', '.jpeg') else suffix.lstrip('.')}"
+
+    # Write temporarily for Gemini Vision analyzer (also kept as local fallback)
     uploads_dir = (Path(__file__).resolve().parents[4] / "media" / "uploads").resolve()
     uploads_dir.mkdir(parents=True, exist_ok=True)
-    saved_filename = f"{uuid.uuid4()}{suffix}"
     saved_path = uploads_dir / saved_filename
     saved_path.write_bytes(data)
+
+    # Persist permanently to Supabase Storage so photos survive Railway/container redeploys
+    settings = getattr(request.app.state, "settings", None) or get_settings()
+    if settings.is_storage_configured and settings.supabase_url and settings.supabase_secret_key:
+        import httpx
+        secret = settings.supabase_secret_key.get_secret_value().strip()
+        up_headers = {"apikey": secret, "Content-Type": content_type, "x-upsert": "true"}
+        if secret.startswith("eyJ") and secret.count(".") == 2:
+            up_headers["Authorization"] = f"Bearer {secret}"
+        bucket = settings.supabase_storage_bucket
+        obj_url = f"{str(settings.supabase_url).rstrip('/')}/storage/v1/object/{bucket}/live-reports/{saved_filename}"
+        try:
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                await client.post(obj_url, content=data, headers=up_headers)
+        except Exception:
+            pass
 
     from app.core.config import get_settings
     from app.intelligence.schemas import ImageAnalysisRequest
