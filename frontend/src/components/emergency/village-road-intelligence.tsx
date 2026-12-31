@@ -113,8 +113,8 @@ export function VillageRoadIntelligence() {
     setRouteError(null);
     setActiveVillageName(next.name);
     notify({
-      title: `Loaded ${next.name} (Demo)`,
-      message: `${next.roads.length} illustrative road segments displayed.`,
+      title: `Loaded ${next.name}`,
+      message: `${next.roads.length} road segments displayed.`,
       variant: "info",
     });
   };
