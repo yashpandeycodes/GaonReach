@@ -339,38 +339,45 @@ export function CitizenReportsWorkspace() {
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-5">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <FilePlus2 className="h-4 w-4 text-emerald-600" />
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+        <Card className="overflow-hidden border-[var(--gr-border)] shadow-[var(--gr-shadow-sm)] lg:sticky lg:top-20 lg:col-span-5">
+          <div aria-hidden="true" className="h-[2px] w-full bg-[linear-gradient(90deg,var(--gr-navy-700)_0%,var(--gr-emerald-500)_100%)]" />
+          <CardHeader className="pb-4">
+            <CardTitle className="flex items-center gap-2.5 text-[15.5px] font-semibold tracking-tight text-[var(--gr-navy-900)]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-200/80 bg-emerald-50 text-emerald-700">
+                <FilePlus2 className="h-4 w-4" />
+              </span>
               Submit Road Condition Report
             </CardTitle>
-            <CardDescription>
-              Use <strong>AI Photo Vision</strong> or <strong>Voice Note</strong> to auto-detect conditions, then save to Supabase.
+            <CardDescription className="text-xs leading-relaxed text-[var(--gr-text-secondary)]">
+              Attach a road photo or voice note for AI-assisted detection, then persist directly to Supabase.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Road Photo Upload + Live Gemini Vision */}
-              <div className="space-y-2.5 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/40 p-3.5">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900">
-                    <Camera className="h-4 w-4 text-emerald-700" />
-                    Road Photo (Gemini Vision AI)
+              <div className="space-y-2.5 rounded-xl border border-[var(--gr-border)] bg-[var(--gr-bg)]/55 p-3.5 transition-colors hover:border-emerald-300/80">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--gr-navy-900)]">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/80">
+                      <Camera className="h-3.5 w-3.5" />
+                    </span>
+                    Road Photo · Gemini Vision
                   </span>
-                  <span className="text-[10px] font-medium text-emerald-700">JPG / PNG / WEBP</span>
+                  <span className="rounded bg-[var(--gr-surface-muted)] px-1.5 py-0.5 font-mono text-[9.5px] font-medium tracking-wide text-[var(--gr-text-muted)]">
+                    JPG · PNG · WEBP
+                  </span>
                 </div>
-                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs font-medium text-emerald-800 hover:bg-emerald-50">
-                  <Upload className="h-3.5 w-3.5" />
-                  {photoFile ? photoFile.name : "Choose road photograph"}
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[var(--gr-border-strong)] bg-white px-3 py-2.5 text-xs font-medium text-[var(--gr-navy-900)] shadow-[var(--gr-shadow-xs)] transition-all hover:border-emerald-400 hover:bg-emerald-50/40 hover:text-emerald-900">
+                  <Upload className="h-3.5 w-3.5 text-emerald-600" />
+                  <span className="truncate">{photoFile ? photoFile.name : "Choose road photograph"}</span>
                   <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoSelect} className="hidden" />
                 </label>
                 {photoPreview ? (
                   <img
                     src={photoPreview}
                     alt="Uploaded road preview"
-                    className="max-h-40 w-full rounded-lg border border-emerald-200 object-cover"
+                    className="max-h-40 w-full rounded-lg border border-[var(--gr-border)] object-cover shadow-[var(--gr-shadow-xs)]"
                   />
                 ) : null}
                 {photoFile ? (
@@ -379,7 +386,7 @@ export function CitizenReportsWorkspace() {
                     size="sm"
                     disabled={analyzingPhoto}
                     onClick={() => void handleAnalyzePhoto()}
-                    className="w-full gap-1.5 bg-emerald-700 text-white hover:bg-emerald-600 cursor-pointer"
+                    className="w-full gap-1.5 bg-[var(--gr-forest-800)] text-white shadow-sm hover:bg-[var(--gr-forest-700)] cursor-pointer"
                   >
                     {analyzingPhoto ? (
                       <>
@@ -395,9 +402,9 @@ export function CitizenReportsWorkspace() {
                   </Button>
                 ) : null}
                 {visionResult ? (
-                  <div className="space-y-1.5 rounded-lg border border-emerald-300 bg-white p-2.5 text-[11px]">
+                  <div className="space-y-1.5 rounded-lg border border-emerald-200 bg-white p-3 text-[11px] shadow-[var(--gr-shadow-xs)]">
                     <div className="flex flex-wrap items-center justify-between gap-1">
-                      <span className="font-bold text-emerald-900">
+                      <span className="font-semibold text-[var(--gr-forest-900)]">
                         AI Inference ({visionResult.status})
                       </span>
                       <Badge variant={visionResult.uncertainty_level === "low" ? "emerald" : "warning"}>
@@ -425,17 +432,21 @@ export function CitizenReportsWorkspace() {
               </div>
 
               {/* Voice Report Upload + Live Gemini Speech */}
-              <div className="space-y-2 rounded-xl border border-dashed border-sky-300 bg-sky-50/40 p-3.5">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-900">
-                    <Mic className="h-4 w-4 text-sky-700" />
-                    Voice Report (Hindi / English AI)
+              <div className="space-y-2.5 rounded-xl border border-[var(--gr-border)] bg-[var(--gr-bg)]/55 p-3.5 transition-colors hover:border-sky-300/80">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--gr-navy-900)]">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-200/80">
+                      <Mic className="h-3.5 w-3.5" />
+                    </span>
+                    Voice Report · Hindi / English
                   </span>
-                  <span className="text-[10px] font-medium text-sky-700">WAV / MP3 / M4A</span>
+                  <span className="rounded bg-[var(--gr-surface-muted)] px-1.5 py-0.5 font-mono text-[9.5px] font-medium tracking-wide text-[var(--gr-text-muted)]">
+                    WAV · MP3 · M4A
+                  </span>
                 </div>
-                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-sky-200 bg-white px-3 py-2 text-xs font-medium text-sky-800 hover:bg-sky-50">
-                  <Upload className="h-3.5 w-3.5" />
-                  {audioFile ? audioFile.name : "Upload voice recording"}
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[var(--gr-border-strong)] bg-white px-3 py-2.5 text-xs font-medium text-[var(--gr-navy-900)] shadow-[var(--gr-shadow-xs)] transition-all hover:border-sky-400 hover:bg-sky-50/40 hover:text-sky-900">
+                  <Upload className="h-3.5 w-3.5 text-sky-600" />
+                  <span className="truncate">{audioFile ? audioFile.name : "Upload voice recording"}</span>
                   <input
                     type="file"
                     accept="audio/wav,audio/mpeg,audio/mp4,audio/ogg,audio/webm"
@@ -452,7 +463,7 @@ export function CitizenReportsWorkspace() {
                     size="sm"
                     disabled={transcribing}
                     onClick={() => void handleTranscribeAudio()}
-                    className="w-full gap-1.5 bg-sky-700 text-white hover:bg-sky-600 cursor-pointer"
+                    className="w-full gap-1.5 bg-[var(--gr-navy-700)] text-white shadow-sm hover:bg-[var(--gr-navy-600)] cursor-pointer"
                   >
                     {transcribing ? (
                       <>
@@ -468,8 +479,8 @@ export function CitizenReportsWorkspace() {
                   </Button>
                 ) : null}
                 {speechResult ? (
-                  <div className="space-y-1 rounded-lg border border-sky-300 bg-white p-2.5 text-[11px]">
-                    <p className="font-bold text-sky-900">
+                  <div className="space-y-1 rounded-lg border border-sky-200 bg-white p-3 text-[11px] shadow-[var(--gr-shadow-xs)]">
+                    <p className="font-semibold text-sky-900">
                       Transcript ({speechResult.language})
                     </p>
                     <p className="text-slate-700">{speechResult.transcript || "No clear speech detected."}</p>
@@ -480,16 +491,16 @@ export function CitizenReportsWorkspace() {
                 ) : null}
               </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-[var(--gr-text-secondary)]">
-                    Village / Area (Any Village in India)
+              <div className="space-y-2 border-t border-[var(--gr-border)]/70 pt-3">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-semibold text-[var(--gr-navy-900)]">
+                    Village / Area (India)
                   </label>
                   <button
                     type="button"
                     onClick={handleUseGps}
                     disabled={locatingGps}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50/80 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 cursor-pointer"
                   >
                     {locatingGps ? (
                       <Loader2 className="h-3 w-3 animate-spin" />
@@ -649,83 +660,113 @@ export function CitizenReportsWorkspace() {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-7">
-          <CardHeader>
-            <CardTitle className="text-base">Live Reports Feed ({reports.length})</CardTitle>
-            <CardDescription>
-              Most recent citizen submissions stored in Supabase PostgreSQL.
-            </CardDescription>
+        <Card className="overflow-hidden border-[var(--gr-border)] bg-white shadow-[var(--gr-shadow-xs)] lg:col-span-7">
+          <CardHeader className="border-b border-[var(--gr-border)]/70 pb-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <CardTitle className="flex items-center gap-2 text-[15.5px] font-semibold tracking-tight text-[var(--gr-navy-900)]">
+                  Live Reports Feed
+                  <span className="rounded-md bg-[var(--gr-surface-muted)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--gr-text-secondary)]">
+                    {reports.length}
+                  </span>
+                </CardTitle>
+                <CardDescription className="text-xs text-[var(--gr-text-muted)]">
+                  Most recent citizen submissions stored in Supabase PostgreSQL.
+                </CardDescription>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10.5px] font-semibold text-emerald-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                Live
+              </span>
+            </div>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="p-0">
             {loading && reports.length === 0 ? (
               <div className="flex items-center justify-center py-12 text-sm text-[var(--gr-text-muted)]">
                 <Loader2 className="mr-2 h-5 w-5 animate-spin text-emerald-600" />
                 Loading live reports…
               </div>
             ) : reports.length === 0 ? (
-              <p className="py-10 text-center text-sm text-[var(--gr-text-muted)]">
+              <p className="py-12 text-center text-sm text-[var(--gr-text-muted)]">
                 No reports in Supabase yet. Submit your first report on the left.
               </p>
             ) : (
-              reports.map((r) => (
-                <div
-                  key={r.id}
-                  className="rounded-xl border border-[var(--gr-border)] bg-[var(--gr-surface-muted)]/40 p-3.5 space-y-2"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <Badge variant={r.issue_category === "waterlogging" || r.issue_category === "obstruction" ? "danger" : r.issue_category === "normal" ? "emerald" : "warning"}>
-                        {labelize(r.issue_category)}
-                      </Badge>
-                      <span className="text-xs font-bold text-[var(--gr-text)]">
-                        {r.village_name}, {r.village_state}
-                      </span>
-                    </div>
-                    <Badge
-                      variant={
-                        r.verification_status === "confirmed"
-                          ? "emerald"
-                          : r.verification_status === "rejected"
-                            ? "danger"
-                            : "info"
-                      }
+              <div className="divide-y divide-[var(--gr-border)]/70">
+                {reports.map((r) => {
+                  const dotClass =
+                    r.issue_category === "waterlogging" || r.issue_category === "obstruction"
+                      ? "bg-red-500"
+                      : r.issue_category === "normal"
+                        ? "bg-emerald-500"
+                        : "bg-amber-500";
+                  return (
+                    <article
+                      key={r.id}
+                      className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-[var(--gr-bg)]/60 sm:flex-row sm:items-start sm:justify-between"
                     >
-                      {labelize(r.verification_status)}
-                    </Badge>
-                  </div>
-                  <p className="text-xs leading-relaxed text-[var(--gr-text-secondary)]">
-                    {r.description}
-                  </p>
-                  {r.photo_url ? (
-                    <a
-                      href={`${baseUrl}${r.photo_url}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-block"
-                    >
-                      <img
-                        src={`${baseUrl}${r.photo_url}`}
-                        alt={`Road condition evidence for ${r.village_name}`}
-                        className="mt-1 h-28 w-44 rounded-lg border border-[var(--gr-border)] object-cover transition hover:opacity-90"
-                      />
-                    </a>
-                  ) : null}
-                  <div className="flex flex-wrap items-center gap-4 text-[11px] text-[var(--gr-text-muted)]">
-                    {r.landmark_text ? (
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="h-3 w-3" /> {r.landmark_text}
-                      </span>
-                    ) : null}
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
-                      {r.observed_at ? new Date(r.observed_at).toLocaleString() : "—"}
-                    </span>
-                    <span className="font-mono">
-                      {r.lat.toFixed(4)}, {r.lon.toFixed(4)}
-                    </span>
-                  </div>
-                </div>
-              ))
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--gr-text-secondary)]">
+                            <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
+                            {labelize(r.issue_category)}
+                          </span>
+                          <span className="text-[var(--gr-border-strong)]">·</span>
+                          <h3 className="font-display text-[13.5px] font-semibold text-[var(--gr-navy-900)]">
+                            {r.village_name}, {r.village_state}
+                          </h3>
+                          <Badge
+                            className="ml-auto sm:ml-0"
+                            variant={
+                              r.verification_status === "confirmed"
+                                ? "emerald"
+                                : r.verification_status === "rejected"
+                                  ? "danger"
+                                  : "info"
+                            }
+                          >
+                            {labelize(r.verification_status)}
+                          </Badge>
+                        </div>
+
+                        <p className="text-[12.5px] leading-relaxed text-[var(--gr-text-secondary)]">
+                          {r.description}
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px] text-[var(--gr-text-muted)]">
+                          {r.landmark_text ? (
+                            <span className="inline-flex items-center gap-1 text-[var(--gr-text-secondary)]">
+                              <MapPin className="h-3 w-3 text-emerald-600" />
+                              {r.landmark_text}
+                            </span>
+                          ) : null}
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {r.observed_at ? new Date(r.observed_at).toLocaleString() : "—"}
+                          </span>
+                          <span className="font-mono text-[10.5px] tabular-nums">
+                            {r.lat.toFixed(4)}, {r.lon.toFixed(4)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {r.photo_url ? (
+                        <a
+                          href={`${baseUrl}${r.photo_url}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="shrink-0 overflow-hidden rounded-lg bg-[var(--gr-surface-muted)] ring-1 ring-inset ring-black/5"
+                        >
+                          <img
+                            src={`${baseUrl}${r.photo_url}`}
+                            alt={`Road condition evidence for ${r.village_name}`}
+                            className="h-24 w-full object-cover transition-transform duration-200 hover:scale-105 sm:h-20 sm:w-28"
+                          />
+                        </a>
+                      ) : null}
+                    </article>
+                  );
+                })}
+              </div>
             )}
           </CardContent>
         </Card>

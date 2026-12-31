@@ -472,13 +472,19 @@ function KpiCard({
   hint: string;
 }) {
   return (
-    <Card>
-      <CardContent className="p-4 space-y-1.5">
-        <div className="flex items-center justify-between text-xs text-[var(--gr-text-muted)]">
-          <span className="font-medium">{label}</span>
-          {icon}
+    <Card className="border-[var(--gr-border)] bg-white shadow-[var(--gr-shadow-xs)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--gr-border-strong)] hover:shadow-[var(--gr-shadow-sm)]">
+      <CardContent className="space-y-1.5 px-4 py-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-[10.5px] font-semibold uppercase leading-none tracking-wider text-[var(--gr-text-muted)]">
+            {label}
+          </span>
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--gr-surface-muted)]">
+            {icon}
+          </span>
         </div>
-        <p className="font-mono text-3xl font-extrabold text-[var(--gr-text)]">{value}</p>
+        <p className="font-display text-2xl font-bold leading-none tracking-tight tabular-nums text-[var(--gr-navy-900)]">
+          {value}
+        </p>
         <p className="text-[11px] text-[var(--gr-text-muted)]">{hint}</p>
       </CardContent>
     </Card>

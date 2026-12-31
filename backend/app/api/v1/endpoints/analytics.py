@@ -790,16 +790,37 @@ async def live_analyze_road_image(request: Request) -> dict[str, Any]:
     saved_path = uploads_dir / saved_filename
     saved_path.write_bytes(data)
 
-    analyzer = RoadVisionAnalyzer()
-    result = analyzer.analyze(ImageAnalysisRequest(image_path=str(saved_path)))
+    from app.core.config import get_settings
+    from app.intelligence.schemas import ImageAnalysisRequest
+    from app.intelligence.vision import RoadVisionAnalyzer
+    from app.intelligence.vision.provider import GeminiVisionProvider
+
+    settings = getattr(request.app.state, "settings", None) or get_settings()
+    raw_gemini_key = getattr(settings, "gemini_api_key", None)
+    gemini_api_key = (
+        raw_gemini_key.get_secret_value()
+        if hasattr(raw_gemini_key, "get_secret_value")
+        else raw_gemini_key
+    )
+    provider = GeminiVisionProvider(
+        api_key=gemini_api_key or None,
+        model=getattr(settings, "gaonreach_vision_model", None) or None,
+    )
+    analyzer = RoadVisionAnalyzer(provider=provider)
+    result = analyzer.analyze(
+        ImageAnalysisRequest(
+            report_id=f"live-{uuid.uuid4().hex[:8]}",
+            image_path=str(saved_path),
+        )
+    )
 
     return {
         "data": {
             "status": result.status.value,
-            "detected_conditions": [c.value for c in result.detected_conditions],
-            "severity": result.severity.value,
+            "detected_conditions": [c.label.value for c in result.conditions],
+            "severity": result.overall_severity.value,
             "confidence": result.confidence,
-            "explanation": result.explanation,
+            "explanation": " ".join(result.reasons) if result.reasons else "",
             "warnings": result.warnings,
             "uncertainty_level": result.uncertainty.level.value if result.uncertainty else "high",
             "model_name": result.model_name,
@@ -822,13 +843,16 @@ async def live_transcribe_road_audio(request: Request) -> dict[str, Any]:
     """Accept multipart audio upload, transcribe with Gemini Speech, and extract structured report fields."""
     import os
     import tempfile
+    import uuid
     from pathlib import Path
     from fastapi import HTTPException
     from starlette.datastructures import UploadFile
 
+    from app.core.config import get_settings
     from app.intelligence.extraction import extract_from_transcription
     from app.intelligence.schemas import SpeechTranscriptionRequest
     from app.intelligence.speech import RoadSpeechTranscriber
+    from app.intelligence.speech.provider import GeminiSpeechProvider
 
     form = await request.form()
     upload = form.get("file")
@@ -850,8 +874,24 @@ async def live_transcribe_road_audio(request: Request) -> dict[str, Any]:
             tmp.write(data)
             tmp_path = tmp.name
 
-        transcriber = RoadSpeechTranscriber()
-        tr = transcriber.transcribe(SpeechTranscriptionRequest(audio_path=tmp_path))
+        settings = getattr(request.app.state, "settings", None) or get_settings()
+        raw_gemini_key = getattr(settings, "gemini_api_key", None)
+        gemini_api_key = (
+            raw_gemini_key.get_secret_value()
+            if hasattr(raw_gemini_key, "get_secret_value")
+            else raw_gemini_key
+        )
+        speech_provider = GeminiSpeechProvider(
+            api_key=gemini_api_key or None,
+            model=getattr(settings, "gaonreach_speech_model", None) or None,
+        )
+        transcriber = RoadSpeechTranscriber(provider=speech_provider)
+        tr = transcriber.transcribe(
+            SpeechTranscriptionRequest(
+                report_id=f"live-{uuid.uuid4().hex[:8]}",
+                audio_path=tmp_path,
+            )
+        )
         ext = extract_from_transcription(tr)
     finally:
         if tmp_path and os.path.exists(tmp_path):
@@ -866,8 +906,8 @@ async def live_transcribe_road_audio(request: Request) -> dict[str, Any]:
             "transcript": tr.transcript,
             "language": tr.detected_language.value if tr.detected_language else "unknown",
             "confidence": tr.confidence,
-            "extracted_conditions": [c.value for c in ext.conditions],
-            "landmark": ext.landmark,
+            "extracted_conditions": [c.value for c in ext.condition_labels],
+            "landmark": ext.landmarks[0] if ext.landmarks else None,
             "severity": ext.severity.value if ext.severity else "unknown",
             "warnings": tr.warnings + ext.warnings,
             "errors": [e.message for e in tr.errors],
