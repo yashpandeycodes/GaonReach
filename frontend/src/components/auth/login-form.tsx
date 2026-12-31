@@ -135,6 +135,48 @@ export function LoginForm() {
     router.push(target);
   };
 
+  const handleJudgeAdminDemo = async () => {
+    const judgeEmail = process.env.NEXT_PUBLIC_JUDGE_ADMIN_EMAIL;
+    const judgePassword = process.env.NEXT_PUBLIC_JUDGE_ADMIN_PASSWORD;
+    const supaUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
+    const supaAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+
+    if (!judgeEmail || !judgePassword || !supaUrl || !supaAnon) {
+      handleDemoAccess("admin", "/verification", "Admin");
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+    try {
+      const resp = await fetch(`${supaUrl}/auth/v1/token?grant_type=password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: supaAnon,
+        },
+        body: JSON.stringify({ email: judgeEmail, password: judgePassword }),
+      });
+      const data = (await resp.json()) as { access_token?: string };
+      if (!resp.ok || !data.access_token) {
+        setError("Judge demo login failed. Please sign in manually above.");
+        return;
+      }
+      persistSession(data.access_token, "admin");
+      setActiveRole("admin");
+      notify({
+        title: "Judge Admin Signed In",
+        message: "Authenticated Supabase JWT active for verification.",
+        variant: "success",
+      });
+      router.push("/verification");
+    } catch {
+      setError("Unable to reach authentication server.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="space-y-1.5">
@@ -226,6 +268,10 @@ export function LoginForm() {
           <div className="flex-grow border-t border-slate-200" />
         </div>
 
+        <p className="text-center text-[11px] font-medium text-amber-700">
+          Only for hackathon judges. Will remove demo logins later.
+        </p>
+
         <div className="grid gap-2 sm:grid-cols-3">
           <button
             type="button"
@@ -245,8 +291,9 @@ export function LoginForm() {
           </button>
           <button
             type="button"
-            onClick={() => handleDemoAccess("admin", "/verification", "Admin")}
-            className="flex flex-col items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-center transition hover:border-teal-400 hover:bg-teal-50 cursor-pointer"
+            disabled={submitting}
+            onClick={() => void handleJudgeAdminDemo()}
+            className="flex flex-col items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-center transition hover:border-teal-400 hover:bg-teal-50 disabled:opacity-60 cursor-pointer"
           >
             <ShieldCheck className="h-4 w-4 text-teal-700" />
             <span className="text-xs font-semibold text-slate-800">Panchayat</span>

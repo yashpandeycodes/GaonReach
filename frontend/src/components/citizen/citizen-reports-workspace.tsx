@@ -759,6 +759,9 @@ export function CitizenReportsWorkspace() {
                           <img
                             src={`${baseUrl}${r.photo_url}`}
                             alt={`Road condition evidence for ${r.village_name}`}
+                            onError={(e) => {
+                              e.currentTarget.style.display = "none";
+                            }}
                             className="h-24 w-full object-cover transition-transform duration-200 hover:scale-105 sm:h-20 sm:w-28"
                           />
                         </a>
