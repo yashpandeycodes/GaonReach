@@ -84,7 +84,7 @@ export function BrandLogo({
           </span>
           <span
             className={cn(
-              "mt-1 text-[10px] font-semibold uppercase tracking-[0.14em]",
+              "mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.14em] sm:block",
               isLight ? "text-emerald-200/80" : "text-[var(--gr-text-muted)]",
             )}
           >
