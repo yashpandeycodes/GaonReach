@@ -3,8 +3,6 @@
 import { Bell, LogOut, MapPin, Menu } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { clearGaonReachSession } from "@/components/auth/login-form";
-import { ROLE_LABELS } from "@/lib/constants";
-import type { UserRole } from "@/lib/types";
 import { useAppStore } from "@/store/app-store";
 import { useNotifications } from "@/hooks/use-notifications";
 import { isMockMode } from "@/services/api-client";
@@ -12,15 +10,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const ROLES: UserRole[] = ["citizen", "emergency", "admin"];
-
 const FOCUS_RING_CLASS =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gr-focus-ring)]/70 focus-visible:ring-offset-1";
 
 export function Header() {
-  const activeRole = useAppStore((state) => state.activeRole);
   const activeVillageName = useAppStore((state) => state.activeVillageName);
-  const setActiveRole = useAppStore((state) => state.setActiveRole);
   const setMobileMenuOpen = useAppStore((state) => state.setMobileMenuOpen);
   const pathname = usePathname();
   const router = useRouter();
@@ -43,15 +37,6 @@ export function Header() {
       variant: "info",
     });
     router.push("/login");
-  };
-
-  const handleRoleChange = (role: UserRole) => {
-    setActiveRole(role);
-    notify({
-      title: `Switched view context to ${ROLE_LABELS[role].label}`,
-      message: ROLE_LABELS[role].description,
-      variant: "success",
-    });
   };
 
   return (
@@ -122,41 +107,8 @@ export function Header() {
           )}
         </div>
 
-        {/* Right: Desktop role context switcher and notification button */}
+        {/* Right: Notifications and sign out */}
         <div className="flex shrink-0 items-center gap-2.5">
-          <div
-            role="group"
-            aria-label="Select user role context"
-            className="hidden h-9 items-center rounded-lg border border-[var(--gr-border)] bg-[var(--gr-surface-muted)] p-0.5 sm:flex"
-          >
-            {ROLES.map((role) => {
-              const active = activeRole === role;
-              return (
-                <button
-                  key={role}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => handleRoleChange(role)}
-                  className={cn(
-                    "inline-flex h-full items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors duration-150 cursor-pointer",
-                    FOCUS_RING_CLASS,
-                    active
-                      ? "bg-[var(--gr-surface)] text-[var(--gr-forest-800)] shadow-[var(--gr-shadow-xs)] ring-1 ring-inset ring-[var(--gr-border)]"
-                      : "text-[var(--gr-text-muted)] hover:text-[var(--gr-navy-900)]",
-                  )}
-                >
-                  {active ? (
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-[var(--gr-emerald-500)]"
-                    />
-                  ) : null}
-                  {ROLE_LABELS[role].shortLabel}
-                </button>
-              );
-            })}
-          </div>
-
           <Button
             variant="outline"
             size="icon"
@@ -191,42 +143,6 @@ export function Header() {
             <LogOut className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Sign out</span>
           </Button>
-        </div>
-      </div>
-
-      {/* Mobile role context row — keeps all three roles accessible without crowding */}
-      <div className="flex items-center justify-between gap-2 border-t border-[var(--gr-border)] bg-[var(--gr-bg)] px-4 py-2 sm:hidden">
-        <div
-          role="group"
-          aria-label="Select user role context"
-          className="grid w-full grid-cols-3 rounded-lg border border-[var(--gr-border)] bg-[var(--gr-surface-muted)] p-0.5"
-        >
-          {ROLES.map((role) => {
-            const active = activeRole === role;
-            return (
-              <button
-                key={role}
-                type="button"
-                aria-pressed={active}
-                onClick={() => handleRoleChange(role)}
-                className={cn(
-                  "inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-semibold transition-colors duration-150 cursor-pointer",
-                  FOCUS_RING_CLASS,
-                  active
-                    ? "bg-[var(--gr-surface)] text-[var(--gr-forest-800)] shadow-[var(--gr-shadow-xs)] ring-1 ring-inset ring-[var(--gr-border)]"
-                    : "text-[var(--gr-text-muted)] hover:text-[var(--gr-navy-900)]",
-                )}
-              >
-                {active ? (
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-[var(--gr-emerald-500)]"
-                  />
-                ) : null}
-                {ROLE_LABELS[role].shortLabel}
-              </button>
-            );
-          })}
         </div>
       </div>
     </header>
