@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
+  Camera,
   CheckCircle2,
   Clock,
   Database,
   Loader2,
+  Lock,
   MapPin,
   RefreshCw,
   ShieldCheck,
@@ -31,7 +34,10 @@ interface LiveReport {
   observed_at: string | null;
   lon: number;
   lat: number;
+  photo_url?: string | null;
 }
+
+const SESSION_TOKEN_KEY = "gaonreach_access_token";
 
 function labelize(s: string) {
   return s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -41,6 +47,7 @@ export function VerificationWorkspace() {
   const [reports, setReports] = useState<LiveReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [authRequired, setAuthRequired] = useState(false);
   const [filter, setFilter] = useState<"all" | "pending" | "verified" | "rejected">("all");
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -66,14 +73,35 @@ export function VerificationWorkspace() {
   }, [loadReports]);
 
   const handleDecision = async (id: string, decision: "verify" | "dispute" | "reject") => {
+    const token =
+      typeof window !== "undefined" ? window.sessionStorage.getItem(SESSION_TOKEN_KEY) : null;
+
+    if (!token) {
+      setAuthRequired(true);
+      setError("Administrator sign-in required to verify, dispute, or reject reports.");
+      return;
+    }
+
     setBusyId(id);
     setError(null);
+    setAuthRequired(false);
     try {
       const resp = await fetch(`${baseUrl}/live-reports/${id}/verify`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ decision }),
       });
+      if (resp.status === 401 || resp.status === 403) {
+        setAuthRequired(true);
+        throw new Error(
+          resp.status === 401
+            ? "Valid Administrator session token required (HTTP 401)."
+            : "Only active Panchayat Administrators can verify reports (HTTP 403).",
+        );
+      }
       if (!resp.ok) throw new Error(`Verification failed (HTTP ${resp.status}).`);
       await loadReports();
     } catch (err) {
@@ -108,14 +136,14 @@ export function VerificationWorkspace() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Panchayat Admin · Live Queue"
+        eyebrow="Panchayat Admin · JWT Protected Queue"
         title="Field Verification Queue"
-        description="Review citizen-submitted road reports directly from Supabase PostgreSQL. Approving a report updates live analytics and strengthens routing confidence."
+        description="Inspect citizen-submitted road photographs and descriptions directly from Supabase PostgreSQL. Verification actions require an active Administrator JWT."
         actions={
           <div className="flex items-center gap-2">
-            <Badge variant={error ? "danger" : "emerald"} className="h-8 gap-1.5 rounded-md px-2.5 text-xs font-medium">
+            <Badge variant={error && !authRequired ? "danger" : "emerald"} className="h-8 gap-1.5 rounded-md px-2.5 text-xs font-medium">
               <Database className="h-3.5 w-3.5" />
-              {error ? "Backend Unreachable" : "Live Database Connected"}
+              {error && !authRequired ? "Backend Unreachable" : "Live Database · Auth Protected"}
             </Badge>
             <Button variant="outline" size="sm" onClick={() => void loadReports()} disabled={loading} className="h-8 gap-1.5 cursor-pointer">
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -126,9 +154,23 @@ export function VerificationWorkspace() {
       />
 
       {error ? (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
-          <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+          <span className="inline-flex items-center gap-2">
+            {authRequired ? (
+              <Lock className="h-4 w-4 shrink-0" />
+            ) : (
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+            )}
+            <span>{error}</span>
+          </span>
+          {authRequired ? (
+            <Link
+              href="/login"
+              className="rounded-md bg-rose-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-rose-600"
+            >
+              Sign in as Administrator
+            </Link>
+          ) : null}
         </div>
       ) : null}
 
@@ -164,7 +206,7 @@ export function VerificationWorkspace() {
             Reports Queue ({visible.length})
           </CardTitle>
           <CardDescription>
-            Every action persists immediately to the Supabase <code>reports</code> table.
+            Citizens cannot verify their own reports — every decision requires a verified Administrator JWT token.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -183,43 +225,66 @@ export function VerificationWorkspace() {
               return (
                 <div
                   key={r.id}
-                  className="flex flex-col gap-3 rounded-xl border border-[var(--gr-border)] bg-[var(--gr-surface-muted)]/40 p-4 md:flex-row md:items-center md:justify-between"
+                  className="flex flex-col gap-4 rounded-xl border border-[var(--gr-border)] bg-[var(--gr-surface-muted)]/40 p-4 md:flex-row md:items-center md:justify-between"
                 >
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant={r.issue_category === "waterlogging" || r.issue_category === "obstruction" ? "danger" : r.issue_category === "normal" ? "emerald" : "warning"}>
-                        {labelize(r.issue_category)}
-                      </Badge>
-                      <span className="text-xs font-bold text-[var(--gr-text)]">
-                        {r.village_name}, {r.village_state}
-                      </span>
-                      <Badge
-                        variant={
-                          r.verification_status === "confirmed"
-                            ? "emerald"
-                            : r.verification_status === "rejected"
-                              ? "danger"
-                              : r.verification_status === "disputed"
-                                ? "warning"
-                                : "info"
-                        }
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                    {r.photo_url ? (
+                      <a
+                        href={`${baseUrl}${r.photo_url}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="shrink-0"
+                        title="Open full-size road photo"
                       >
-                        {labelize(r.verification_status)}
-                      </Badge>
-                    </div>
-                    <p className="text-xs leading-relaxed text-[var(--gr-text-secondary)]">
-                      {r.description}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--gr-text-muted)]">
-                      {r.landmark_text ? (
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="h-3 w-3" /> {r.landmark_text}
+                        <img
+                          src={`${baseUrl}${r.photo_url}`}
+                          alt={`Submitted road photo for ${r.village_name}`}
+                          className="h-24 w-36 rounded-lg border border-[var(--gr-border)] object-cover transition hover:opacity-90"
+                        />
+                      </a>
+                    ) : (
+                      <div className="flex h-24 w-36 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-[var(--gr-border-strong)] bg-[var(--gr-surface)] text-[10px] text-[var(--gr-text-muted)]">
+                        <Camera className="h-4 w-4 opacity-50" />
+                        No photo attached
+                      </div>
+                    )}
+
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant={r.issue_category === "waterlogging" || r.issue_category === "obstruction" ? "danger" : r.issue_category === "normal" ? "emerald" : "warning"}>
+                          {labelize(r.issue_category)}
+                        </Badge>
+                        <span className="text-xs font-bold text-[var(--gr-text)]">
+                          {r.village_name}, {r.village_state}
                         </span>
-                      ) : null}
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
-                        {r.observed_at ? new Date(r.observed_at).toLocaleString() : "—"}
-                      </span>
+                        <Badge
+                          variant={
+                            r.verification_status === "confirmed"
+                              ? "emerald"
+                              : r.verification_status === "rejected"
+                                ? "danger"
+                                : r.verification_status === "disputed"
+                                  ? "warning"
+                                  : "info"
+                          }
+                        >
+                          {labelize(r.verification_status)}
+                        </Badge>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[var(--gr-text-secondary)]">
+                        {r.description}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--gr-text-muted)]">
+                        {r.landmark_text ? (
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="h-3 w-3" /> {r.landmark_text}
+                          </span>
+                        ) : null}
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3 w-3" />
+                          {r.observed_at ? new Date(r.observed_at).toLocaleString() : "—"}
+                        </span>
+                      </div>
                     </div>
                   </div>
 

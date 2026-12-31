@@ -46,6 +46,7 @@ interface LiveReport {
   observed_at: string | null;
   lon: number;
   lat: number;
+  photo_url?: string | null;
 }
 
 interface VisionResult {
@@ -58,6 +59,10 @@ interface VisionResult {
   uncertainty_level: string;
   model_name: string | null;
   errors: string[];
+  photo_filename?: string;
+  photo_url?: string;
+  photo_mime?: string;
+  photo_size_bytes?: number;
 }
 
 interface SpeechResult {
@@ -299,6 +304,11 @@ export function CitizenReportsWorkspace() {
         bodyPayload.new_village_state = customLocation.state;
         bodyPayload.lat = customLocation.lat;
         bodyPayload.lon = customLocation.lon;
+      }
+      if (visionResult?.photo_filename) {
+        bodyPayload.photo_filename = visionResult.photo_filename;
+        bodyPayload.photo_mime = visionResult.photo_mime ?? "image/jpeg";
+        bodyPayload.photo_size_bytes = visionResult.photo_size_bytes ?? 1;
       }
       const resp = await fetch(`${baseUrl}/live-reports`, {
         method: "POST",
@@ -721,6 +731,20 @@ export function CitizenReportsWorkspace() {
                   <p className="text-xs leading-relaxed text-[var(--gr-text-secondary)]">
                     {r.description}
                   </p>
+                  {r.photo_url ? (
+                    <a
+                      href={`${baseUrl}${r.photo_url}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-block"
+                    >
+                      <img
+                        src={`${baseUrl}${r.photo_url}`}
+                        alt={`Road condition evidence for ${r.village_name}`}
+                        className="mt-1 h-28 w-44 rounded-lg border border-[var(--gr-border)] object-cover transition hover:opacity-90"
+                      />
+                    </a>
+                  ) : null}
                   <div className="flex flex-wrap items-center gap-4 text-[11px] text-[var(--gr-text-muted)]">
                     {r.landmark_text ? (
                       <span className="inline-flex items-center gap-1">
