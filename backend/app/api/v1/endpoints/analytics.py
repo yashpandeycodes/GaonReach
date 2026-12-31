@@ -104,3 +104,622 @@ async def get_village_analytics(
     response.headers["Cache-Control"] = "no-store"
     response.headers["Pragma"] = "no-cache"
     return AnalyticsResponse(data=result, meta=build_response_meta(request))
+
+
+@router.get(
+    "/live-analytics/summary",
+    operation_id="getLiveAnalyticsSummary",
+    summary="Public non-PII live database analytics summary",
+    description=(
+        "Returns aggregate counts directly from Supabase PostgreSQL across villages, "
+        "road segments, facilities, and citizen reports without exposing personal data."
+    ),
+)
+async def get_live_analytics_summary(request: Request) -> dict[str, Any]:
+    """Query live Supabase/PostGIS aggregate metrics for the analytics dashboard."""
+    from datetime import datetime, timezone
+    from sqlalchemy import text
+
+    session_factory = getattr(request.app.state, "db_sessionmaker", None)
+    if session_factory is None:
+        raise ServiceUnavailableError(
+            "Database session is not configured.",
+            code=ErrorCode.DATABASE_UNAVAILABLE,
+        )
+
+    async with session_factory() as session:
+        counts_row = (
+            await session.execute(
+                text(
+                    """
+                    SELECT
+                        (SELECT COUNT(*) FROM villages) AS villages_count,
+                        (SELECT COUNT(*) FROM road_segments) AS segments_count,
+                        (SELECT COUNT(*) FROM road_segments WHERE waterlogging_prone = true) AS flood_prone_count,
+                        (SELECT COUNT(*) FROM road_segments WHERE is_bridge = true) AS bridge_count,
+                        (SELECT COUNT(*) FROM facilities) AS facilities_count,
+                        (SELECT COUNT(*) FROM reports) AS reports_count,
+                        (SELECT COUNT(*) FROM reports WHERE workflow_status IN ('submitted', 'pending_verification', 'ai_analyzing')) AS pending_reports_count,
+                        (SELECT COUNT(*) FROM reports WHERE verification_status IN ('confirmed', 'verified')) AS verified_reports_count
+                    """
+                )
+            )
+        ).mappings().one()
+
+        cond_rows = (
+            await session.execute(
+                text(
+                    """
+                    SELECT COALESCE(baseline_condition, 'unknown') AS name, COUNT(*)::int AS value
+                    FROM road_segments
+                    GROUP BY baseline_condition
+                    ORDER BY value DESC
+                    """
+                )
+            )
+        ).mappings().all()
+
+        surface_rows = (
+            await session.execute(
+                text(
+                    """
+                    SELECT COALESCE(surface, 'unknown') AS name, COUNT(*)::int AS value
+                    FROM road_segments
+                    GROUP BY surface
+                    ORDER BY value DESC
+                    """
+                )
+            )
+        ).mappings().all()
+
+        cat_rows = (
+            await session.execute(
+                text(
+                    """
+                    SELECT COALESCE(issue_category, 'unknown') AS name, COUNT(*)::int AS value
+                    FROM reports
+                    GROUP BY issue_category
+                    ORDER BY value DESC
+                    """
+                )
+            )
+        ).mappings().all()
+
+        ver_rows = (
+            await session.execute(
+                text(
+                    """
+                    SELECT COALESCE(verification_status, 'unverified') AS name, COUNT(*)::int AS value
+                    FROM reports
+                    GROUP BY verification_status
+                    ORDER BY value DESC
+                    """
+                )
+            )
+        ).mappings().all()
+
+        village_rows = (
+            await session.execute(
+                text(
+                    """
+                    SELECT
+                        v.village_code AS id,
+                        v.name AS name,
+                        COUNT(DISTINCT rs.id)::int AS segment_count,
+                        COUNT(DISTINCT rs.id) FILTER (WHERE rs.baseline_condition = 'normal')::int AS good_count,
+                        COUNT(DISTINCT rs.id) FILTER (WHERE rs.baseline_condition IN ('potholes', 'damaged', 'muddy')) AS warning_count,
+                        COUNT(DISTINCT rs.id) FILTER (WHERE rs.baseline_condition IN ('waterlogging', 'obstruction')) AS critical_count,
+                        COUNT(DISTINCT rs.id) FILTER (WHERE rs.baseline_condition = 'unknown' OR rs.baseline_condition IS NULL) AS unknown_count,
+                        COUNT(DISTINCT r.id)::int AS report_count
+                    FROM villages v
+                    LEFT JOIN road_segments rs ON rs.village_id = v.id
+                    LEFT JOIN reports r ON r.village_id = v.id
+                    GROUP BY v.id, v.village_code, v.name
+                    ORDER BY segment_count DESC
+                    LIMIT 20
+                    """
+                )
+            )
+        ).mappings().all()
+
+        trend_rows = (
+            await session.execute(
+                text(
+                    """
+                    SELECT TO_CHAR(DATE_TRUNC('day', observed_at), 'YYYY-MM-DD') AS day, COUNT(*)::int AS reports
+                    FROM reports
+                    GROUP BY 1
+                    ORDER BY 1 ASC
+                    LIMIT 30
+                    """
+                )
+            )
+        ).mappings().all()
+
+    return {
+        "data": {
+            "source": "live_supabase_postgis",
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "totals": {
+                "villages": int(counts_row["villages_count"]),
+                "road_segments": int(counts_row["segments_count"]),
+                "flood_prone_segments": int(counts_row["flood_prone_count"]),
+                "bridges": int(counts_row["bridge_count"]),
+                "facilities": int(counts_row["facilities_count"]),
+                "reports": int(counts_row["reports_count"]),
+                "pending_reports": int(counts_row["pending_reports_count"]),
+                "verified_reports": int(counts_row["verified_reports_count"]),
+            },
+            "condition_distribution": [dict(r) for r in cond_rows],
+            "surface_distribution": [dict(r) for r in surface_rows],
+            "report_categories": [dict(r) for r in cat_rows],
+            "verification_outcomes": [dict(r) for r in ver_rows],
+            "villages": [dict(r) for r in village_rows],
+            "report_trend": [dict(r) for r in trend_rows],
+        },
+        "meta": build_response_meta(request),
+    }
+
+
+@router.get(
+    "/live-reports",
+    operation_id="listLiveReports",
+    summary="List live citizen road reports from Supabase",
+)
+async def list_live_reports(request: Request) -> dict[str, Any]:
+    """Return active citizen road reports with village metadata and coordinates."""
+    from sqlalchemy import text
+
+    session_factory = getattr(request.app.state, "db_sessionmaker", None)
+    if session_factory is None:
+        raise ServiceUnavailableError(
+            "Database session is not configured.",
+            code=ErrorCode.DATABASE_UNAVAILABLE,
+        )
+
+    async with session_factory() as session:
+        rows = (
+            await session.execute(
+                text(
+                    """
+                    SELECT
+                        r.id::text AS id,
+                        v.village_code,
+                        v.name AS village_name,
+                        v.state AS village_state,
+                        r.issue_category,
+                        r.description,
+                        r.landmark_text,
+                        r.workflow_status,
+                        r.verification_status,
+                        r.observed_at,
+                        ST_X(r.gps_geom) AS lon,
+                        ST_Y(r.gps_geom) AS lat
+                    FROM reports r
+                    JOIN villages v ON v.id = r.village_id
+                    ORDER BY r.observed_at DESC
+                    LIMIT 100
+                    """
+                )
+            )
+        ).mappings().all()
+
+        villages = (
+            await session.execute(
+                text(
+                    """
+                    SELECT village_code, name, district, state,
+                           ST_X(center_geom) AS lon, ST_Y(center_geom) AS lat
+                    FROM villages
+                    ORDER BY village_code
+                    """
+                )
+            )
+        ).mappings().all()
+
+    return {
+        "data": {
+            "reports": [
+                {
+                    "id": r["id"],
+                    "village_code": r["village_code"],
+                    "village_name": r["village_name"],
+                    "village_state": r["village_state"],
+                    "issue_category": r["issue_category"],
+                    "description": r["description"],
+                    "landmark_text": r["landmark_text"],
+                    "workflow_status": r["workflow_status"],
+                    "verification_status": r["verification_status"],
+                    "observed_at": r["observed_at"].isoformat() if r["observed_at"] else None,
+                    "lon": float(r["lon"]),
+                    "lat": float(r["lat"]),
+                }
+                for r in rows
+            ],
+            "villages": [
+                {
+                    "village_code": v["village_code"],
+                    "name": v["name"],
+                    "district": v["district"],
+                    "state": v["state"],
+                    "lon": float(v["lon"]),
+                    "lat": float(v["lat"]),
+                }
+                for v in villages
+            ],
+        },
+        "meta": build_response_meta(request),
+    }
+
+
+@router.post(
+    "/live-reports",
+    operation_id="createLiveReport",
+    summary="Persist a new citizen road report to Supabase",
+)
+async def create_live_report(request: Request) -> dict[str, Any]:
+    """Insert a new citizen road report into Supabase PostgreSQL."""
+    import uuid
+    from datetime import datetime, timezone
+    from sqlalchemy import text
+
+    session_factory = getattr(request.app.state, "db_sessionmaker", None)
+    if session_factory is None:
+        raise ServiceUnavailableError(
+            "Database session is not configured.",
+            code=ErrorCode.DATABASE_UNAVAILABLE,
+        )
+
+    payload = await request.json()
+    village_code = str(payload.get("village_code") or "").strip()
+    new_village_name = str(payload.get("new_village_name") or "").strip()
+    new_village_state = str(payload.get("new_village_state") or "India").strip() or "India"
+    issue_category = str(payload.get("issue_category") or "waterlogging").strip().lower()
+    allowed_categories = {"normal", "potholes", "damaged", "muddy", "waterlogging", "obstruction", "unknown"}
+    if issue_category not in allowed_categories:
+        issue_category = "unknown"
+    description = str(payload.get("description") or "").strip()
+    landmark_text = str(payload.get("landmark_text") or "").strip() or None
+    if len(description) < 3:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=422, detail="Description must be at least 3 characters.")
+
+    now = datetime.now(timezone.utc)
+    report_id = uuid.uuid4()
+
+    async with session_factory() as session:
+        async with session.begin():
+            vrow = None
+            auto_created_village = False
+
+            if new_village_name and payload.get("lon") is not None and payload.get("lat") is not None:
+                vrow = (
+                    await session.execute(
+                        text(
+                            "SELECT id, village_code, name, ST_X(center_geom) AS lon, ST_Y(center_geom) AS lat "
+                            "FROM villages WHERE LOWER(name) = LOWER(:name) LIMIT 1"
+                        ),
+                        {"name": new_village_name},
+                    )
+                ).mappings().first()
+                if vrow is None:
+                    import json as _json
+                    v_lon = float(payload["lon"])
+                    v_lat = float(payload["lat"])
+                    existing_count = int(
+                        (await session.execute(text("SELECT COUNT(*) FROM villages"))).scalar() or 0
+                    )
+                    gen_code = f"V-{existing_count + 1:03d}"
+                    # Ensure uniqueness in case of gaps
+                    while (
+                        await session.execute(
+                            text("SELECT 1 FROM villages WHERE village_code = :c"),
+                            {"c": gen_code},
+                        )
+                    ).first() is not None:
+                        existing_count += 1
+                        gen_code = f"V-{existing_count + 1:03d}"
+
+                    new_vid = uuid.uuid4()
+                    bbox = _json.dumps(
+                        {
+                            "min_lon": round(v_lon - 0.025, 4),
+                            "min_lat": round(v_lat - 0.025, 4),
+                            "max_lon": round(v_lon + 0.025, 4),
+                            "max_lat": round(v_lat + 0.025, 4),
+                        }
+                    )
+                    await session.execute(
+                        text(
+                            """
+                            INSERT INTO villages (
+                                id, village_code, name, district, state, country_code,
+                                center_geom, bounding_box, provenance, is_synthetic,
+                                dataset_version, disclaimer, reference_timestamp,
+                                created_at, updated_at
+                            ) VALUES (
+                                :id, :code, :name, NULL, :state, 'IN',
+                                ST_SetSRID(ST_MakePoint(:lon, :lat), 4326),
+                                CAST(:bbox AS jsonb), 'observed', false,
+                                'citizen-submitted-v1',
+                                'Auto-registered from citizen report location (OpenStreetMap / GPS).',
+                                :now, :now, :now
+                            )
+                            """
+                        ),
+                        {
+                            "id": new_vid,
+                            "code": gen_code,
+                            "name": new_village_name[:160],
+                            "state": new_village_state[:120],
+                            "lon": v_lon,
+                            "lat": v_lat,
+                            "bbox": bbox,
+                            "now": now,
+                        },
+                    )
+                    vrow = {
+                        "id": new_vid,
+                        "village_code": gen_code,
+                        "name": new_village_name[:160],
+                        "lon": v_lon,
+                        "lat": v_lat,
+                    }
+                    auto_created_village = True
+
+            if vrow is None and village_code:
+                vrow = (
+                    await session.execute(
+                        text("SELECT id, village_code, name, ST_X(center_geom) AS lon, ST_Y(center_geom) AS lat FROM villages WHERE village_code = :code"),
+                        {"code": village_code},
+                    )
+                ).mappings().first()
+            if vrow is None:
+                vrow = (
+                    await session.execute(
+                        text("SELECT id, village_code, name, ST_X(center_geom) AS lon, ST_Y(center_geom) AS lat FROM villages ORDER BY village_code LIMIT 1")
+                    )
+                ).mappings().first()
+
+            reporter_id = (
+                await session.execute(text("SELECT id FROM profiles ORDER BY created_at ASC LIMIT 1"))
+            ).scalar_one()
+
+            lon = float(payload["lon"]) if payload.get("lon") is not None else float(vrow["lon"])
+            lat = float(payload["lat"]) if payload.get("lat") is not None else float(vrow["lat"])
+            village_code = str(vrow["village_code"])
+
+            await session.execute(
+                text(
+                    """
+                    INSERT INTO reports (
+                        id, reporter_id, village_id, gps_geom, issue_category,
+                        description, landmark_text, observed_at,
+                        workflow_status, ai_analysis_status, verification_status,
+                        created_at, updated_at
+                    ) VALUES (
+                        :id, :rep, :vid, ST_SetSRID(ST_MakePoint(:lon, :lat), 4326),
+                        :cat, :desc, :landmark, :now,
+                        'pending_verification', 'not_requested', 'community_reported',
+                        :now, :now
+                    )
+                    """
+                ),
+                {
+                    "id": report_id,
+                    "rep": reporter_id,
+                    "vid": vrow["id"],
+                    "lon": lon,
+                    "lat": lat,
+                    "cat": issue_category,
+                    "desc": description,
+                    "landmark": landmark_text,
+                    "now": now,
+                },
+            )
+
+    return {
+        "data": {
+            "id": str(report_id),
+            "village_code": village_code,
+            "village_name": vrow["name"],
+            "auto_created_village": auto_created_village,
+            "issue_category": issue_category,
+            "description": description,
+            "landmark_text": landmark_text,
+            "workflow_status": "pending_verification",
+            "verification_status": "community_reported",
+            "observed_at": now.isoformat(),
+            "lon": lon,
+            "lat": lat,
+        },
+        "meta": build_response_meta(request),
+    }
+
+
+@router.post(
+    "/live-reports/{report_id}/verify",
+    operation_id="verifyLiveReport",
+    summary="Approve, dispute, or reject a citizen road report in Supabase",
+)
+async def verify_live_report(report_id: str, request: Request) -> dict[str, Any]:
+    """Update workflow_status & verification_status directly in Supabase."""
+    import uuid
+    from datetime import datetime, timezone
+    from fastapi import HTTPException
+    from sqlalchemy import text
+
+    session_factory = getattr(request.app.state, "db_sessionmaker", None)
+    if session_factory is None:
+        raise ServiceUnavailableError(
+            "Database session is not configured.",
+            code=ErrorCode.DATABASE_UNAVAILABLE,
+        )
+
+    try:
+        parsed_id = uuid.UUID(report_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="Invalid report UUID.") from exc
+
+    payload = await request.json()
+    decision = str(payload.get("decision") or "").strip().lower()
+    if decision == "verify":
+        wf, ver = "verified", "confirmed"
+    elif decision == "dispute":
+        wf, ver = "disputed", "disputed"
+    elif decision == "reject":
+        wf, ver = "rejected", "rejected"
+    else:
+        raise HTTPException(status_code=422, detail="decision must be verify, dispute, or reject.")
+
+    now = datetime.now(timezone.utc)
+    async with session_factory() as session:
+        async with session.begin():
+            res = await session.execute(
+                text(
+                    """
+                    UPDATE reports
+                    SET workflow_status = :wf, verification_status = :ver, updated_at = :now
+                    WHERE id = :id
+                    RETURNING id::text
+                    """
+                ),
+                {"wf": wf, "ver": ver, "now": now, "id": parsed_id},
+            )
+            updated = res.scalar_one_or_none()
+            if updated is None:
+                raise HTTPException(status_code=404, detail="Report not found.")
+
+    return {
+        "data": {
+            "id": updated,
+            "workflow_status": wf,
+            "verification_status": ver,
+            "updated_at": now.isoformat(),
+        },
+        "meta": build_response_meta(request),
+    }
+
+
+@router.post(
+    "/live-ai/analyze-image",
+    operation_id="liveAnalyzeRoadImage",
+    summary="Analyze an uploaded road photograph using Gemini Vision (Member 3)",
+)
+async def live_analyze_road_image(request: Request) -> dict[str, Any]:
+    """Accept multipart image upload, run Member 3 RoadVisionAnalyzer, and return structured JSON."""
+    import os
+    import tempfile
+    from pathlib import Path
+    from fastapi import HTTPException
+    from starlette.datastructures import UploadFile
+
+    from app.intelligence.schemas import ImageAnalysisRequest
+    from app.intelligence.vision import RoadVisionAnalyzer
+
+    form = await request.form()
+    upload = form.get("file")
+    if not isinstance(upload, UploadFile):
+        raise HTTPException(status_code=422, detail="Please attach an image file under field 'file'.")
+
+    filename = upload.filename or "road.jpg"
+    suffix = Path(filename).suffix.lower() or ".jpg"
+    if suffix not in {".jpg", ".jpeg", ".png", ".webp"}:
+        raise HTTPException(status_code=422, detail="Unsupported image type. Use JPG, PNG, or WEBP.")
+
+    data = await upload.read()
+    if not data:
+        raise HTTPException(status_code=422, detail="Uploaded image file is empty.")
+
+    tmp_path = ""
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+            tmp.write(data)
+            tmp_path = tmp.name
+
+        analyzer = RoadVisionAnalyzer()
+        result = analyzer.analyze(ImageAnalysisRequest(image_path=tmp_path))
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+
+    return {
+        "data": {
+            "status": result.status.value,
+            "detected_conditions": [c.value for c in result.detected_conditions],
+            "severity": result.severity.value,
+            "confidence": result.confidence,
+            "explanation": result.explanation,
+            "warnings": result.warnings,
+            "uncertainty_level": result.uncertainty.level.value if result.uncertainty else "high",
+            "model_name": result.model_name,
+            "errors": [e.message for e in result.errors],
+        },
+        "meta": build_response_meta(request),
+    }
+
+
+@router.post(
+    "/live-ai/transcribe-audio",
+    operation_id="liveTranscribeRoadAudio",
+    summary="Transcribe and extract a citizen voice report using Gemini Speech (Member 3)",
+)
+async def live_transcribe_road_audio(request: Request) -> dict[str, Any]:
+    """Accept multipart audio upload, transcribe with Gemini Speech, and extract structured report fields."""
+    import os
+    import tempfile
+    from pathlib import Path
+    from fastapi import HTTPException
+    from starlette.datastructures import UploadFile
+
+    from app.intelligence.extraction import extract_from_transcription
+    from app.intelligence.schemas import SpeechTranscriptionRequest
+    from app.intelligence.speech import RoadSpeechTranscriber
+
+    form = await request.form()
+    upload = form.get("file")
+    if not isinstance(upload, UploadFile):
+        raise HTTPException(status_code=422, detail="Please attach an audio file under field 'file'.")
+
+    filename = upload.filename or "report.wav"
+    suffix = Path(filename).suffix.lower() or ".wav"
+    if suffix not in {".wav", ".mp3", ".m4a", ".ogg", ".webm", ".flac"}:
+        raise HTTPException(status_code=422, detail="Unsupported audio type. Use WAV, MP3, M4A, OGG, or WEBM.")
+
+    data = await upload.read()
+    if not data:
+        raise HTTPException(status_code=422, detail="Uploaded audio file is empty.")
+
+    tmp_path = ""
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+            tmp.write(data)
+            tmp_path = tmp.name
+
+        transcriber = RoadSpeechTranscriber()
+        tr = transcriber.transcribe(SpeechTranscriptionRequest(audio_path=tmp_path))
+        ext = extract_from_transcription(tr)
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+
+    return {
+        "data": {
+            "status": tr.status.value,
+            "transcript": tr.transcript,
+            "language": tr.detected_language.value if tr.detected_language else "unknown",
+            "confidence": tr.confidence,
+            "extracted_conditions": [c.value for c in ext.conditions],
+            "landmark": ext.landmark,
+            "severity": ext.severity.value if ext.severity else "unknown",
+            "warnings": tr.warnings + ext.warnings,
+            "errors": [e.message for e in tr.errors],
+        },
+        "meta": build_response_meta(request),
+    }

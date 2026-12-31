@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -18,31 +18,18 @@ import {
 } from "recharts";
 import {
   AlertTriangle,
-  Ambulance,
+  Building2,
   CheckCircle2,
   Clock,
+  Database,
   FileText,
+  Loader2,
   MapPin,
-  RotateCcw,
+  RefreshCw,
   Route,
+  Waves,
 } from "lucide-react";
-import { DEMO_VILLAGES, summarizeRoads } from "@/lib/demo-roads";
-import {
-  REPORT_CATEGORY_META,
-  summarizeReports,
-  type ReportCategory,
-} from "@/lib/mock-reports";
-import {
-  buildCategoryBreakdown,
-  buildConditionDistribution,
-  buildReportTrendSeries,
-  buildSeverityBreakdown,
-  buildVerificationOutcome,
-  buildVillageComparison,
-  getFilteredReports,
-  getFilteredRoads,
-  type DateRangeFilter,
-} from "@/lib/analytics-helpers";
+import { API_CONFIG } from "@/services/api-client";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -54,9 +41,48 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { cn } from "@/lib/utils";
 
-const CATEGORIES = Object.keys(REPORT_CATEGORY_META) as ReportCategory[];
+interface NamedCount {
+  name: string;
+  value: number;
+}
+
+interface VillageRow {
+  id: string;
+  name: string;
+  segment_count: number;
+  good_count: number;
+  warning_count: number;
+  critical_count: number;
+  unknown_count: number;
+  report_count: number;
+}
+
+interface TrendPoint {
+  day: string;
+  reports: number;
+}
+
+interface LiveAnalyticsPayload {
+  source: string;
+  generated_at: string;
+  totals: {
+    villages: number;
+    road_segments: number;
+    flood_prone_segments: number;
+    bridges: number;
+    facilities: number;
+    reports: number;
+    pending_reports: number;
+    verified_reports: number;
+  };
+  condition_distribution: NamedCount[];
+  surface_distribution: NamedCount[];
+  report_categories: NamedCount[];
+  verification_outcomes: NamedCount[];
+  villages: VillageRow[];
+  report_trend: TrendPoint[];
+}
 
 const TOOLTIP_STYLE = {
   backgroundColor: "#0b1426",
@@ -67,541 +93,394 @@ const TOOLTIP_STYLE = {
   padding: "8px 10px",
 } as const;
 
+const CONDITION_COLORS: Record<string, string> = {
+  normal: "#10b981",
+  potholes: "#f59e0b",
+  damaged: "#f97316",
+  muddy: "#a16207",
+  waterlogging: "#ef4444",
+  obstruction: "#dc2626",
+  unknown: "#64748b",
+};
+
+const PALETTE = ["#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#64748b"];
+
+function formatLabel(raw: string): string {
+  return raw.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 export function AnalyticsDashboard() {
-  const [villageId, setVillageId] = useState<string>("all");
-  const [dateRange, setDateRange] = useState<DateRangeFilter>("all");
-  const [categoryFilter, setCategoryFilter] = useState<ReportCategory | "all">("all");
+  const [data, setData] = useState<LiveAnalyticsPayload | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const roads = useMemo(() => getFilteredRoads(villageId), [villageId]);
-  const reports = useMemo(
-    () => getFilteredReports(villageId, dateRange, categoryFilter),
-    [villageId, dateRange, categoryFilter],
-  );
+  const baseUrl = API_CONFIG.baseURL.replace(/\/$/, "");
 
-  const roadSummary = useMemo(() => summarizeRoads(roads), [roads]);
-  const reportSummary = useMemo(() => summarizeReports(reports), [reports]);
+  const loadAnalytics = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const resp = await fetch(`${baseUrl}/live-analytics/summary`, {
+        cache: "no-store",
+      });
+      if (!resp.ok) {
+        throw new Error(`Analytics API returned HTTP ${resp.status}.`);
+      }
+      const json = await resp.json();
+      setData(json.data as LiveAnalyticsPayload);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to connect to the live analytics backend.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [baseUrl]);
 
-  const conditionDist = useMemo(() => buildConditionDistribution(roads), [roads]);
-  const villageComparison = useMemo(() => buildVillageComparison(reports), [reports]);
-  const trendSeries = useMemo(() => buildReportTrendSeries(reports), [reports]);
-  const categoryBreakdown = useMemo(() => buildCategoryBreakdown(reports), [reports]);
-  const severityBreakdown = useMemo(() => buildSeverityBreakdown(reports), [reports]);
-  const outcomeDistribution = useMemo(() => buildVerificationOutcome(reports), [reports]);
-  const criticalRoads = useMemo(
-    () => roads.filter((r) => r.condition === "critical"),
-    [roads],
-  );
+  useEffect(() => {
+    void loadAnalytics();
+  }, [loadAnalytics]);
 
-  const hasActiveFilters =
-    villageId !== "all" || dateRange !== "all" || categoryFilter !== "all";
-
-  const resetFilters = () => {
-    setVillageId("all");
-    setDateRange("all");
-    setCategoryFilter("all");
-  };
+  const totals = data?.totals;
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Panchayat Intelligence · Analytics"
+        eyebrow="Panchayat Intelligence · Live Analytics"
         title="Road Intelligence Analytics"
-        description="Operational metrics, road-condition comparisons, and reporting trends derived directly from available demo datasets."
+        description="Operational metrics, road-condition distributions, and citizen reporting activity queried live from Supabase PostgreSQL & PostGIS."
         actions={
-          <Badge variant="warning" className="h-8 rounded-md px-2.5 text-xs font-medium">
-            Demo Datasets Only
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge
+              variant={error ? "danger" : "emerald"}
+              className="h-8 gap-1.5 rounded-md px-2.5 text-xs font-medium"
+            >
+              <Database className="h-3.5 w-3.5" />
+              {error ? "Backend Unreachable" : "Live Database Connected"}
+            </Badge>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void loadAnalytics()}
+              disabled={loading}
+              className="h-8 gap-1.5 cursor-pointer"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              Refresh
+            </Button>
+          </div>
         }
       />
 
-      {/* Filter bar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-[var(--gr-border)] bg-[var(--gr-surface)] p-3.5 shadow-[var(--gr-shadow-xs)] md:flex-row md:items-center md:justify-between">
-        <div className="grid flex-1 gap-2.5 sm:grid-cols-3">
-          <label className="relative">
-            <span className="sr-only">Filter by village</span>
-            <MapPin className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--gr-emerald-600)]" />
-            <select
-              aria-label="Filter analytics by village"
-              value={villageId}
-              onChange={(e) => setVillageId(e.target.value)}
-              className="h-9 w-full rounded-lg border border-[var(--gr-border-strong)] bg-white pr-3 pl-9 text-xs font-medium text-[var(--gr-navy-900)]"
-            >
-              <option value="all">All Monitored Villages</option>
-              {DEMO_VILLAGES.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
-          </label>
+      {error ? (
+        <Card className="border-rose-200 bg-rose-50">
+          <CardContent className="flex items-center gap-3 py-5 text-sm text-rose-800">
+            <AlertTriangle className="h-5 w-5 shrink-0 text-rose-600" />
+            <div>
+              <p className="font-semibold">Live analytics unavailable</p>
+              <p className="text-xs text-rose-700">{error}</p>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
 
-          <select
-            aria-label="Filter reports by date range"
-            value={dateRange}
-            onChange={(e) => setDateRange(e.target.value as DateRangeFilter)}
-            className="h-9 w-full rounded-lg border border-[var(--gr-border-strong)] bg-white px-3 text-xs font-medium text-[var(--gr-navy-900)]"
-          >
-            <option value="all">All Demo Dates</option>
-            <option value="3d">Dec 28 – Dec 30 (3 Days)</option>
-            <option value="7d">Dec 24 – Dec 30 (7 Days)</option>
-          </select>
-
-          <select
-            aria-label="Filter reports by category"
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value as ReportCategory | "all")}
-            className="h-9 w-full rounded-lg border border-[var(--gr-border-strong)] bg-white px-3 text-xs font-medium text-[var(--gr-navy-900)]"
-          >
-            <option value="all">All Report Categories</option>
-            {CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {REPORT_CATEGORY_META[cat].label}
-              </option>
-            ))}
-          </select>
+      {loading && !data ? (
+        <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-xl border border-[var(--gr-border)] bg-[var(--gr-surface)]">
+          <Loader2 className="h-7 w-7 animate-spin text-emerald-600" />
+          <p className="text-sm text-[var(--gr-text-muted)]">
+            Querying live road &amp; report metrics from PostgreSQL…
+          </p>
         </div>
+      ) : null}
 
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={!hasActiveFilters}
-          onClick={resetFilters}
-          className="h-9 shrink-0"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset Filters
-        </Button>
-      </div>
+      {data && totals ? (
+        <>
+          {/* Live KPI Grid */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <KpiCard
+              icon={<MapPin className="h-4 w-4 text-emerald-600" />}
+              label="Monitored Villages"
+              value={totals.villages}
+              hint="Active in PostGIS database"
+            />
+            <KpiCard
+              icon={<Route className="h-4 w-4 text-sky-600" />}
+              label="Road Segments"
+              value={totals.road_segments}
+              hint={`${totals.bridges} bridges · ${totals.facilities} facilities`}
+            />
+            <KpiCard
+              icon={<Waves className="h-4 w-4 text-amber-600" />}
+              label="Flood-Prone Segments"
+              value={totals.flood_prone_segments}
+              hint="Flagged for monsoon priority"
+            />
+            <KpiCard
+              icon={<FileText className="h-4 w-4 text-indigo-600" />}
+              label="Citizen Reports"
+              value={totals.reports}
+              hint={`${totals.pending_reports} pending · ${totals.verified_reports} verified`}
+            />
+          </div>
 
-      {/* Overview KPI strip (Road segments + Reports) */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-        {[
-          { label: "Total Roads", value: roadSummary.total, tone: "text-[var(--gr-navy-900)]", icon: Route },
-          { label: "Good Roads", value: roadSummary.good, tone: "text-[var(--gr-emerald-600)]", dot: "#10b981" },
-          { label: "Warning Roads", value: roadSummary.warning, tone: "text-amber-700", dot: "#e9a23b" },
-          { label: "Critical Roads", value: roadSummary.critical, tone: "text-red-700", dot: "#ef4444" },
-          { label: "Total Reports", value: reportSummary.total, tone: "text-[var(--gr-navy-900)]", icon: FileText },
-          { label: "Pending", value: reportSummary.pending, tone: "text-amber-700", icon: Clock },
-          { label: "Verified", value: reportSummary.verified, tone: "text-[var(--gr-emerald-600)]", icon: CheckCircle2 },
-        ].map((kpi) => {
-          const Icon = kpi.icon;
-          return (
-            <Card
-              key={kpi.label}
-              className="border-[var(--gr-border)] bg-[var(--gr-surface)] shadow-[var(--gr-shadow-xs)]"
-            >
-              <CardContent className="p-3.5">
-                <div className="flex items-center justify-between gap-1">
-                  <p className="truncate text-[11px] font-medium text-[var(--gr-text-muted)]">
-                    {kpi.label}
-                  </p>
-                  {kpi.dot ? (
-                    <span
-                      aria-hidden="true"
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: kpi.dot }}
-                    />
-                  ) : Icon ? (
-                    <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--gr-text-muted)]" />
-                  ) : null}
-                </div>
-                <p className={cn("mt-1.5 font-display text-2xl font-bold tabular-nums leading-none", kpi.tone)}>
-                  {kpi.value}
-                </p>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
-
-      {/* Road Condition Analytics */}
-      <section className="grid gap-4 lg:grid-cols-12">
-        <Card className="border-[var(--gr-border)] bg-[var(--gr-surface)] shadow-[var(--gr-shadow-xs)] lg:col-span-5">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-[16px] text-[var(--gr-navy-900)]">
-              Road Condition Distribution
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Share of {roadSummary.total} mapped road segments by condition.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="relative h-[240px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={conditionDist}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={62}
-                    outerRadius={92}
-                    paddingAngle={2}
-                  >
-                    {conditionDist.map((entry) => (
-                      <Cell key={entry.key} fill={entry.color} stroke="none" />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={TOOLTIP_STYLE}
-                    itemStyle={{ color: "#f8fafc" }}
-                    formatter={(value, name) => [`${value ?? 0} segments`, String(name)]}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-display text-2xl font-bold tabular-nums text-[var(--gr-navy-900)]">
-                  {roadSummary.total}
-                </span>
-                <span className="text-[11px] font-medium text-[var(--gr-text-muted)]">
-                  Segments
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {conditionDist.map((item) => (
-                <div
-                  key={item.key}
-                  className="flex items-center justify-between rounded-lg border border-[var(--gr-border)] bg-[var(--gr-bg)]/55 px-3 py-1.5 text-xs"
-                >
-                  <span className="inline-flex items-center gap-1.5 font-medium text-[var(--gr-navy-900)]">
-                    <span
-                      aria-hidden="true"
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: item.color }}
-                    />
-                    {item.name}
-                  </span>
-                  <span className="font-mono text-[11px] font-semibold text-[var(--gr-text-secondary)]">
-                    {item.value} ({item.pct}%)
-                  </span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-[var(--gr-border)] bg-[var(--gr-surface)] shadow-[var(--gr-shadow-xs)] lg:col-span-7">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-[16px] text-[var(--gr-navy-900)]">
-              Road Conditions Across Villages
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Direct comparison of mapped segment counts across Anandapur (V-001), Rampur, and Devpur clusters.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[300px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={villageComparison} margin={{ top: 10, right: 16, left: -12, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#dce4e1" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fill: "#415165", fontSize: 12 }} axisLine={{ stroke: "#dce4e1" }} />
-                  <YAxis allowDecimals={false} tick={{ fill: "#64748b", fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={TOOLTIP_STYLE} />
-                  <Legend wrapperStyle={{ fontSize: "12px" }} />
-                  <Bar dataKey="good" name="Good" fill="#10b981" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="warning" name="Warning" fill="#e9a23b" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="critical" name="Critical" fill="#ef4444" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="unknown" name="Unknown" fill="#94a3b8" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-      </section>
-
-      {/* Reporting Analytics */}
-      <section className="grid gap-4 lg:grid-cols-2">
-        <Card className="border-[var(--gr-border)] bg-[var(--gr-surface)] shadow-[var(--gr-shadow-xs)]">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-[16px] text-[var(--gr-navy-900)]">
-              Citizen Report Trends
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Daily submission count from the filtered mock reports ({reportSummary.total} total).
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {trendSeries.length === 0 ? (
-              <EmptyState
-                title="No reports in current filter"
-                description="Reset filters to view mock submission trends."
-                actionLabel="Reset filters"
-                onAction={resetFilters}
-              />
-            ) : (
-              <div className="h-[240px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={trendSeries} margin={{ top: 10, right: 16, left: -16, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#dce4e1" vertical={false} />
-                    <XAxis dataKey="date" tick={{ fill: "#415165", fontSize: 11 }} />
-                    <YAxis allowDecimals={false} tick={{ fill: "#64748b", fontSize: 11 }} />
-                    <Tooltip contentStyle={TOOLTIP_STYLE} />
-                    <Area
-                      type="monotone"
-                      dataKey="reports"
-                      name="Reports"
-                      stroke="#0f3d32"
-                      strokeWidth={2}
-                      fill="#10b981"
-                      fillOpacity={0.2}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="border-[var(--gr-border)] bg-[var(--gr-surface)] shadow-[var(--gr-shadow-xs)]">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-[16px] text-[var(--gr-navy-900)]">
-              Reports by Issue Category
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Distribution of reported road issues across categories.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {categoryBreakdown.length === 0 ? (
-              <EmptyState
-                title="No category data"
-                description="Adjust filters to view report categories."
-              />
-            ) : (
-              <div className="h-[240px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={categoryBreakdown}
-                    layout="vertical"
-                    margin={{ top: 4, right: 20, left: 20, bottom: 4 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#dce4e1" horizontal={false} />
-                    <XAxis type="number" allowDecimals={false} tick={{ fill: "#64748b", fontSize: 11 }} />
-                    <YAxis
-                      type="category"
-                      dataKey="name"
-                      width={108}
-                      tick={{ fill: "#415165", fontSize: 11 }}
-                    />
-                    <Tooltip contentStyle={TOOLTIP_STYLE} />
-                    <Bar dataKey="count" name="Reports" fill="#0f3d32" radius={[0, 4, 4, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="border-[var(--gr-border)] bg-[var(--gr-surface)] shadow-[var(--gr-shadow-xs)]">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-[16px] text-[var(--gr-navy-900)]">
-              Reports by Severity
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Breakdown of filtered citizen reports by reported severity level.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {reports.length === 0 ? (
-              <EmptyState title="No severity data" description="Reset filters to view data." />
-            ) : (
-              <div className="h-[240px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={severityBreakdown} margin={{ top: 10, right: 16, left: -16, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#dce4e1" vertical={false} />
-                    <XAxis dataKey="name" tick={{ fill: "#415165", fontSize: 11 }} />
-                    <YAxis allowDecimals={false} tick={{ fill: "#64748b", fontSize: 11 }} />
-                    <Tooltip contentStyle={TOOLTIP_STYLE} />
-                    <Bar dataKey="count" name="Reports" radius={[4, 4, 0, 0]}>
-                      {severityBreakdown.map((entry) => (
-                        <Cell key={entry.key} fill={entry.color} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="border-[var(--gr-border)] bg-[var(--gr-surface)] shadow-[var(--gr-shadow-xs)]">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-[16px] text-[var(--gr-navy-900)]">
-              Verification Outcomes
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Verified, pending, and rejected shares for the filtered reports.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {reports.length === 0 ? (
-              <EmptyState title="No verification data" description="Reset filters to view data." />
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2 sm:items-center">
-                <div className="h-[220px] w-full">
+          {/* Primary Charts */}
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Road Condition Distribution</CardTitle>
+                <CardDescription>
+                  Baseline condition status across all mapped segments in Supabase.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="h-[280px]">
+                {data.condition_distribution.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
-                        data={outcomeDistribution}
+                        data={data.condition_distribution.map((d) => ({
+                          name: formatLabel(d.name),
+                          raw: d.name,
+                          value: d.value,
+                        }))}
                         dataKey="value"
                         nameKey="name"
                         cx="50%"
                         cy="50%"
-                        innerRadius={50}
-                        outerRadius={78}
+                        innerRadius={58}
+                        outerRadius={92}
                         paddingAngle={2}
                       >
-                        {outcomeDistribution.map((entry) => (
-                          <Cell key={entry.key} fill={entry.color} stroke="none" />
+                        {data.condition_distribution.map((entry, idx) => (
+                          <Cell
+                            key={entry.name}
+                            fill={CONDITION_COLORS[entry.name] ?? PALETTE[idx % PALETTE.length]}
+                          />
                         ))}
                       </Pie>
-                      <Tooltip contentStyle={TOOLTIP_STYLE} itemStyle={{ color: "#f8fafc" }} />
+                      <Tooltip contentStyle={TOOLTIP_STYLE} />
+                      <Legend />
                     </PieChart>
                   </ResponsiveContainer>
-                </div>
-                <div className="space-y-2.5">
-                  {outcomeDistribution.map((item) => (
-                    <div
-                      key={item.key}
-                      className="rounded-lg border border-[var(--gr-border)] bg-[var(--gr-bg)]/55 px-3 py-2"
-                    >
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="inline-flex items-center gap-1.5 font-medium text-[var(--gr-navy-900)]">
-                          <span
-                            className="h-2.5 w-2.5 rounded-full"
-                            style={{ backgroundColor: item.color }}
-                          />
-                          {item.name}
-                        </span>
-                        <span className="font-mono text-[11px] font-semibold text-[var(--gr-text-secondary)]">
-                          {item.value} ({item.pct}%)
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--gr-surface-muted)]">
-                        <div
-                          className="h-full rounded-full transition-all"
-                          style={{ width: `${item.pct}%`, backgroundColor: item.color }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </section>
-
-      {/* Dark analytical Village Comparison section */}
-      <section className="rounded-xl border border-[var(--gr-emerald-500)]/25 bg-[linear-gradient(135deg,var(--gr-navy-700)_0%,var(--gr-forest-800)_55%,var(--gr-forest-700)_100%)] p-5 text-[var(--gr-text-inverse)] sm:p-6">
-        <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--gr-emerald-400)]">
-              Village Comparison
-            </p>
-            <h2 className="mt-0.5 font-display text-lg font-bold text-white">
-              Anandapur (V-001), Rampur &amp; Devpur Clusters
-            </h2>
-          </div>
-          <span className="text-xs text-slate-400">
-            Report volume reflects current date &amp; category filters
-          </span>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          {villageComparison.map((v) => (
-            <div
-              key={v.id}
-              className="space-y-3 rounded-lg border border-white/10 bg-[var(--gr-navy-950)]/45 p-4"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="font-display text-base font-semibold text-white">{v.fullName}</h3>
-                  <p className="text-xs text-slate-400">{v.totalRoads} mapped segments</p>
-                </div>
-                <span className="rounded-md border border-emerald-400/25 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">
-                  {v.reportVolume} reports
-                </span>
-              </div>
-
-              <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-white/10">
-                <div style={{ width: `${v.goodPct}%`, backgroundColor: "#10b981" }} title={`Good: ${v.goodPct}%`} />
-                <div style={{ width: `${v.warningPct}%`, backgroundColor: "#e9a23b" }} title={`Warning: ${v.warningPct}%`} />
-                <div style={{ width: `${v.criticalPct}%`, backgroundColor: "#ef4444" }} title={`Critical: ${v.criticalPct}%`} />
-                <div style={{ width: `${v.unknownPct}%`, backgroundColor: "#94a3b8" }} title={`Unknown: ${v.unknownPct}%`} />
-              </div>
-
-              <div className="grid grid-cols-4 gap-2 text-xs">
-                <div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-400">Good</p>
-                  <p className="font-mono font-semibold text-emerald-300">{v.goodPct}%</p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-400">Warning</p>
-                  <p className="font-mono font-semibold text-amber-300">{v.warningPct}%</p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-400">Critical</p>
-                  <p className="font-mono font-semibold text-red-300">{v.criticalPct}%</p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-400">Unknown</p>
-                  <p className="font-mono font-semibold text-slate-300">{v.unknownPct}%</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Critical Infrastructure Insights */}
-      <section className="space-y-3">
-        <div className="flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 text-[var(--gr-danger-fg)]" />
-          <h2 className="font-display text-lg font-bold text-[var(--gr-navy-900)]">
-            Critical Infrastructure Insights ({criticalRoads.length})
-          </h2>
-        </div>
-
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {criticalRoads.map((road) => (
-            <Card
-              key={road.id}
-              className="border-[var(--gr-danger-border)]/80 bg-[var(--gr-surface)] shadow-[var(--gr-shadow-xs)]"
-            >
-              <CardHeader className="pb-2">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="font-mono text-[11px] font-semibold text-[var(--gr-danger-fg)]">
-                      {road.code}
-                    </span>
-                    <CardTitle className="mt-0.5 text-[15px] text-[var(--gr-navy-900)]">
-                      {road.name}
-                    </CardTitle>
-                  </div>
-                  <Badge variant="danger">Critical</Badge>
-                </div>
-                <p className="text-xs text-[var(--gr-text-muted)]">{road.villageName}</p>
-              </CardHeader>
-              <CardContent className="space-y-2.5 text-xs">
-                <p className="leading-relaxed text-[var(--gr-text-secondary)]">{road.summary}</p>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--gr-border)]/70 pt-2.5">
-                  <span className="font-mono text-[11px] text-[var(--gr-text-muted)]">
-                    {road.lengthKm.toFixed(1)} km · {road.surfaceType}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded border border-[var(--gr-danger-border)] bg-[var(--gr-danger-bg)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--gr-danger-fg)]">
-                    <Ambulance className="h-3 w-3" />
-                    Ambulance: {road.vehicleAccess.ambulance}
-                  </span>
-                </div>
+                ) : (
+                  <EmptyState
+                    icon={<Route className="h-5 w-5" />}
+                    title="No road segments found"
+                    description="Seed or import village road segments to view condition distribution."
+                  />
+                )}
               </CardContent>
             </Card>
-          ))}
-        </div>
-      </section>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Road Surface Breakdown</CardTitle>
+                <CardDescription>
+                  Physical surface types stored in `road_segments`.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="h-[280px]">
+                {data.surface_distribution.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={data.surface_distribution.map((d) => ({
+                        name: formatLabel(d.name),
+                        value: d.value,
+                      }))}
+                      margin={{ top: 8, right: 16, left: -12, bottom: 8 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                      <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                      <Tooltip contentStyle={TOOLTIP_STYLE} />
+                      <Bar dataKey="value" name="Segments" fill="#0ea5e9" radius={[6, 6, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <EmptyState
+                    icon={<Building2 className="h-5 w-5" />}
+                    title="No surface data available"
+                    description="Surface attributes will appear once road segments are loaded."
+                  />
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Live Citizen Reports Charts */}
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Card className="lg:col-span-2">
+              <CardHeader>
+                <CardTitle>Citizen Report Trend</CardTitle>
+                <CardDescription>
+                  Daily submissions recorded in the live `reports` table.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="h-[260px]">
+                {data.report_trend.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={data.report_trend}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                      <XAxis dataKey="day" tick={{ fontSize: 11 }} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                      <Tooltip contentStyle={TOOLTIP_STYLE} />
+                      <Area
+                        type="monotone"
+                        dataKey="reports"
+                        name="Reports"
+                        stroke="#10b981"
+                        fill="#10b981"
+                        fillOpacity={0.2}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <EmptyState
+                    icon={<Clock className="h-5 w-5" />}
+                    title="No citizen reports yet"
+                    description="Submit a road condition report from Citizen Reports to populate live trends."
+                  />
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Verification Outcomes</CardTitle>
+                <CardDescription>
+                  Human verification breakdown of submitted reports.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="h-[260px]">
+                {data.verification_outcomes.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={data.verification_outcomes.map((d) => ({
+                        name: formatLabel(d.name),
+                        value: d.value,
+                      }))}
+                      layout="vertical"
+                      margin={{ top: 4, right: 16, left: 10, bottom: 4 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                      <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
+                      <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 10 }} />
+                      <Tooltip contentStyle={TOOLTIP_STYLE} />
+                      <Bar dataKey="value" name="Reports" fill="#10b981" radius={[0, 6, 6, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <EmptyState
+                    icon={<CheckCircle2 className="h-5 w-5" />}
+                    title="No verifications yet"
+                    description="Verified and pending reports will appear here automatically."
+                  />
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Live Village Comparison */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Monitored Areas Overview</CardTitle>
+              <CardDescription>
+                Live segment &amp; report totals per area from Supabase PostgreSQL.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {data.villages.length > 0 ? (
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {data.villages.map((v) => {
+                    const total = Math.max(1, v.segment_count);
+                    const goodPct = Math.round((v.good_count / total) * 100);
+                    const warnPct = Math.round((v.warning_count / total) * 100);
+                    const critPct = Math.round((v.critical_count / total) * 100);
+                    const unkPct = Math.max(0, 100 - goodPct - warnPct - critPct);
+                    return (
+                      <div
+                        key={v.id}
+                        className="rounded-xl border border-[var(--gr-border)] bg-[var(--gr-surface-muted)]/50 p-4 space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="font-display text-base font-bold text-[var(--gr-text)]">
+                              {v.name}
+                            </p>
+                            <p className="text-xs text-[var(--gr-text-muted)]">
+                              {v.segment_count} mapped segments
+                            </p>
+                          </div>
+                          <Badge variant="muted" className="text-[11px]">
+                            {v.report_count} reports
+                          </Badge>
+                        </div>
+                        <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                          <div style={{ width: `${goodPct}%` }} className="bg-emerald-500" />
+                          <div style={{ width: `${warnPct}%` }} className="bg-amber-400" />
+                          <div style={{ width: `${critPct}%` }} className="bg-rose-500" />
+                          <div style={{ width: `${unkPct}%` }} className="bg-slate-400" />
+                        </div>
+                        <div className="grid grid-cols-4 gap-1 text-[10px]">
+                          <span>
+                            <strong className="text-emerald-700">{goodPct}%</strong> Good
+                          </span>
+                          <span>
+                            <strong className="text-amber-700">{warnPct}%</strong> Warn
+                          </span>
+                          <span>
+                            <strong className="text-rose-700">{critPct}%</strong> Crit
+                          </span>
+                          <span>
+                            <strong className="text-slate-600">{unkPct}%</strong> Unk
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <EmptyState
+                  icon={<MapPin className="h-5 w-5" />}
+                  title="No villages in database"
+                  description="Add village geometries to Supabase to see live comparisons."
+                />
+              )}
+            </CardContent>
+          </Card>
+
+          <p className="text-right text-[11px] text-[var(--gr-text-muted)]">
+            Source: <code>{data.source}</code> · Updated{" "}
+            {new Date(data.generated_at).toLocaleString()}
+          </p>
+        </>
+      ) : null}
     </div>
+  );
+}
+
+function KpiCard({
+  icon,
+  label,
+  value,
+  hint,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: number;
+  hint: string;
+}) {
+  return (
+    <Card>
+      <CardContent className="p-4 space-y-1.5">
+        <div className="flex items-center justify-between text-xs text-[var(--gr-text-muted)]">
+          <span className="font-medium">{label}</span>
+          {icon}
+        </div>
+        <p className="font-mono text-3xl font-extrabold text-[var(--gr-text)]">{value}</p>
+        <p className="text-[11px] text-[var(--gr-text-muted)]">{hint}</p>
+      </CardContent>
+    </Card>
   );
 }

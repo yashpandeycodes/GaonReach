@@ -154,7 +154,7 @@ export function ReportDetailPanel({ report }: ReportDetailPanelProps) {
             </div>
           ) : (
             <p className="rounded-lg border border-dashed border-[var(--gr-border-strong)] bg-[var(--gr-bg)]/40 px-3 py-3 text-center text-[11px] text-[var(--gr-text-muted)]">
-              No photographs attached to this demo report.
+              No photographs attached to this report.
             </p>
           )}
         </div>
@@ -163,7 +163,7 @@ export function ReportDetailPanel({ report }: ReportDetailPanelProps) {
         {report.reviewNote ? (
           <div className="rounded-lg border border-[var(--gr-border)] bg-[var(--gr-surface-muted)]/70 p-3">
             <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--gr-text-muted)]">
-              Review Note (Demo)
+              Review Note
             </p>
             <p className="mt-1 text-xs leading-relaxed text-[var(--gr-text-secondary)]">
               {report.reviewNote}
