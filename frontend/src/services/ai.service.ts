@@ -1,5 +1,5 @@
 import type { ApiSuccessEnvelope } from "@/lib/contracts/types";
-import { apiClient, isMockMode, unwrapEnvelope } from "@/services/api-client";
+import { API_CONFIG, apiClient, isMockMode, unwrapEnvelope } from "@/services/api-client";
 
 export interface VisionAnalyzePayload {
   village_id: string;
@@ -48,6 +48,72 @@ export interface PassabilityEstimatePayload {
   village_id: string;
   segment_id: string;
   vehicle: "ambulance" | "car" | "two_wheeler" | "fire_truck";
+}
+
+export interface LiveVisionUploadResult {
+  status: string;
+  detected_conditions: string[];
+  severity: string;
+  confidence: number | null;
+  explanation: string | null;
+  warnings: string[];
+  uncertainty_level: string;
+  model_name: string | null;
+  errors: string[];
+  photo_filename?: string;
+  photo_url?: string;
+  photo_mime?: string;
+  photo_size_bytes?: number;
+}
+
+export interface LiveSpeechUploadResult {
+  status: string;
+  transcript: string;
+  language: string;
+  confidence: number | null;
+  extracted_conditions: string[];
+  landmark: string | null;
+  severity: string;
+  warnings: string[];
+  errors: string[];
+}
+
+/**
+ * Unified live multipart upload for road photograph analysis (POST /api/v1/live-ai/analyze-image).
+ */
+export async function analyzeUploadedRoadPhoto(file: File): Promise<LiveVisionUploadResult> {
+  const baseUrl = API_CONFIG.baseURL.replace(/\/$/, "");
+  const fd = new FormData();
+  fd.append("file", file);
+  const resp = await fetch(`${baseUrl}/live-ai/analyze-image`, {
+    method: "POST",
+    body: fd,
+  });
+  if (!resp.ok) {
+    const txt = await resp.text();
+    throw new Error(`Vision API failed (HTTP ${resp.status}): ${txt}`);
+  }
+  const json = await resp.json();
+  return json.data as LiveVisionUploadResult;
+}
+
+/**
+ * Unified live multipart upload for voice report transcription & extraction (POST /api/v1/live-ai/transcribe-audio).
+ */
+export async function transcribeUploadedVoiceReport(file: File): Promise<LiveSpeechUploadResult> {
+  const baseUrl = API_CONFIG.baseURL.replace(/\/$/, "");
+  const fd = new FormData();
+  fd.append("file", file);
+  const resp = await fetch(`${baseUrl}/live-ai/transcribe-audio`, {
+    method: "POST",
+    body: fd,
+  });
+  if (!resp.ok) {
+    const txt = await resp.text();
+    throw new Error(`Speech API failed (HTTP ${resp.status}): ${txt}`);
+  }
+  const json = await resp.json();
+  return json.data as LiveSpeechUploadResult;
 }
 
 /**
