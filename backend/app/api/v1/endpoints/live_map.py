@@ -870,9 +870,42 @@ async def compute_osrm_route(body: OSRMRouteRequest, request: Request) -> dict[s
             }
         )
 
+    # Rural coverage transparency: warn if requested origin/destination snaps >500m from mapped OSM road
+    best_coords = best["geometry"]["coordinates"]
+    origin_snap_m = _haversine_m(lon1, lat1, float(best_coords[0][0]), float(best_coords[0][1]))
+    dest_snap_m = _haversine_m(lon2, lat2, float(best_coords[-1][0]), float(best_coords[-1][1]))
+    if origin_snap_m > 500.0:
+        road_restrictions.append(
+            {
+                "type": "unmapped_last_mile",
+                "severity": "caution",
+                "label": (
+                    f"Origin snapped {round(origin_snap_m):,} m to nearest mapped road — "
+                    "last-mile rural track may be unmapped in OpenStreetMap"
+                ),
+                "source": "OSM Coverage Check",
+            }
+        )
+    if dest_snap_m > 500.0:
+        road_restrictions.append(
+            {
+                "type": "unmapped_last_mile",
+                "severity": "caution",
+                "label": (
+                    f"Destination snapped {round(dest_snap_m):,} m to nearest mapped road — "
+                    "last-mile rural track may be unmapped in OpenStreetMap"
+                ),
+                "source": "OSM Coverage Check",
+            }
+        )
+
     # Provenance & uncertainty summary
     uncertainty_level = ev_res.uncertainty.level.value if ev_res.uncertainty else "high"
     uncertainty_reasons: list[str] = []
+    if origin_snap_m > 500.0 or dest_snap_m > 500.0:
+        uncertainty_reasons.append(
+            f"Unmapped last-mile gap detected (snap offset: origin {round(origin_snap_m)} m, destination {round(dest_snap_m)} m)."
+        )
     if not best["matched_reports"]:
         uncertainty_reasons.append("No recent citizen reports near this corridor.")
     if not ev_res.is_verified:
