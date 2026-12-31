@@ -97,22 +97,27 @@ const INDIA_CENTER: [number, number] = [78.9629, 22.5937];
 const OSM_DARK_STYLE: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
-    "carto-dark-tiles": {
+    "osm-tiles": {
       type: "raster",
       tiles: [
-        "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+        "https://a.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        "https://b.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        "https://c.tile.openstreetmap.org/{z}/{x}/{y}.png",
       ],
       tileSize: 256,
-      attribution: "© OpenStreetMap contributors © CARTO",
+      attribution: "© OpenStreetMap contributors",
     },
   },
   layers: [
     {
-      id: "carto-dark-layer",
+      id: "osm-raster-layer",
       type: "raster",
-      source: "carto-dark-tiles",
+      source: "osm-tiles",
+      paint: {
+        "raster-saturation": -0.35,
+        "raster-brightness-max": 0.72,
+        "raster-contrast": 0.25,
+      },
     },
   ],
 };
