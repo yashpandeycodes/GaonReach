@@ -751,24 +751,29 @@ export default function MonsoonSimulatorPage() {
 
       {/* Results Dashboard: Affected Segments, Facilities, Bottlenecks */}
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
-            <Compass className="h-4 w-4 text-sky-600" /> Affected Road Segments
-          </p>
-          <ul className="space-y-1.5 text-xs">
+        <div className="overflow-hidden rounded-xl border border-[var(--gr-border)] bg-white shadow-[var(--gr-shadow-xs)]">
+          <div className="flex items-center gap-2 border-b border-[var(--gr-border)]/70 px-4 py-3">
+            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-sky-50 text-sky-600">
+              <Compass className="h-3.5 w-3.5" />
+            </span>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--gr-navy-900)]">
+              Affected Road Segments
+            </p>
+          </div>
+          <ul className="divide-y divide-[var(--gr-border)]/60 text-xs">
             {backendSim && isCanonicalVillage
               ? backendSim.affected_segments.slice(0, 6).map((seg) => (
-                  <li key={seg.segment_id} className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5">
-                    <span className="font-medium text-slate-800">
+                  <li key={seg.segment_id} className="flex items-center justify-between gap-2 px-4 py-2.5 transition-colors hover:bg-[var(--gr-bg)]/60">
+                    <span className="truncate font-medium text-[var(--gr-navy-900)]">
                       {seg.segment_id} · {seg.reason.replace("Simulated temporary state: ", "")}
                     </span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                         seg.closed
-                          ? "bg-rose-100 text-rose-700"
+                          ? "border-rose-200 bg-rose-50 text-rose-700"
                           : seg.severity === "high" || seg.severity === "moderate"
-                            ? "bg-amber-100 text-amber-800"
-                            : "bg-slate-200 text-slate-700"
+                            ? "border-amber-200 bg-amber-50 text-amber-800"
+                            : "border-slate-200 bg-slate-50 text-slate-700"
                       }`}
                     >
                       {seg.closed ? "Closed" : seg.severity}
@@ -776,15 +781,15 @@ export default function MonsoonSimulatorPage() {
                   </li>
                 ))
               : simMetrics.affectedSegments.map((seg) => (
-                  <li key={seg.id} className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5">
-                    <span className="font-medium text-slate-800">{seg.name}</span>
+                  <li key={seg.id} className="flex items-center justify-between gap-2 px-4 py-2.5 transition-colors hover:bg-[var(--gr-bg)]/60">
+                    <span className="truncate font-medium text-[var(--gr-navy-900)]">{seg.name}</span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                         seg.status === "Blocked"
-                          ? "bg-rose-100 text-rose-700"
+                          ? "border-rose-200 bg-rose-50 text-rose-700"
                           : seg.status === "Restricted"
-                            ? "bg-amber-100 text-amber-800"
-                            : "bg-emerald-100 text-emerald-700"
+                            ? "border-amber-200 bg-amber-50 text-amber-800"
+                            : "border-emerald-200 bg-emerald-50 text-emerald-700"
                       }`}
                     >
                       {seg.status}
@@ -794,17 +799,29 @@ export default function MonsoonSimulatorPage() {
           </ul>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" /> Facilities ({simMetrics.disconnectedCount} At Risk)
-          </p>
-          <ul className="space-y-1.5 text-xs">
+        <div className="overflow-hidden rounded-xl border border-[var(--gr-border)] bg-white shadow-[var(--gr-shadow-xs)]">
+          <div className="flex items-center justify-between gap-2 border-b border-[var(--gr-border)]/70 px-4 py-3">
+            <div className="flex items-center gap-2">
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-50 text-emerald-600">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+              </span>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--gr-navy-900)]">
+                Facilities
+              </p>
+            </div>
+            <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
+              {simMetrics.disconnectedCount} at risk
+            </span>
+          </div>
+          <ul className="divide-y divide-[var(--gr-border)]/60 text-xs">
             {simMetrics.facilities.map((f) => (
-              <li key={f.name} className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5">
-                <span className="font-medium text-slate-800">{f.name}</span>
+              <li key={f.name} className="flex items-center justify-between gap-2 px-4 py-2.5 transition-colors hover:bg-[var(--gr-bg)]/60">
+                <span className="truncate font-medium text-[var(--gr-navy-900)]">{f.name}</span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    f.ok ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"
+                  className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                    f.ok
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                      : "border-rose-200 bg-rose-50 text-rose-700"
                   }`}
                 >
                   {f.ok ? "Accessible" : "Disconnected"}
@@ -814,34 +831,39 @@ export default function MonsoonSimulatorPage() {
           </ul>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
-            <ShieldAlert className="h-4 w-4 text-rose-600" /> Critical Bottlenecks
-          </p>
-          <ul className="space-y-1.5 text-xs text-slate-700">
+        <div className="overflow-hidden rounded-xl border border-[var(--gr-border)] bg-white shadow-[var(--gr-shadow-xs)]">
+          <div className="flex items-center gap-2 border-b border-[var(--gr-border)]/70 px-4 py-3">
+            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-rose-50 text-rose-600">
+              <ShieldAlert className="h-3.5 w-3.5" />
+            </span>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--gr-navy-900)]">
+              Critical Bottlenecks
+            </p>
+          </div>
+          <ul className="space-y-2 p-3.5 text-xs text-[var(--gr-text-secondary)]">
             {backendSim && isCanonicalVillage ? (
               <>
-                <li className="rounded-lg bg-rose-50 px-2.5 py-2 font-medium text-rose-900">
+                <li className="rounded-lg border border-rose-200/80 border-l-[3px] border-l-rose-500 bg-rose-50/40 px-3 py-2 font-medium text-rose-900">
                   {backendSim.explanation}
                 </li>
                 {backendSim.restrictions.slice(0, 3).map((res) => (
-                  <li key={res} className="rounded-lg bg-amber-50 px-2.5 py-1.5 font-medium text-amber-900">
-                    • {res.replace("simulated_closure:", "Simulated closure on ")}
+                  <li key={res} className="rounded-lg border border-amber-200/80 border-l-[3px] border-l-amber-500 bg-amber-50/40 px-3 py-2 font-medium text-amber-900">
+                    {res.replace("simulated_closure:", "Simulated closure on ")}
                   </li>
                 ))}
-                <li className="rounded-lg bg-slate-50 px-2.5 py-2 text-slate-600">
+                <li className="rounded-lg border border-[var(--gr-border)] bg-[var(--gr-bg)]/60 px-3 py-2 text-[11px] text-[var(--gr-text-muted)]">
                   {backendSim.disclaimer ?? "Non-destructive simulation — live records are never overwritten."}
                 </li>
               </>
             ) : (
               <>
-                <li className="rounded-lg bg-rose-50 px-2.5 py-2 font-medium text-rose-900">
-                  • Single-Span Culvert / Canal Bridge {bridgeClosure ? "(Simulated Closed)" : "(High Flood Risk)"}
+                <li className="rounded-lg border border-rose-200/80 border-l-[3px] border-l-rose-500 bg-rose-50/40 px-3 py-2 font-medium text-rose-900">
+                  Single-Span Culvert / Canal Bridge {bridgeClosure ? "(Simulated Closed)" : "(High Flood Risk)"}
                 </li>
-                <li className="rounded-lg bg-amber-50 px-2.5 py-2 font-medium text-amber-900">
-                  • Low-Drainage Pond-Side Link (Waterlogs first at 25–50%)
+                <li className="rounded-lg border border-amber-200/80 border-l-[3px] border-l-amber-500 bg-amber-50/40 px-3 py-2 font-medium text-amber-900">
+                  Low-Drainage Pond-Side Link (Waterlogs first at 25–50%)
                 </li>
-                <li className="rounded-lg bg-slate-50 px-2.5 py-2 text-slate-600">
+                <li className="rounded-lg border border-[var(--gr-border)] bg-[var(--gr-bg)]/60 px-3 py-2 text-[11px] text-[var(--gr-text-muted)]">
                   Simulation is non-destructive — live verified records are never overwritten.
                 </li>
               </>

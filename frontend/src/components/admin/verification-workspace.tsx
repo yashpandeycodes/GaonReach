@@ -135,23 +135,31 @@ export function VerificationWorkspace() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Panchayat Admin · JWT Protected Queue"
-        title="Field Verification Queue"
-        description="Inspect citizen-submitted road photographs and descriptions directly from Supabase PostgreSQL. Verification actions require an active Administrator JWT."
-        actions={
-          <div className="flex items-center gap-2">
-            <Badge variant={error && !authRequired ? "danger" : "emerald"} className="h-8 gap-1.5 rounded-md px-2.5 text-xs font-medium">
-              <Database className="h-3.5 w-3.5" />
-              {error && !authRequired ? "Backend Unreachable" : "Live Database · Auth Protected"}
-            </Badge>
-            <Button variant="outline" size="sm" onClick={() => void loadReports()} disabled={loading} className="h-8 gap-1.5 cursor-pointer">
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-              Refresh
-            </Button>
+      <header className="flex flex-col gap-4 border-b border-[var(--gr-border)]/80 pb-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-2xl space-y-2">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--gr-emerald-600)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--gr-emerald-500)]" />
+            Panchayat Admin · JWT Protected Queue
           </div>
-        }
-      />
+          <h1 className="font-display text-2xl font-bold leading-[1.15] tracking-[-0.025em] text-[var(--gr-navy-900)] sm:text-[32px]">
+            Field Verification Queue
+          </h1>
+          <p className="text-[13.5px] leading-relaxed text-[var(--gr-text-secondary)]">
+            Inspect citizen-submitted road photographs and descriptions directly from{" "}
+            <span className="font-medium text-[var(--gr-navy-900)]">Supabase PostgreSQL</span>. Verification actions require an active Administrator JWT.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <Badge variant={error && !authRequired ? "danger" : "emerald"} className="h-8 gap-1.5 rounded-md px-2.5 text-xs font-medium">
+            <Database className="h-3.5 w-3.5" />
+            {error && !authRequired ? "Backend Unreachable" : "Live Database · Auth Protected"}
+          </Badge>
+          <Button variant="outline" size="sm" onClick={() => void loadReports()} disabled={loading} className="h-8 gap-1.5 cursor-pointer">
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
+        </div>
+      </header>
 
       <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900">
         <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
@@ -183,59 +191,125 @@ export function VerificationWorkspace() {
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         {(
           [
-            ["all", "Total Reports", counts.all],
-            ["pending", "Pending Review", counts.pending],
-            ["verified", "Verified", counts.verified],
-            ["rejected", "Disputed / Rejected", counts.rejected],
+            {
+              key: "all",
+              label: "Total Reports",
+              value: counts.all,
+              hint: "All community submissions",
+              dot: "bg-[var(--gr-navy-700)]",
+              iconBg: "bg-[var(--gr-surface-muted)] text-[var(--gr-navy-700)]",
+              icon: Database,
+            },
+            {
+              key: "pending",
+              label: "Pending Review",
+              value: counts.pending,
+              hint: "Awaiting admin decision",
+              dot: "bg-amber-500",
+              iconBg: "bg-amber-50 text-amber-600",
+              icon: AlertTriangle,
+            },
+            {
+              key: "verified",
+              label: "Verified",
+              value: counts.verified,
+              hint: "Confirmed in database",
+              dot: "bg-emerald-500",
+              iconBg: "bg-emerald-50 text-emerald-600",
+              icon: CheckCircle2,
+            },
+            {
+              key: "rejected",
+              label: "Disputed / Rejected",
+              value: counts.rejected,
+              hint: "Flagged or declined",
+              dot: "bg-rose-500",
+              iconBg: "bg-rose-50 text-rose-600",
+              icon: XCircle,
+            },
           ] as const
-        ).map(([key, label, value]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setFilter(key)}
-            className={`rounded-xl border p-4 text-left transition cursor-pointer ${
-              filter === key
-                ? "border-emerald-600 bg-emerald-50/70 shadow-xs"
-                : "border-[var(--gr-border)] bg-[var(--gr-surface)] hover:border-emerald-300"
-            }`}
-          >
-            <p className="text-xs font-medium text-[var(--gr-text-muted)]">{label}</p>
-            <p className="mt-1 font-mono text-2xl font-extrabold text-[var(--gr-text)]">{value}</p>
-          </button>
-        ))}
+        ).map((tile) => {
+          const Icon = tile.icon;
+          const isActive = filter === tile.key;
+          return (
+            <button
+              key={tile.key}
+              type="button"
+              onClick={() => setFilter(tile.key)}
+              className={`group relative overflow-hidden rounded-xl border bg-white px-3.5 py-3 text-left shadow-[var(--gr-shadow-xs)] transition-all cursor-pointer ${
+                isActive
+                  ? "border-emerald-500/60 ring-1 ring-inset ring-emerald-500/20 shadow-[var(--gr-shadow-sm)]"
+                  : "border-[var(--gr-border)] hover:-translate-y-0.5 hover:border-[var(--gr-border-strong)] hover:shadow-[var(--gr-shadow-sm)]"
+              }`}
+            >
+              {isActive ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-[2px] bg-[linear-gradient(90deg,var(--gr-navy-700)_0%,var(--gr-emerald-500)_100%)]"
+                />
+              ) : null}
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex min-w-0 items-center gap-1.5 text-[10.5px] font-semibold uppercase leading-none tracking-wider text-[var(--gr-text-muted)]">
+                  <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${tile.dot}`} />
+                  <span className="truncate">{tile.label}</span>
+                </span>
+                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${tile.iconBg}`}>
+                  <Icon className="h-3.5 w-3.5" />
+                </span>
+              </div>
+              <p className="mt-1.5 font-display text-2xl font-bold leading-none tracking-tight tabular-nums text-[var(--gr-navy-900)]">
+                {tile.value}
+              </p>
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <span className="text-[10.5px] text-[var(--gr-text-muted)]">{tile.hint}</span>
+                {isActive ? (
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-emerald-600">
+                    Active
+                  </span>
+                ) : null}
+              </div>
+            </button>
+          );
+        })}
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            Reports Queue ({visible.length})
+      <Card className="overflow-hidden border-[var(--gr-border)] bg-white shadow-[var(--gr-shadow-xs)]">
+        <CardHeader className="border-b border-[var(--gr-border)]/70 pb-4">
+          <CardTitle className="flex items-center gap-2 text-[15.5px] font-semibold tracking-tight text-[var(--gr-navy-900)]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-200/80 bg-emerald-50 text-emerald-700">
+              <ShieldCheck className="h-4 w-4" />
+            </span>
+            Reports Queue
+            <span className="rounded-md bg-[var(--gr-surface-muted)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--gr-text-secondary)]">
+              {visible.length}
+            </span>
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs text-[var(--gr-text-muted)]">
             Citizens cannot verify their own reports — every decision requires a verified Administrator JWT token.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="p-0">
           {loading && reports.length === 0 ? (
             <div className="flex items-center justify-center py-12 text-sm text-[var(--gr-text-muted)]">
               <Loader2 className="mr-2 h-5 w-5 animate-spin text-emerald-600" />
               Loading live verification queue…
             </div>
           ) : visible.length === 0 ? (
-            <p className="py-10 text-center text-sm text-[var(--gr-text-muted)]">
+            <p className="py-12 text-center text-sm text-[var(--gr-text-muted)]">
               No reports match this filter.
             </p>
           ) : (
-            visible.map((r) => {
-              const isBusy = busyId === r.id;
-              return (
-                <div
-                  key={r.id}
-                  className="flex flex-col gap-4 rounded-xl border border-[var(--gr-border)] bg-[var(--gr-surface-muted)]/40 p-4 md:flex-row md:items-center md:justify-between"
-                >
+            <div className="divide-y divide-[var(--gr-border)]/70">
+              {visible.map((r) => {
+                const isBusy = busyId === r.id;
+                return (
+                  <div
+                    key={r.id}
+                    className="flex flex-col gap-4 px-5 py-4 transition-colors hover:bg-[var(--gr-bg)]/60 md:flex-row md:items-center md:justify-between"
+                  >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                     {r.photo_url ? (
                       <a
@@ -330,7 +404,8 @@ export function VerificationWorkspace() {
                   </div>
                 </div>
               );
-            })
+            })}
+            </div>
           )}
         </CardContent>
       </Card>

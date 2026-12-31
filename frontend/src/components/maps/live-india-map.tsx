@@ -97,27 +97,22 @@ const INDIA_CENTER: [number, number] = [78.9629, 22.5937];
 const OSM_DARK_STYLE: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
-    "osm-tiles": {
+    "carto-dark-tiles": {
       type: "raster",
       tiles: [
-        "https://a.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        "https://b.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        "https://c.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+        "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
+        "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
       ],
       tileSize: 256,
-      attribution: "© OpenStreetMap contributors",
+      attribution: "© OpenStreetMap contributors © CARTO",
     },
   },
   layers: [
     {
-      id: "osm-raster-layer",
+      id: "carto-dark-layer",
       type: "raster",
-      source: "osm-tiles",
-      paint: {
-        "raster-saturation": -0.65,
-        "raster-brightness-max": 0.44,
-        "raster-contrast": 0.16,
-      },
+      source: "carto-dark-tiles",
     },
   ],
 };
@@ -430,7 +425,7 @@ export function LiveIndiaMap({
                 type="button"
                 onClick={() => void searchPlace("from")}
                 disabled={searching === "from"}
-                className="h-9 rounded-lg bg-emerald-600 px-2.5 text-xs font-semibold text-white hover:bg-emerald-500 cursor-pointer"
+                className="h-9 rounded-lg border border-slate-600/80 bg-slate-800 px-3 text-xs font-medium text-slate-100 transition-colors hover:bg-slate-700 cursor-pointer"
               >
                 {searching === "from" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Find"}
               </button>
@@ -475,7 +470,7 @@ export function LiveIndiaMap({
                 type="button"
                 onClick={() => void searchPlace("to")}
                 disabled={searching === "to"}
-                className="h-9 rounded-lg bg-rose-600 px-2.5 text-xs font-semibold text-white hover:bg-rose-500 cursor-pointer"
+                className="h-9 rounded-lg border border-slate-600/80 bg-slate-800 px-3 text-xs font-medium text-slate-100 transition-colors hover:bg-slate-700 cursor-pointer"
               >
                 {searching === "to" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Find"}
               </button>
@@ -506,7 +501,7 @@ export function LiveIndiaMap({
             onClick={() =>
               origin && destination && void computeRoute(origin, destination, vehicle, floodLevel, true)
             }
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 text-xs font-bold text-slate-950 shadow-sm hover:from-sky-400 hover:to-emerald-400 disabled:opacity-40 cursor-pointer"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-teal-600 text-xs font-semibold text-white shadow-sm ring-1 ring-inset ring-teal-400/30 transition-colors hover:bg-teal-500 disabled:border disabled:border-teal-500/25 disabled:bg-teal-950/60 disabled:text-teal-200/70 disabled:ring-0 cursor-pointer"
           >
             {routing ? (
               <>
@@ -523,7 +518,7 @@ export function LiveIndiaMap({
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-300">
                 Try Real Route
               </span>
               <button
