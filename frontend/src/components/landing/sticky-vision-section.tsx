@@ -21,11 +21,11 @@ interface WordProps {
 }
 
 function StickyWord({ word, progress, range, highlight = false }: WordProps) {
-  const opacity = useTransform(progress, range, [0.16, 1]);
+  const opacity = useTransform(progress, range, [0.34, 1]);
   const color = useTransform(
     progress,
     range,
-    highlight ? ["#475569", "#fbbf24"] : ["#475569", "#ffffff"],
+    highlight ? ["#a7f3d0", "#fbbf24"] : ["#cbd5e1", "#ffffff"],
   );
   return (
     <motion.span
@@ -67,9 +67,9 @@ export function StickyVisionSection() {
     <section
       id="vision"
       ref={sectionRef}
-      className="relative h-[260vh] bg-[linear-gradient(145deg,#062c22_0%,#0b3b2e_55%,#065f46_100%)] text-white"
+      className="relative h-[220vh] scroll-mt-16 bg-[linear-gradient(145deg,#062c22_0%,#0b3b2e_55%,#065f46_100%)] text-white sm:h-[260vh]"
     >
-      <div className="sticky top-0 flex h-screen w-full items-center overflow-hidden">
+      <div className="sticky top-0 flex min-h-screen w-full items-center overflow-hidden pt-20 pb-8 sm:h-screen sm:pt-16 sm:pb-0">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -90,8 +90,8 @@ export function StickyVisionSection() {
             </span>
           </div>
 
-          <div className="space-y-6">
-            <p className="font-display text-xl font-bold leading-snug tracking-tight sm:text-2xl lg:text-[30px]">
+          <div className="space-y-4 sm:space-y-6">
+            <p className="font-display text-[17px] font-bold leading-snug tracking-tight sm:text-2xl lg:text-[30px]">
               {p1Words.map((word, idx) => (
                 <StickyWord
                   key={`p1-${idx}`}
@@ -102,7 +102,7 @@ export function StickyVisionSection() {
               ))}
             </p>
 
-            <p className="text-base font-medium leading-relaxed sm:text-lg lg:text-xl">
+            <p className="text-sm font-medium leading-relaxed sm:text-lg lg:text-xl">
               {p2Words.map((word, idx) => (
                 <StickyWord
                   key={`p2-${idx}`}
@@ -113,8 +113,8 @@ export function StickyVisionSection() {
               ))}
             </p>
 
-            <div className="rounded-2xl border-l-4 border-amber-400 bg-white/10 p-5 backdrop-blur-sm sm:p-6">
-              <p className="font-display text-lg font-extrabold leading-snug sm:text-xl lg:text-2xl">
+            <div className="rounded-2xl border-l-4 border-amber-400 bg-white/10 p-4 backdrop-blur-sm sm:p-6">
+              <p className="font-display text-base font-extrabold leading-snug sm:text-xl lg:text-2xl">
                 {p3Words.map((word, idx) => (
                   <StickyWord
                     key={`p3-${idx}`}
