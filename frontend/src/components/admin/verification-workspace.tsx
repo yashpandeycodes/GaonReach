@@ -153,6 +153,15 @@ export function VerificationWorkspace() {
         }
       />
 
+      <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900">
+        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+        <p>
+          <strong>Verification access notice:</strong> Only authorized{" "}
+          <strong>Panchayat Administrators</strong> can verify, dispute, or reject reports.
+          Citizens and Emergency Responders have read-only access to this queue.
+        </p>
+      </div>
+
       {error ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
           <span className="inline-flex items-center gap-2">
