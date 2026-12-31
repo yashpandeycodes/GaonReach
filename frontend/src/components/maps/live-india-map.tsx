@@ -608,8 +608,8 @@ export function LiveIndiaMap({
           ) : null}
         </aside>
 
-        <div className="relative min-h-[460px] lg:col-span-6 lg:min-h-[620px]">
-          <div ref={containerRef} className="h-full min-h-[460px] w-full lg:min-h-[620px]" />
+        <div className="relative min-h-[360px] sm:min-h-[460px] lg:col-span-6 lg:min-h-[620px]">
+          <div ref={containerRef} className="h-full min-h-[360px] w-full sm:min-h-[460px] lg:min-h-[620px]" />
 
           {!mapReady ? (
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#08131d]/95 backdrop-blur-sm">
@@ -624,7 +624,7 @@ export function LiveIndiaMap({
           ) : null}
 
           {origin && destination ? (
-            <div className="pointer-events-none absolute top-3 left-3 flex max-w-[90%] items-center gap-1.5 truncate rounded-full border border-slate-700 bg-[#08131d]/90 px-3 py-1.5 text-[11px] text-slate-200 backdrop-blur-md">
+            <div className="pointer-events-none absolute top-3 left-3 flex max-w-[52%] items-center gap-1.5 truncate rounded-full border border-slate-700 bg-[#08131d]/90 px-2.5 py-1 text-[10px] text-slate-200 backdrop-blur-md sm:max-w-[65%] sm:px-3 sm:py-1.5 sm:text-[11px]">
               <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
               <span className="truncate">
                 {origin.display_name.split(",")[0]} → {destination.display_name.split(",")[0]}
@@ -632,7 +632,7 @@ export function LiveIndiaMap({
             </div>
           ) : null}
 
-          <div className="pointer-events-none absolute top-3 right-3 z-10 flex flex-col gap-1.5 rounded-xl border border-slate-700/80 bg-[#08131d]/90 px-3 py-2 text-[10px] text-slate-200 backdrop-blur-md shadow-lg">
+          <div className="pointer-events-none absolute top-3 right-3 z-10 flex flex-col gap-1 rounded-xl border border-slate-700/80 bg-[#08131d]/90 px-2.5 py-1.5 text-[9.5px] text-slate-200 backdrop-blur-md shadow-lg sm:gap-1.5 sm:px-3 sm:py-2 sm:text-[10px]">
             <span className="inline-flex items-center gap-2 font-medium">
               <span className="h-1 w-4 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]" />
               Recommended route
@@ -648,7 +648,7 @@ export function LiveIndiaMap({
           </div>
 
           {routeData?.status === "route_found" ? (
-            <div className="absolute right-14 bottom-10 left-3 flex flex-col gap-1 rounded-xl border border-sky-400/40 bg-[#072133]/92 px-3.5 py-2.5 text-xs text-sky-100 backdrop-blur-md">
+            <div className="absolute right-12 bottom-3 left-2.5 flex flex-col gap-1 rounded-xl border border-sky-400/40 bg-[#072133]/92 px-3 py-2 text-[11px] text-sky-100 backdrop-blur-md sm:right-14 sm:bottom-10 sm:left-3 sm:px-3.5 sm:py-2.5 sm:text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 font-semibold">
                   <Navigation className="h-4 w-4 text-sky-400" />
@@ -675,7 +675,7 @@ export function LiveIndiaMap({
           ) : null}
         </div>
 
-        <aside className="flex max-h-[660px] flex-col gap-3 overflow-y-auto border-t border-slate-800 bg-[#0b1824] p-4 lg:col-span-3 lg:border-t-0 lg:border-l">
+        <aside className="flex flex-col gap-3 border-t border-slate-800 bg-[#0b1824] p-3.5 sm:p-4 lg:col-span-3 lg:max-h-[660px] lg:overflow-y-auto lg:border-t-0 lg:border-l">
           <div className="rounded-xl border border-slate-700/80 bg-slate-900/70 p-3.5 space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               Route Summary

@@ -649,8 +649,8 @@ export default function MonsoonSimulatorPage() {
         </aside>
 
         {/* Large Simulation Map with Flood Polygons & Corridor Overlays */}
-        <div className="relative min-h-[480px] lg:col-span-9 lg:min-h-[560px]">
-          <div ref={containerRef} className="h-full min-h-[480px] w-full lg:min-h-[560px]" />
+        <div className="relative min-h-[360px] sm:min-h-[480px] lg:col-span-9 lg:min-h-[560px]">
+          <div ref={containerRef} className="h-full min-h-[360px] w-full sm:min-h-[480px] lg:min-h-[560px]" />
           {!mapReady ? (
             <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#08131d]/95">
               <Loader2 className="h-9 w-9 animate-spin text-sky-400" />

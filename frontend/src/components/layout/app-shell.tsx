@@ -39,18 +39,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <ToastViewport />
         </>
       ) : (
-        <div className="min-h-screen bg-[var(--gr-bg)] text-[var(--gr-text-primary)]">
+        <div className="min-h-screen overflow-x-clip bg-[var(--gr-bg)] text-[var(--gr-text-primary)]">
           <Sidebar />
           <div
             className={cn(
-              "flex min-h-screen flex-col transition-[padding] duration-200 ease-out",
+              "flex min-h-screen min-w-0 flex-col transition-[padding] duration-200 ease-out",
               sidebarCollapsed
                 ? "lg:pl-[var(--gr-sidebar-collapsed-width)]"
                 : "lg:pl-[var(--gr-sidebar-width)]",
             )}
           >
             <Header />
-            <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            <main className="min-w-0 flex-1 overflow-x-clip px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
               <div className={cn("mx-auto w-full", isWideMapRoute ? "max-w-[1600px]" : "max-w-6xl")}>
                 {children}
               </div>
