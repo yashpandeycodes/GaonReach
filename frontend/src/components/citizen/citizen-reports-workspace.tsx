@@ -9,9 +9,11 @@ import {
   Database,
   FilePlus2,
   Loader2,
+  LocateFixed,
   MapPin,
   Mic,
   RefreshCw,
+  Search,
   Send,
   Sparkles,
   Upload,
@@ -119,6 +121,19 @@ export function CitizenReportsWorkspace() {
   const [transcribing, setTranscribing] = useState(false);
   const [speechResult, setSpeechResult] = useState<SpeechResult | null>(null);
 
+  // Pan-India village search + GPS state
+  const [placeQuery, setPlaceQuery] = useState("");
+  const [placeResults, setPlaceResults] = useState<Array<{ display_name: string; lat: number; lon: number }>>([]);
+  const [searchingPlace, setSearchingPlace] = useState(false);
+  const [customLocation, setCustomLocation] = useState<{
+    name: string;
+    state: string;
+    lat: number;
+    lon: number;
+    source: "search" | "gps";
+  } | null>(null);
+  const [locatingGps, setLocatingGps] = useState(false);
+
   const baseUrl = API_CONFIG.baseURL.replace(/\/$/, "");
 
   const loadData = useCallback(async () => {
@@ -219,6 +234,50 @@ export function CitizenReportsWorkspace() {
     }
   };
 
+  const handleSearchVillage = async () => {
+    if (placeQuery.trim().length < 2) return;
+    setSearchingPlace(true);
+    setError(null);
+    try {
+      const resp = await fetch(`${baseUrl}/live-map/search?q=${encodeURIComponent(placeQuery.trim())}`);
+      if (!resp.ok) throw new Error(`Village search failed (HTTP ${resp.status}).`);
+      const json = await resp.json();
+      setPlaceResults((json.data ?? []) as Array<{ display_name: string; lat: number; lon: number }>);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Village search failed.");
+    } finally {
+      setSearchingPlace(false);
+    }
+  };
+
+  const handleUseGps = () => {
+    if (!navigator.geolocation) {
+      setError("GPS geolocation is not supported in this browser.");
+      return;
+    }
+    setLocatingGps(true);
+    setError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(5));
+        const lon = Number(pos.coords.longitude.toFixed(5));
+        setCustomLocation({
+          name: `GPS Field Point (${lat.toFixed(3)}, ${lon.toFixed(3)})`,
+          state: "India",
+          lat,
+          lon,
+          source: "gps",
+        });
+        setLocatingGps(false);
+      },
+      (geoErr) => {
+        setError(`Could not read GPS location: ${geoErr.message}`);
+        setLocatingGps(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (description.trim().length < 5) {
@@ -229,17 +288,25 @@ export function CitizenReportsWorkspace() {
     setError(null);
     setSuccessMsg(null);
     try {
+      const bodyPayload: Record<string, unknown> = {
+        village_code: villageCode,
+        issue_category: category,
+        landmark_text: landmark.trim() || undefined,
+        description: description.trim(),
+      };
+      if (customLocation) {
+        bodyPayload.new_village_name = customLocation.name;
+        bodyPayload.new_village_state = customLocation.state;
+        bodyPayload.lat = customLocation.lat;
+        bodyPayload.lon = customLocation.lon;
+      }
       const resp = await fetch(`${baseUrl}/live-reports`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          village_code: villageCode,
-          issue_category: category,
-          landmark_text: landmark.trim() || undefined,
-          description: description.trim(),
-        }),
+        body: JSON.stringify(bodyPayload),
       });
       if (!resp.ok) throw new Error(`Submit failed (HTTP ${resp.status}).`);
+      const json = await resp.json();
       setLandmark("");
       setDescription("");
       setPhotoFile(null);
@@ -247,7 +314,14 @@ export function CitizenReportsWorkspace() {
       setVisionResult(null);
       setAudioFile(null);
       setSpeechResult(null);
-      setSuccessMsg("Report saved live to Supabase. It is now visible in Verification and Analytics.");
+      setCustomLocation(null);
+      setPlaceQuery("");
+      setPlaceResults([]);
+      setSuccessMsg(
+        json.data?.auto_created_village
+          ? `New village "${json.data.village_name}" auto-registered in Supabase and report saved live.`
+          : "Report saved live to Supabase. It is now visible in Verification and Analytics.",
+      );
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to submit report.");
@@ -431,21 +505,118 @@ export function CitizenReportsWorkspace() {
                 ) : null}
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[var(--gr-text-secondary)]">
-                  Village / Area
-                </label>
-                <select
-                  value={villageCode}
-                  onChange={(e) => setVillageCode(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-[var(--gr-border)] bg-[var(--gr-surface)] px-3 text-sm focus:border-emerald-500 focus:outline-none"
-                >
-                  {villages.map((v) => (
-                    <option key={v.village_code} value={v.village_code}>
-                      {v.name} — {v.state} ({v.village_code})
-                    </option>
-                  ))}
-                </select>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-[var(--gr-text-secondary)]">
+                    Village / Area (Any Village in India)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleUseGps}
+                    disabled={locatingGps}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline cursor-pointer"
+                  >
+                    {locatingGps ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <LocateFixed className="h-3 w-3" />
+                    )}
+                    Use My GPS
+                  </button>
+                </div>
+
+                {/* Search ANY village in India via OpenStreetMap Nominatim */}
+                <div className="flex gap-1.5">
+                  <div className="relative flex-1">
+                    <Search className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-slate-400" />
+                    <input
+                      value={placeQuery}
+                      onChange={(e) => setPlaceQuery(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          void handleSearchVillage();
+                        }
+                      }}
+                      placeholder="Search any village in India..."
+                      className="h-9 w-full rounded-lg border border-[var(--gr-border)] bg-[var(--gr-surface)] pr-2 pl-8 text-xs focus:border-emerald-500 focus:outline-none"
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={searchingPlace}
+                    onClick={() => void handleSearchVillage()}
+                    className="h-9 px-3 text-xs cursor-pointer"
+                  >
+                    {searchingPlace ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Find"}
+                  </Button>
+                </div>
+
+                {placeResults.length > 0 ? (
+                  <div className="max-h-36 space-y-1 overflow-y-auto rounded-lg border border-emerald-200 bg-white p-1.5">
+                    {placeResults.map((p) => {
+                      const parts = p.display_name.split(",").map((s) => s.trim());
+                      const shortName = parts[0] || p.display_name;
+                      const stateGuess =
+                        parts.length >= 2 && parts[parts.length - 1].toLowerCase() === "india"
+                          ? parts[parts.length - 2]
+                          : parts[1] ?? "India";
+                      return (
+                        <button
+                          key={`${p.lat}-${p.lon}`}
+                          type="button"
+                          onClick={() => {
+                            setCustomLocation({
+                              name: shortName,
+                              state: stateGuess,
+                              lat: p.lat,
+                              lon: p.lon,
+                              source: "search",
+                            });
+                            setPlaceQuery(p.display_name);
+                            setPlaceResults([]);
+                          }}
+                          className="block w-full truncate rounded px-2 py-1.5 text-left text-[11px] text-slate-700 hover:bg-emerald-50 cursor-pointer"
+                        >
+                          {p.display_name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
+
+                {customLocation ? (
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-[11px] text-emerald-900">
+                    <span className="truncate">
+                      <strong>{customLocation.name}</strong> ({customLocation.lat.toFixed(4)},{" "}
+                      {customLocation.lon.toFixed(4)}) ·{" "}
+                      {customLocation.source === "gps"
+                        ? "Live GPS"
+                        : "Auto-registers in Supabase"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCustomLocation(null)}
+                      className="shrink-0 font-bold text-emerald-700 hover:underline cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                ) : (
+                  <select
+                    value={villageCode}
+                    onChange={(e) => setVillageCode(e.target.value)}
+                    className="h-10 w-full rounded-lg border border-[var(--gr-border)] bg-[var(--gr-surface)] px-3 text-sm focus:border-emerald-500 focus:outline-none"
+                  >
+                    {villages.map((v) => (
+                      <option key={v.village_code} value={v.village_code}>
+                        {v.name} — {v.state} ({v.village_code})
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
 
               <div className="space-y-1.5">

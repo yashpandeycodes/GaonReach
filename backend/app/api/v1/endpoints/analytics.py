@@ -371,7 +371,9 @@ async def create_live_report(request: Request) -> dict[str, Any]:
         )
 
     payload = await request.json()
-    village_code = str(payload.get("village_code") or "V-002").strip()
+    village_code = str(payload.get("village_code") or "").strip()
+    new_village_name = str(payload.get("new_village_name") or "").strip()
+    new_village_state = str(payload.get("new_village_state") or "India").strip() or "India"
     issue_category = str(payload.get("issue_category") or "waterlogging").strip().lower()
     allowed_categories = {"normal", "potholes", "damaged", "muddy", "waterlogging", "obstruction", "unknown"}
     if issue_category not in allowed_categories:
@@ -387,16 +389,95 @@ async def create_live_report(request: Request) -> dict[str, Any]:
 
     async with session_factory() as session:
         async with session.begin():
-            vrow = (
-                await session.execute(
-                    text("SELECT id, name, ST_X(center_geom) AS lon, ST_Y(center_geom) AS lat FROM villages WHERE village_code = :code"),
-                    {"code": village_code},
-                )
-            ).mappings().first()
+            vrow = None
+            auto_created_village = False
+
+            if new_village_name and payload.get("lon") is not None and payload.get("lat") is not None:
+                vrow = (
+                    await session.execute(
+                        text(
+                            "SELECT id, village_code, name, ST_X(center_geom) AS lon, ST_Y(center_geom) AS lat "
+                            "FROM villages WHERE LOWER(name) = LOWER(:name) LIMIT 1"
+                        ),
+                        {"name": new_village_name},
+                    )
+                ).mappings().first()
+                if vrow is None:
+                    import json as _json
+                    v_lon = float(payload["lon"])
+                    v_lat = float(payload["lat"])
+                    existing_count = int(
+                        (await session.execute(text("SELECT COUNT(*) FROM villages"))).scalar() or 0
+                    )
+                    gen_code = f"V-{existing_count + 1:03d}"
+                    # Ensure uniqueness in case of gaps
+                    while (
+                        await session.execute(
+                            text("SELECT 1 FROM villages WHERE village_code = :c"),
+                            {"c": gen_code},
+                        )
+                    ).first() is not None:
+                        existing_count += 1
+                        gen_code = f"V-{existing_count + 1:03d}"
+
+                    new_vid = uuid.uuid4()
+                    bbox = _json.dumps(
+                        {
+                            "min_lon": round(v_lon - 0.025, 4),
+                            "min_lat": round(v_lat - 0.025, 4),
+                            "max_lon": round(v_lon + 0.025, 4),
+                            "max_lat": round(v_lat + 0.025, 4),
+                        }
+                    )
+                    await session.execute(
+                        text(
+                            """
+                            INSERT INTO villages (
+                                id, village_code, name, district, state, country_code,
+                                center_geom, bounding_box, provenance, is_synthetic,
+                                dataset_version, disclaimer, reference_timestamp,
+                                created_at, updated_at
+                            ) VALUES (
+                                :id, :code, :name, NULL, :state, 'IN',
+                                ST_SetSRID(ST_MakePoint(:lon, :lat), 4326),
+                                CAST(:bbox AS jsonb), 'observed', false,
+                                'citizen-submitted-v1',
+                                'Auto-registered from citizen report location (OpenStreetMap / GPS).',
+                                :now, :now, :now
+                            )
+                            """
+                        ),
+                        {
+                            "id": new_vid,
+                            "code": gen_code,
+                            "name": new_village_name[:160],
+                            "state": new_village_state[:120],
+                            "lon": v_lon,
+                            "lat": v_lat,
+                            "bbox": bbox,
+                            "now": now,
+                        },
+                    )
+                    vrow = {
+                        "id": new_vid,
+                        "village_code": gen_code,
+                        "name": new_village_name[:160],
+                        "lon": v_lon,
+                        "lat": v_lat,
+                    }
+                    auto_created_village = True
+
+            if vrow is None and village_code:
+                vrow = (
+                    await session.execute(
+                        text("SELECT id, village_code, name, ST_X(center_geom) AS lon, ST_Y(center_geom) AS lat FROM villages WHERE village_code = :code"),
+                        {"code": village_code},
+                    )
+                ).mappings().first()
             if vrow is None:
                 vrow = (
                     await session.execute(
-                        text("SELECT id, name, ST_X(center_geom) AS lon, ST_Y(center_geom) AS lat FROM villages ORDER BY village_code LIMIT 1")
+                        text("SELECT id, village_code, name, ST_X(center_geom) AS lon, ST_Y(center_geom) AS lat FROM villages ORDER BY village_code LIMIT 1")
                     )
                 ).mappings().first()
 
@@ -406,6 +487,7 @@ async def create_live_report(request: Request) -> dict[str, Any]:
 
             lon = float(payload["lon"]) if payload.get("lon") is not None else float(vrow["lon"])
             lat = float(payload["lat"]) if payload.get("lat") is not None else float(vrow["lat"])
+            village_code = str(vrow["village_code"])
 
             await session.execute(
                 text(
@@ -441,6 +523,7 @@ async def create_live_report(request: Request) -> dict[str, Any]:
             "id": str(report_id),
             "village_code": village_code,
             "village_name": vrow["name"],
+            "auto_created_village": auto_created_village,
             "issue_category": issue_category,
             "description": description,
             "landmark_text": landmark_text,
