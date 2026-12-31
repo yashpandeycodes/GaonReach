@@ -3,14 +3,18 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
+  Camera,
   CheckCircle2,
   Clock,
   Database,
   FilePlus2,
   Loader2,
   MapPin,
+  Mic,
   RefreshCw,
   Send,
+  Sparkles,
+  Upload,
 } from "lucide-react";
 import { API_CONFIG } from "@/services/api-client";
 import { PageHeader } from "@/components/layout/page-header";
@@ -42,6 +46,30 @@ interface LiveReport {
   lat: number;
 }
 
+interface VisionResult {
+  status: string;
+  detected_conditions: string[];
+  severity: string;
+  confidence: number | null;
+  explanation: string | null;
+  warnings: string[];
+  uncertainty_level: string;
+  model_name: string | null;
+  errors: string[];
+}
+
+interface SpeechResult {
+  status: string;
+  transcript: string;
+  language: string;
+  confidence: number | null;
+  extracted_conditions: string[];
+  landmark: string | null;
+  severity: string;
+  warnings: string[];
+  errors: string[];
+}
+
 const CATEGORIES = [
   { id: "waterlogging", label: "Waterlogging" },
   { id: "potholes", label: "Potholes" },
@@ -53,6 +81,18 @@ const CATEGORIES = [
 
 function labelize(s: string) {
   return s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function mapAiConditionToCategory(conds: string[]): string | null {
+  for (const c of conds) {
+    if (c === "waterlogging") return "waterlogging";
+    if (c === "pothole" || c === "potholes") return "potholes";
+    if (c === "mud" || c === "muddy") return "muddy";
+    if (c === "damaged_surface" || c === "damaged" || c === "erosion") return "damaged";
+    if (c === "obstruction" || c === "narrow_passage") return "obstruction";
+    if (c === "normal") return "normal";
+  }
+  return null;
 }
 
 export function CitizenReportsWorkspace() {
@@ -67,6 +107,17 @@ export function CitizenReportsWorkspace() {
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  // Live Gemini Vision state
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [analyzingPhoto, setAnalyzingPhoto] = useState(false);
+  const [visionResult, setVisionResult] = useState<VisionResult | null>(null);
+
+  // Live Gemini Speech state
+  const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [transcribing, setTranscribing] = useState(false);
+  const [speechResult, setSpeechResult] = useState<SpeechResult | null>(null);
 
   const baseUrl = API_CONFIG.baseURL.replace(/\/$/, "");
 
@@ -94,6 +145,80 @@ export function CitizenReportsWorkspace() {
     void loadData();
   }, [loadData]);
 
+  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    setPhotoFile(file);
+    setVisionResult(null);
+    if (file) {
+      setPhotoPreview(URL.createObjectURL(file));
+    } else {
+      setPhotoPreview(null);
+    }
+  };
+
+  const handleAnalyzePhoto = async () => {
+    if (!photoFile) return;
+    setAnalyzingPhoto(true);
+    setError(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", photoFile);
+      const resp = await fetch(`${baseUrl}/live-ai/analyze-image`, {
+        method: "POST",
+        body: fd,
+      });
+      if (!resp.ok) {
+        const txt = await resp.text();
+        throw new Error(`Vision API failed (HTTP ${resp.status}): ${txt}`);
+      }
+      const json = await resp.json();
+      const res = json.data as VisionResult;
+      setVisionResult(res);
+      const mapped = mapAiConditionToCategory(res.detected_conditions);
+      if (mapped) setCategory(mapped);
+      if (res.explanation && !description.trim()) {
+        setDescription(`[AI Vision observation] ${res.explanation}`);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "AI photo analysis failed.");
+    } finally {
+      setAnalyzingPhoto(false);
+    }
+  };
+
+  const handleTranscribeAudio = async () => {
+    if (!audioFile) return;
+    setTranscribing(true);
+    setError(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", audioFile);
+      const resp = await fetch(`${baseUrl}/live-ai/transcribe-audio`, {
+        method: "POST",
+        body: fd,
+      });
+      if (!resp.ok) {
+        const txt = await resp.text();
+        throw new Error(`Speech API failed (HTTP ${resp.status}): ${txt}`);
+      }
+      const json = await resp.json();
+      const res = json.data as SpeechResult;
+      setSpeechResult(res);
+      if (res.transcript) {
+        setDescription(res.transcript);
+      }
+      if (res.landmark && !landmark.trim()) {
+        setLandmark(res.landmark);
+      }
+      const mapped = mapAiConditionToCategory(res.extracted_conditions);
+      if (mapped) setCategory(mapped);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "AI voice transcription failed.");
+    } finally {
+      setTranscribing(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (description.trim().length < 5) {
@@ -117,6 +242,11 @@ export function CitizenReportsWorkspace() {
       if (!resp.ok) throw new Error(`Submit failed (HTTP ${resp.status}).`);
       setLandmark("");
       setDescription("");
+      setPhotoFile(null);
+      setPhotoPreview(null);
+      setVisionResult(null);
+      setAudioFile(null);
+      setSpeechResult(null);
       setSuccessMsg("Report saved live to Supabase. It is now visible in Verification and Analytics.");
       await loadData();
     } catch (err) {
@@ -129,14 +259,14 @@ export function CitizenReportsWorkspace() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Citizen Intelligence · Live Supabase"
+        eyebrow="Citizen Intelligence · Live Supabase + Gemini AI"
         title="Citizen Road Reports"
-        description="Submit real road-condition reports persisted directly to Supabase PostgreSQL & PostGIS. Verified reports automatically inform analytics and emergency route detours."
+        description="Upload a road photograph or voice note for live Gemini AI analysis, then persist the report directly to Supabase PostgreSQL & PostGIS."
         actions={
           <div className="flex items-center gap-2">
             <Badge variant={error ? "danger" : "emerald"} className="h-8 gap-1.5 rounded-md px-2.5 text-xs font-medium">
               <Database className="h-3.5 w-3.5" />
-              {error ? "Backend Unreachable" : "Live Database Connected"}
+              {error ? "Check Connection" : "Live DB + Gemini AI"}
             </Badge>
             <Button variant="outline" size="sm" onClick={() => void loadData()} disabled={loading} className="h-8 gap-1.5 cursor-pointer">
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -168,11 +298,139 @@ export function CitizenReportsWorkspace() {
               Submit Road Condition Report
             </CardTitle>
             <CardDescription>
-              Saved straight into Supabase with status <strong>Pending Verification</strong>.
+              Use <strong>AI Photo Vision</strong> or <strong>Voice Note</strong> to auto-detect conditions, then save to Supabase.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Road Photo Upload + Live Gemini Vision */}
+              <div className="space-y-2.5 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/40 p-3.5">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900">
+                    <Camera className="h-4 w-4 text-emerald-700" />
+                    Road Photo (Gemini Vision AI)
+                  </span>
+                  <span className="text-[10px] font-medium text-emerald-700">JPG / PNG / WEBP</span>
+                </div>
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs font-medium text-emerald-800 hover:bg-emerald-50">
+                  <Upload className="h-3.5 w-3.5" />
+                  {photoFile ? photoFile.name : "Choose road photograph"}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoSelect} className="hidden" />
+                </label>
+                {photoPreview ? (
+                  <img
+                    src={photoPreview}
+                    alt="Uploaded road preview"
+                    className="max-h-40 w-full rounded-lg border border-emerald-200 object-cover"
+                  />
+                ) : null}
+                {photoFile ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={analyzingPhoto}
+                    onClick={() => void handleAnalyzePhoto()}
+                    className="w-full gap-1.5 bg-emerald-700 text-white hover:bg-emerald-600 cursor-pointer"
+                  >
+                    {analyzingPhoto ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        Analyzing photo with Gemini Vision…
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-3.5 w-3.5" />
+                        Analyze Photo with AI
+                      </>
+                    )}
+                  </Button>
+                ) : null}
+                {visionResult ? (
+                  <div className="space-y-1.5 rounded-lg border border-emerald-300 bg-white p-2.5 text-[11px]">
+                    <div className="flex flex-wrap items-center justify-between gap-1">
+                      <span className="font-bold text-emerald-900">
+                        AI Inference ({visionResult.status})
+                      </span>
+                      <Badge variant={visionResult.uncertainty_level === "low" ? "emerald" : "warning"}>
+                        {visionResult.confidence !== null
+                          ? `${Math.round(visionResult.confidence * 100)}% conf`
+                          : `${visionResult.uncertainty_level} uncertainty`}
+                      </Badge>
+                    </div>
+                    <p className="text-slate-700">
+                      <strong>Detected:</strong>{" "}
+                      {visionResult.detected_conditions.map(labelize).join(", ") || "Uncertain"} ·{" "}
+                      <strong>Severity:</strong> {labelize(visionResult.severity)}
+                    </p>
+                    {visionResult.explanation ? (
+                      <p className="text-slate-600">{visionResult.explanation}</p>
+                    ) : null}
+                    {visionResult.errors.length > 0 ? (
+                      <p className="text-rose-700">{visionResult.errors.join("; ")}</p>
+                    ) : null}
+                    <p className="text-[10px] text-slate-400">
+                      AI prediction is advisory — human Panchayat verification is still required.
+                    </p>
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Voice Report Upload + Live Gemini Speech */}
+              <div className="space-y-2 rounded-xl border border-dashed border-sky-300 bg-sky-50/40 p-3.5">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-900">
+                    <Mic className="h-4 w-4 text-sky-700" />
+                    Voice Report (Hindi / English AI)
+                  </span>
+                  <span className="text-[10px] font-medium text-sky-700">WAV / MP3 / M4A</span>
+                </div>
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-sky-200 bg-white px-3 py-2 text-xs font-medium text-sky-800 hover:bg-sky-50">
+                  <Upload className="h-3.5 w-3.5" />
+                  {audioFile ? audioFile.name : "Upload voice recording"}
+                  <input
+                    type="file"
+                    accept="audio/wav,audio/mpeg,audio/mp4,audio/ogg,audio/webm"
+                    onChange={(e) => {
+                      setAudioFile(e.target.files?.[0] ?? null);
+                      setSpeechResult(null);
+                    }}
+                    className="hidden"
+                  />
+                </label>
+                {audioFile ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={transcribing}
+                    onClick={() => void handleTranscribeAudio()}
+                    className="w-full gap-1.5 bg-sky-700 text-white hover:bg-sky-600 cursor-pointer"
+                  >
+                    {transcribing ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        Transcribing speech…
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-3.5 w-3.5" />
+                        Transcribe &amp; Extract
+                      </>
+                    )}
+                  </Button>
+                ) : null}
+                {speechResult ? (
+                  <div className="space-y-1 rounded-lg border border-sky-300 bg-white p-2.5 text-[11px]">
+                    <p className="font-bold text-sky-900">
+                      Transcript ({speechResult.language})
+                    </p>
+                    <p className="text-slate-700">{speechResult.transcript || "No clear speech detected."}</p>
+                    {speechResult.errors.length > 0 ? (
+                      <p className="text-rose-700">{speechResult.errors.join("; ")}</p>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-[var(--gr-text-secondary)]">
                   Village / Area

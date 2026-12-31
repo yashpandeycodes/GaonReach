@@ -516,3 +516,127 @@ async def verify_live_report(report_id: str, request: Request) -> dict[str, Any]
         },
         "meta": build_response_meta(request),
     }
+
+
+@router.post(
+    "/live-ai/analyze-image",
+    operation_id="liveAnalyzeRoadImage",
+    summary="Analyze an uploaded road photograph using Gemini Vision (Member 3)",
+)
+async def live_analyze_road_image(request: Request) -> dict[str, Any]:
+    """Accept multipart image upload, run Member 3 RoadVisionAnalyzer, and return structured JSON."""
+    import os
+    import tempfile
+    from pathlib import Path
+    from fastapi import HTTPException
+    from starlette.datastructures import UploadFile
+
+    from app.intelligence.schemas import ImageAnalysisRequest
+    from app.intelligence.vision import RoadVisionAnalyzer
+
+    form = await request.form()
+    upload = form.get("file")
+    if not isinstance(upload, UploadFile):
+        raise HTTPException(status_code=422, detail="Please attach an image file under field 'file'.")
+
+    filename = upload.filename or "road.jpg"
+    suffix = Path(filename).suffix.lower() or ".jpg"
+    if suffix not in {".jpg", ".jpeg", ".png", ".webp"}:
+        raise HTTPException(status_code=422, detail="Unsupported image type. Use JPG, PNG, or WEBP.")
+
+    data = await upload.read()
+    if not data:
+        raise HTTPException(status_code=422, detail="Uploaded image file is empty.")
+
+    tmp_path = ""
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+            tmp.write(data)
+            tmp_path = tmp.name
+
+        analyzer = RoadVisionAnalyzer()
+        result = analyzer.analyze(ImageAnalysisRequest(image_path=tmp_path))
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+
+    return {
+        "data": {
+            "status": result.status.value,
+            "detected_conditions": [c.value for c in result.detected_conditions],
+            "severity": result.severity.value,
+            "confidence": result.confidence,
+            "explanation": result.explanation,
+            "warnings": result.warnings,
+            "uncertainty_level": result.uncertainty.level.value if result.uncertainty else "high",
+            "model_name": result.model_name,
+            "errors": [e.message for e in result.errors],
+        },
+        "meta": build_response_meta(request),
+    }
+
+
+@router.post(
+    "/live-ai/transcribe-audio",
+    operation_id="liveTranscribeRoadAudio",
+    summary="Transcribe and extract a citizen voice report using Gemini Speech (Member 3)",
+)
+async def live_transcribe_road_audio(request: Request) -> dict[str, Any]:
+    """Accept multipart audio upload, transcribe with Gemini Speech, and extract structured report fields."""
+    import os
+    import tempfile
+    from pathlib import Path
+    from fastapi import HTTPException
+    from starlette.datastructures import UploadFile
+
+    from app.intelligence.extraction import extract_from_transcription
+    from app.intelligence.schemas import SpeechTranscriptionRequest
+    from app.intelligence.speech import RoadSpeechTranscriber
+
+    form = await request.form()
+    upload = form.get("file")
+    if not isinstance(upload, UploadFile):
+        raise HTTPException(status_code=422, detail="Please attach an audio file under field 'file'.")
+
+    filename = upload.filename or "report.wav"
+    suffix = Path(filename).suffix.lower() or ".wav"
+    if suffix not in {".wav", ".mp3", ".m4a", ".ogg", ".webm", ".flac"}:
+        raise HTTPException(status_code=422, detail="Unsupported audio type. Use WAV, MP3, M4A, OGG, or WEBM.")
+
+    data = await upload.read()
+    if not data:
+        raise HTTPException(status_code=422, detail="Uploaded audio file is empty.")
+
+    tmp_path = ""
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+            tmp.write(data)
+            tmp_path = tmp.name
+
+        transcriber = RoadSpeechTranscriber()
+        tr = transcriber.transcribe(SpeechTranscriptionRequest(audio_path=tmp_path))
+        ext = extract_from_transcription(tr)
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+
+    return {
+        "data": {
+            "status": tr.status.value,
+            "transcript": tr.transcript,
+            "language": tr.detected_language.value if tr.detected_language else "unknown",
+            "confidence": tr.confidence,
+            "extracted_conditions": [c.value for c in ext.conditions],
+            "landmark": ext.landmark,
+            "severity": ext.severity.value if ext.severity else "unknown",
+            "warnings": tr.warnings + ext.warnings,
+            "errors": [e.message for e in tr.errors],
+        },
+        "meta": build_response_meta(request),
+    }
