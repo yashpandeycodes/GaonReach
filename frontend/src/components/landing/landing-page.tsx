@@ -16,6 +16,7 @@ import {
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { Button } from "@/components/ui/button";
 import { HeroRouteVisual } from "@/components/landing/hero-route-visual";
+import { RoleAccessShowcase } from "@/components/landing/role-access-showcase";
 import { StickyVisionSection } from "@/components/landing/sticky-vision-section";
 
 const WHY_ITEMS = [
@@ -498,6 +499,9 @@ export function LandingPage() {
           </div>
         </motion.div>
       </section>
+
+      {/* 6B. APPLE-STYLE INTERACTIVE ROLE ACCESS SHOWCASE — Deep Forest Green */}
+      <RoleAccessShowcase />
 
       {/* 7. FOOTER — Deep Midnight Forest */}
       <footer className="bg-[#041812] text-emerald-100/85">
