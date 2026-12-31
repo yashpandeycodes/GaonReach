@@ -8,7 +8,7 @@ import ssl
 import sys
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qs, urlparse, urlunparse
+from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
@@ -30,7 +30,7 @@ def build_engine_kwargs(settings: Settings, *, use_asyncpg: bool = False) -> dic
     connect_args: dict[str, Any] = (
         {"timeout": settings.db_connect_timeout}
         if use_asyncpg
-        else {"connect_timeout": settings.db_connect_timeout}
+        else {"connect_timeout": settings.db_connect_timeout, "prepare_threshold": None}
     )
     return {
         "pool_size": settings.db_pool_size,
@@ -45,12 +45,34 @@ def build_engine_kwargs(settings: Settings, *, use_asyncpg: bool = False) -> dic
 
 
 def _normalize_async_psycopg_url(raw_url: str) -> str:
-    """Ensure postgresql:// URLs explicitly select SQLAlchemy's native psycopg3 dialect."""
+    """Ensure postgresql:// URLs explicitly select SQLAlchemy's native psycopg3 dialect.
+
+    Also strips a configured sslrootcert query parameter if that file does not exist
+    in the runtime container (e.g., Railway/Render Linux), downgrading verify-ca /
+    verify-full to sslmode=require so TLS stays enabled without crashing with OperationalError.
+    """
     if raw_url.startswith("postgresql://"):
-        return "postgresql+psycopg://" + raw_url[len("postgresql://") :]
-    if raw_url.startswith("postgresql+psycopg://"):
-        return raw_url
-    raise ValueError("Unsupported database URL scheme; expected postgresql+psycopg.")
+        normalized = "postgresql+psycopg://" + raw_url[len("postgresql://") :]
+    elif raw_url.startswith("postgresql+psycopg://"):
+        normalized = raw_url
+    else:
+        raise ValueError("Unsupported database URL scheme; expected postgresql+psycopg.")
+
+    parsed = urlparse(normalized)
+    qs = parse_qs(parsed.query, keep_blank_values=True)
+    sslrootcert = (qs.get("sslrootcert", [""])[0] or "").strip()
+    if sslrootcert and not Path(sslrootcert).is_file():
+        logger.warning(
+            "Configured sslrootcert file not found in container; stripping sslrootcert and using sslmode=require.",
+            extra={"event": "db_ssl_ca_missing"},
+        )
+        qs.pop("sslrootcert", None)
+        sslmode = (qs.get("sslmode", [""])[0] or "").lower()
+        if sslmode in ("verify-ca", "verify-full", ""):
+            qs["sslmode"] = ["require"]
+        new_query = urlencode(qs, doseq=True)
+        normalized = urlunparse(parsed._replace(query=new_query))
+    return normalized
 
 
 def _build_asyncpg_url_and_ssl(raw_url: str) -> tuple[str, Any]:
