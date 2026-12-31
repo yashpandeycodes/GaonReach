@@ -204,8 +204,78 @@ export default function MonsoonSimulatorPage() {
   const [viewMode, setViewMode] = useState<"simulated" | "baseline">("simulated");
   const [runCount, setRunCount] = useState(1);
   const [weather, setWeather] = useState<{ temp?: number; rain?: number } | null>(null);
+  const [simLoading, setSimLoading] = useState(false);
+  const [simError, setSimError] = useState<string | null>(null);
+  const [backendSim, setBackendSim] = useState<{
+    scenario_id: string;
+    name: string;
+    affected_segments: Array<{
+      segment_id: string;
+      closed: boolean;
+      severity: string;
+      reason: string;
+    }>;
+    restrictions: string[];
+    explanation: string;
+    route_comparison?: {
+      baseline_reachable?: boolean;
+      simulated_reachable?: boolean;
+      baseline_distance_m?: number | null;
+      simulated_distance_m?: number | null;
+      distance_delta_m?: number | null;
+      detour_required?: boolean;
+      summary?: string;
+    };
+    disclaimer?: string;
+  } | null>(null);
 
   const baseUrl = API_CONFIG.baseURL.replace(/\/$/, "");
+
+  const isCanonicalVillage = area.display_name.toLowerCase().includes("anandapur");
+
+  const runSimulation = useCallback(async () => {
+    setViewMode("simulated");
+    setRunCount((c) => c + 1);
+    setSimError(null);
+
+    if (!isCanonicalVillage) {
+      setBackendSim(null);
+      return;
+    }
+
+    const scenarioId = bridgeClosure
+      ? "SC-004"
+      : rainLevel === 0
+        ? "SC-001"
+        : rainLevel >= 60
+          ? "SC-002"
+          : "SC-003";
+
+    setSimLoading(true);
+    try {
+      const resp = await fetch(`${baseUrl}/simulations/monsoon`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          village_id: "V-001",
+          scenario_id: scenarioId,
+          vehicle: "ambulance",
+        }),
+      });
+      if (!resp.ok) {
+        throw new Error(`Simulation API returned HTTP ${resp.status}.`);
+      }
+      const json = await resp.json();
+      setBackendSim(json.data);
+    } catch (err) {
+      setSimError(
+        err instanceof Error ? err.message : "Failed to run backend monsoon simulation.",
+      );
+      setBackendSim(null);
+    } finally {
+      setSimLoading(false);
+    }
+  }, [baseUrl, bridgeClosure, isCanonicalVillage, rainLevel]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -541,15 +611,27 @@ export default function MonsoonSimulatorPage() {
 
           <button
             type="button"
-            onClick={() => {
-              setViewMode("simulated");
-              setRunCount((c) => c + 1);
-            }}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-amber-400 text-xs font-bold text-slate-950 shadow-sm hover:from-sky-400 hover:to-amber-300 cursor-pointer"
+            disabled={simLoading}
+            onClick={() => void runSimulation()}
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-amber-400 text-xs font-bold text-slate-950 shadow-sm hover:from-sky-400 hover:to-amber-300 disabled:opacity-60 cursor-pointer"
           >
-            <Play className="h-3.5 w-3.5 fill-current" />
-            Run Simulation
+            {simLoading ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                Running Backend Graph…
+              </>
+            ) : (
+              <>
+                <Play className="h-3.5 w-3.5 fill-current" />
+                Run Simulation
+              </>
+            )}
           </button>
+          {simError ? (
+            <p className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1.5 text-[10px] text-rose-200">
+              {simError}
+            </p>
+          ) : null}
 
           {weather ? (
             <div className="rounded-xl border border-slate-700/70 bg-slate-900/50 p-3 text-[11px] text-slate-300 space-y-1">
@@ -628,19 +710,42 @@ export default function MonsoonSimulatorPage() {
           }`}
           onClick={() => setViewMode("simulated")}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex rounded-full bg-amber-600/15 px-3 py-0.5 text-[11px] font-bold text-amber-900">
-              {simMetrics.scenarioLabel}
+              {backendSim && isCanonicalVillage
+                ? `Backend Graph API · ${backendSim.scenario_id} (${backendSim.name})`
+                : `${simMetrics.scenarioLabel} · Illustrative Preview`}
             </span>
             <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-rose-700">
-              <TrendingDown className="h-3.5 w-3.5" /> {simMetrics.deltaPct}% accessibility
+              <TrendingDown className="h-3.5 w-3.5" />{" "}
+              {backendSim && isCanonicalVillage
+                ? `${backendSim.affected_segments.length} affected`
+                : `${simMetrics.deltaPct}% accessibility`}
             </span>
           </div>
           <h3 className="mt-2 font-display text-lg font-extrabold text-slate-900">Simulated</h3>
-          <p className="mt-1 text-xs text-slate-600">
-            <strong>{simMetrics.passablePct}% open</strong> · {simMetrics.restrictedPct}% restricted ·{" "}
-            <strong>{simMetrics.blockedPct}% blocked</strong> across {simMetrics.total} modeled segments.
-          </p>
+          {backendSim && isCanonicalVillage ? (
+            <p className="mt-1 text-xs text-slate-600">
+              <strong>
+                {backendSim.affected_segments.filter((s) => s.closed).length} closed
+              </strong>{" "}
+              ·{" "}
+              {backendSim.affected_segments.filter((s) => !s.closed).length} degraded/caution ·{" "}
+              <strong>
+                Ambulance:{" "}
+                {backendSim.route_comparison?.simulated_reachable === false
+                  ? "Disconnected"
+                  : backendSim.route_comparison?.detour_required
+                    ? `Detour (+${Math.round(backendSim.route_comparison?.distance_delta_m ?? 0)} m)`
+                    : "Reachable"}
+              </strong>
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-slate-600">
+              <strong>{simMetrics.passablePct}% open</strong> · {simMetrics.restrictedPct}% restricted ·{" "}
+              <strong>{simMetrics.blockedPct}% blocked</strong> across {simMetrics.total} modeled segments.
+            </p>
+          )}
         </div>
       </div>
 
@@ -651,22 +756,41 @@ export default function MonsoonSimulatorPage() {
             <Compass className="h-4 w-4 text-sky-600" /> Affected Road Segments
           </p>
           <ul className="space-y-1.5 text-xs">
-            {simMetrics.affectedSegments.map((seg) => (
-              <li key={seg.id} className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5">
-                <span className="font-medium text-slate-800">{seg.name}</span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    seg.status === "Blocked"
-                      ? "bg-rose-100 text-rose-700"
-                      : seg.status === "Restricted"
-                        ? "bg-amber-100 text-amber-800"
-                        : "bg-emerald-100 text-emerald-700"
-                  }`}
-                >
-                  {seg.status}
-                </span>
-              </li>
-            ))}
+            {backendSim && isCanonicalVillage
+              ? backendSim.affected_segments.slice(0, 6).map((seg) => (
+                  <li key={seg.segment_id} className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5">
+                    <span className="font-medium text-slate-800">
+                      {seg.segment_id} · {seg.reason.replace("Simulated temporary state: ", "")}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        seg.closed
+                          ? "bg-rose-100 text-rose-700"
+                          : seg.severity === "high" || seg.severity === "moderate"
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-slate-200 text-slate-700"
+                      }`}
+                    >
+                      {seg.closed ? "Closed" : seg.severity}
+                    </span>
+                  </li>
+                ))
+              : simMetrics.affectedSegments.map((seg) => (
+                  <li key={seg.id} className="flex items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5">
+                    <span className="font-medium text-slate-800">{seg.name}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        seg.status === "Blocked"
+                          ? "bg-rose-100 text-rose-700"
+                          : seg.status === "Restricted"
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-emerald-100 text-emerald-700"
+                      }`}
+                    >
+                      {seg.status}
+                    </span>
+                  </li>
+                ))}
           </ul>
         </div>
 
@@ -695,15 +819,33 @@ export default function MonsoonSimulatorPage() {
             <ShieldAlert className="h-4 w-4 text-rose-600" /> Critical Bottlenecks
           </p>
           <ul className="space-y-1.5 text-xs text-slate-700">
-            <li className="rounded-lg bg-rose-50 px-2.5 py-2 font-medium text-rose-900">
-              • Single-Span Culvert / Canal Bridge {bridgeClosure ? "(Simulated Closed)" : "(High Flood Risk)"}
-            </li>
-            <li className="rounded-lg bg-amber-50 px-2.5 py-2 font-medium text-amber-900">
-              • Low-Drainage Pond-Side Link (Waterlogs first at 25–50%)
-            </li>
-            <li className="rounded-lg bg-slate-50 px-2.5 py-2 text-slate-600">
-              Simulation is non-destructive — live verified records are never overwritten.
-            </li>
+            {backendSim && isCanonicalVillage ? (
+              <>
+                <li className="rounded-lg bg-rose-50 px-2.5 py-2 font-medium text-rose-900">
+                  {backendSim.explanation}
+                </li>
+                {backendSim.restrictions.slice(0, 3).map((res) => (
+                  <li key={res} className="rounded-lg bg-amber-50 px-2.5 py-1.5 font-medium text-amber-900">
+                    • {res.replace("simulated_closure:", "Simulated closure on ")}
+                  </li>
+                ))}
+                <li className="rounded-lg bg-slate-50 px-2.5 py-2 text-slate-600">
+                  {backendSim.disclaimer ?? "Non-destructive simulation — live records are never overwritten."}
+                </li>
+              </>
+            ) : (
+              <>
+                <li className="rounded-lg bg-rose-50 px-2.5 py-2 font-medium text-rose-900">
+                  • Single-Span Culvert / Canal Bridge {bridgeClosure ? "(Simulated Closed)" : "(High Flood Risk)"}
+                </li>
+                <li className="rounded-lg bg-amber-50 px-2.5 py-2 font-medium text-amber-900">
+                  • Low-Drainage Pond-Side Link (Waterlogs first at 25–50%)
+                </li>
+                <li className="rounded-lg bg-slate-50 px-2.5 py-2 text-slate-600">
+                  Simulation is non-destructive — live verified records are never overwritten.
+                </li>
+              </>
+            )}
           </ul>
         </div>
       </div>

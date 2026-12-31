@@ -314,6 +314,7 @@ async def list_live_reports(request: Request) -> dict[str, Any]:
                         r.description,
                         r.landmark_text,
                         r.workflow_status,
+                        r.ai_analysis_status,
                         r.verification_status,
                         r.observed_at,
                         ST_X(r.gps_geom) AS lon,
@@ -363,6 +364,7 @@ async def list_live_reports(request: Request) -> dict[str, Any]:
                     "description": r["description"],
                     "landmark_text": r["landmark_text"],
                     "workflow_status": r["workflow_status"],
+                    "ai_analysis_status": r["ai_analysis_status"],
                     "verification_status": r["verification_status"],
                     "observed_at": r["observed_at"].isoformat() if r["observed_at"] else None,
                     "lon": float(r["lon"]),
@@ -528,6 +530,11 @@ async def create_live_report(request: Request) -> dict[str, Any]:
             lat = float(payload["lat"]) if payload.get("lat") is not None else float(vrow["lat"])
             village_code = str(vrow["village_code"])
 
+            ai_vision = payload.get("ai_vision_result")
+            ai_speech = payload.get("ai_speech_result")
+            has_ai_result = isinstance(ai_vision, dict) or isinstance(ai_speech, dict)
+            ai_status = "completed" if has_ai_result else "not_requested"
+
             await session.execute(
                 text(
                     """
@@ -539,7 +546,7 @@ async def create_live_report(request: Request) -> dict[str, Any]:
                     ) VALUES (
                         :id, :rep, :vid, ST_SetSRID(ST_MakePoint(:lon, :lat), 4326),
                         :cat, :desc, :landmark, :now,
-                        'pending_verification', 'not_requested', 'community_reported',
+                        'pending_verification', :ai_status, 'community_reported',
                         :now, :now
                     )
                     """
@@ -553,18 +560,22 @@ async def create_live_report(request: Request) -> dict[str, Any]:
                     "cat": issue_category,
                     "desc": description,
                     "landmark": landmark_text,
+                    "ai_status": ai_status,
                     "now": now,
                 },
             )
 
             # Attach persisted road photograph to report_media so verifiers see it
+            import json as _json_ai
             import re as _re
             from datetime import timedelta as _timedelta
             photo_filename = str(payload.get("photo_filename") or "").strip()
             photo_url: str | None = None
+            attached_media_id: uuid.UUID | None = None
             if photo_filename and _re.fullmatch(r"[a-f0-9-]{36}\.(jpg|jpeg|png|webp)", photo_filename):
                 photo_size = max(1, min(10485760, int(payload.get("photo_size_bytes") or 1)))
                 photo_mime = str(payload.get("photo_mime") or "image/jpeg").strip()[:64]
+                attached_media_id = uuid.uuid4()
                 await session.execute(
                     text(
                         """
@@ -580,7 +591,7 @@ async def create_live_report(request: Request) -> dict[str, Any]:
                         """
                     ),
                     {
-                        "id": uuid.uuid4(),
+                        "id": attached_media_id,
                         "rep": reporter_id,
                         "vid": vrow["id"],
                         "rid": report_id,
@@ -593,6 +604,63 @@ async def create_live_report(request: Request) -> dict[str, Any]:
                 )
                 photo_url = f"/live-media/{photo_filename}"
 
+            # Persist structured AI Vision / Voice analysis records into ai_analyses
+            if isinstance(ai_vision, dict):
+                raw_conf = ai_vision.get("confidence")
+                v_conf = float(raw_conf) if isinstance(raw_conf, (int, float)) and 0.0 <= float(raw_conf) <= 1.0 else None
+                await session.execute(
+                    text(
+                        """
+                        INSERT INTO ai_analyses (
+                            id, report_id, media_id, analysis_type, status,
+                            structured_payload, confidence, provenance,
+                            requires_human_verification, model_provider, model_version,
+                            completed_at, created_at
+                        ) VALUES (
+                            :id, :rid, :mid, 'vision', 'completed',
+                            CAST(:payload AS jsonb), :conf, 'ai_inferred',
+                            true, 'gemini', :mver, :now, :now
+                        )
+                        """
+                    ),
+                    {
+                        "id": uuid.uuid4(),
+                        "rid": report_id,
+                        "mid": attached_media_id,
+                        "payload": _json_ai.dumps(ai_vision),
+                        "conf": v_conf,
+                        "mver": str(ai_vision.get("model_name") or "gemini")[:64],
+                        "now": now,
+                    },
+                )
+
+            if isinstance(ai_speech, dict):
+                raw_sconf = ai_speech.get("confidence")
+                s_conf = float(raw_sconf) if isinstance(raw_sconf, (int, float)) and 0.0 <= float(raw_sconf) <= 1.0 else None
+                await session.execute(
+                    text(
+                        """
+                        INSERT INTO ai_analyses (
+                            id, report_id, media_id, analysis_type, status,
+                            structured_payload, confidence, provenance,
+                            requires_human_verification, model_provider, model_version,
+                            completed_at, created_at
+                        ) VALUES (
+                            :id, :rid, NULL, 'voice', 'completed',
+                            CAST(:payload AS jsonb), :conf, 'ai_inferred',
+                            true, 'gemini', 'gemini', :now, :now
+                        )
+                        """
+                    ),
+                    {
+                        "id": uuid.uuid4(),
+                        "rid": report_id,
+                        "payload": _json_ai.dumps(ai_speech),
+                        "conf": s_conf,
+                        "now": now,
+                    },
+                )
+
     return {
         "data": {
             "id": str(report_id),
@@ -603,6 +671,7 @@ async def create_live_report(request: Request) -> dict[str, Any]:
             "description": description,
             "landmark_text": landmark_text,
             "workflow_status": "pending_verification",
+            "ai_analysis_status": ai_status,
             "verification_status": "community_reported",
             "observed_at": now.isoformat(),
             "lon": lon,

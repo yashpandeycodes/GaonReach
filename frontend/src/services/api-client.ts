@@ -11,7 +11,7 @@ export const API_CONFIG = {
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL || DEFAULT_BASE_URL,
   timeout: Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : DEFAULT_TIMEOUT_MS,
   environment: process.env.NEXT_PUBLIC_APP_ENV || "development",
-  useMockData: process.env.NEXT_PUBLIC_USE_MOCK_DATA !== "false",
+  useMockData: process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true",
 } as const;
 
 /**

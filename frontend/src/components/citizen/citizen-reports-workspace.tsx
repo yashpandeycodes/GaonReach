@@ -19,6 +19,12 @@ import {
   Upload,
 } from "lucide-react";
 import { API_CONFIG } from "@/services/api-client";
+import {
+  analyzeUploadedRoadPhoto,
+  transcribeUploadedVoiceReport,
+  type LiveSpeechUploadResult,
+  type LiveVisionUploadResult,
+} from "@/services/ai.service";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -49,33 +55,8 @@ interface LiveReport {
   photo_url?: string | null;
 }
 
-interface VisionResult {
-  status: string;
-  detected_conditions: string[];
-  severity: string;
-  confidence: number | null;
-  explanation: string | null;
-  warnings: string[];
-  uncertainty_level: string;
-  model_name: string | null;
-  errors: string[];
-  photo_filename?: string;
-  photo_url?: string;
-  photo_mime?: string;
-  photo_size_bytes?: number;
-}
-
-interface SpeechResult {
-  status: string;
-  transcript: string;
-  language: string;
-  confidence: number | null;
-  extracted_conditions: string[];
-  landmark: string | null;
-  severity: string;
-  warnings: string[];
-  errors: string[];
-}
+type VisionResult = LiveVisionUploadResult;
+type SpeechResult = LiveSpeechUploadResult;
 
 const CATEGORIES = [
   { id: "waterlogging", label: "Waterlogging" },
@@ -181,18 +162,7 @@ export function CitizenReportsWorkspace() {
     setAnalyzingPhoto(true);
     setError(null);
     try {
-      const fd = new FormData();
-      fd.append("file", photoFile);
-      const resp = await fetch(`${baseUrl}/live-ai/analyze-image`, {
-        method: "POST",
-        body: fd,
-      });
-      if (!resp.ok) {
-        const txt = await resp.text();
-        throw new Error(`Vision API failed (HTTP ${resp.status}): ${txt}`);
-      }
-      const json = await resp.json();
-      const res = json.data as VisionResult;
+      const res = await analyzeUploadedRoadPhoto(photoFile);
       setVisionResult(res);
       const mapped = mapAiConditionToCategory(res.detected_conditions);
       if (mapped) setCategory(mapped);
@@ -211,18 +181,7 @@ export function CitizenReportsWorkspace() {
     setTranscribing(true);
     setError(null);
     try {
-      const fd = new FormData();
-      fd.append("file", audioFile);
-      const resp = await fetch(`${baseUrl}/live-ai/transcribe-audio`, {
-        method: "POST",
-        body: fd,
-      });
-      if (!resp.ok) {
-        const txt = await resp.text();
-        throw new Error(`Speech API failed (HTTP ${resp.status}): ${txt}`);
-      }
-      const json = await resp.json();
-      const res = json.data as SpeechResult;
+      const res = await transcribeUploadedVoiceReport(audioFile);
       setSpeechResult(res);
       if (res.transcript) {
         setDescription(res.transcript);
@@ -309,6 +268,12 @@ export function CitizenReportsWorkspace() {
         bodyPayload.photo_filename = visionResult.photo_filename;
         bodyPayload.photo_mime = visionResult.photo_mime ?? "image/jpeg";
         bodyPayload.photo_size_bytes = visionResult.photo_size_bytes ?? 1;
+      }
+      if (visionResult) {
+        bodyPayload.ai_vision_result = visionResult;
+      }
+      if (speechResult) {
+        bodyPayload.ai_speech_result = speechResult;
       }
       const resp = await fetch(`${baseUrl}/live-reports`, {
         method: "POST",
